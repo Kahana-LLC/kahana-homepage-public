@@ -7,6 +7,17 @@
  */
 export const blogIndex = [
   {
+    title: "You Published Your Story. Now How Does Anyone Find It?",
+    date: "2026-11-30T16:00:00.000Z",
+    authors: ["Zainab Mansoor Ali Siddique"],
+    category: ["Guides", "Creators", "Product"],
+    excerpt: "A low view count does not tell you whether the story is good. Start with a public Library listing, a clear description, and a first chapter a new reader can find.",
+    defaultImageQuery: "open manuscript and numbered chapter tabs on a warm library desk",
+    featuredImage: "/assets/blog/find-readers-for-your-kahana-story.jpg",
+    slug: "find-readers-for-your-kahana-story",
+    readingTime: 8,
+  },
+  {
     title: "Medium vs. Substack vs. Kahana: Where Should Your Writing Live?",
     date: "2026-11-17T15:00:00.000Z",
     authors: ["Zainab Mansoor Ali Siddique"],
