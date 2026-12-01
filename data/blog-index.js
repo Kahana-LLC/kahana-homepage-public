@@ -11,7 +11,7 @@ export const blogIndex = [
     date: "2026-11-30T16:00:00.000Z",
     authors: ["Zainab Mansoor Ali Siddique"],
     category: ["Guides", "Creators", "Product"],
-    excerpt: "A low view count does not tell you whether the story is good. Start with a public Library listing, a clear description, and a first chapter a new reader can find.",
+    excerpt: "A new hub starts private. List it, say what the story is, and make the first chapter obvious.",
     defaultImageQuery: "open manuscript and numbered chapter tabs on a warm library desk",
     featuredImage: "/assets/blog/find-readers-for-your-kahana-story.jpg",
     slug: "find-readers-for-your-kahana-story",
