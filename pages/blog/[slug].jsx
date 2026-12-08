@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import Head from 'next/head';
 import Link from 'next/link';
 import Image from 'next/image';
@@ -9,6 +9,25 @@ import { blogIndex } from '../../data/blog-index';
 import Breadcrumbs from '../../components/Breadcrumbs';
 import BlogBrowserComparison from '../../components/BlogBrowserComparison';
 import YtcReviewerCallout from '../../components/blog/YtcReviewerCallout';
+import CreatorAnalyticsDemo from '../../components/blog/case-studies/CreatorAnalyticsDemo';
+import CreatorPlatformDemo from '../../components/blog/case-studies/CreatorPlatformDemo';
+import MonetizationSecurityDemo from '../../components/blog/case-studies/MonetizationSecurityDemo';
+import CaseStudyToc from '../../components/blog/case-studies/CaseStudyToc';
+import AffiliateStudioDemo from '../../components/blog/case-studies/AffiliateStudioDemo';
+import AffiliateProgramDemo from '../../components/blog/case-studies/AffiliateProgramDemo';
+import HubSeatsDemo from '../../components/blog/case-studies/HubSeatsDemo';
+import ForYouDemo from '../../components/blog/case-studies/ForYouDemo';
+import LibraryPricingDemo from '../../components/blog/case-studies/LibraryPricingDemo';
+import CreatorAnalyticsStudioDemo from '../../components/blog/case-studies/CreatorAnalyticsStudioDemo';
+import CreatorThresholdPie from '../../components/blog/case-studies/CreatorThresholdPie';
+import KnowledgeGraphDemo from '../../components/blog/case-studies/KnowledgeGraphDemo';
+import SecurityGate from '../../components/blog/case-studies/SecurityGate';
+import StageFlow from '../../components/blog/case-studies/StageFlow';
+import SlackThankYou from '../../components/blog/case-studies/SlackThankYou';
+import CycleClock from '../../components/blog/case-studies/CycleClock';
+import ProcessBoard from '../../components/blog/case-studies/ProcessBoard';
+import CardBoard from '../../components/blog/case-studies/CardBoard';
+import ContributorTime from '../../components/blog/case-studies/ContributorTime';
 import { AssistantLauncherPreview, AssistantChatPreview } from '../../components/marketing/AssistantPreview';
 import AssistantGuideChat from '../../components/marketing/AssistantGuideChat';
 import AssistantTrainPreview from '../../components/marketing/AssistantTrainPreview';
@@ -23,6 +42,29 @@ import { trackBlogPageViewDirect } from '../../utils/directMixpanel';
 import { getBlogPostSeo, getBlogKeywords } from '../../utils/blogSeo';
 import { getBlogImageUrl } from '../../utils/blog-image-url';
 const { getAuthorDetails } = require('../../utils/authorUtils');
+
+const ARTICLE_LEAD_IMAGES = {
+  'case-study-selling-access': {
+    src: '/assets/blog/opened-book-cover.jpg',
+    alt: 'An open book',
+  },
+  'case-study-recommendation-engine': {
+    src: '/assets/blog/librarian-cover.jpg',
+    alt: 'A librarian in a library',
+  },
+  'case-study-reading-together': {
+    src: '/assets/blog/reading-together-window.jpg',
+    alt: 'Two people sitting by a window',
+  },
+  'case-study-creator-growth-analytics': {
+    src: '/assets/blog/concert-crowd-cover.jpg',
+    alt: 'A concert crowd at a live performance',
+  },
+  'design-process-cycle': {
+    src: '/assets/blog/spiral-light-cover.jpg',
+    alt: 'A spiral of bright light',
+  },
+};
 
 // Function to parse HTML content and convert component tags to React components
 function parseHtmlWithComponents(htmlContent) {
@@ -74,6 +116,63 @@ function parseHtmlWithComponents(htmlContent) {
         case 'AssistantTrainPreview':
           elements.push(<AssistantTrainPreview key={key++} />);
           break;
+        case 'CreatorAnalyticsDemo':
+          elements.push(<CreatorAnalyticsDemo key={key++} />);
+          break;
+        case 'CreatorPlatformDemo':
+          elements.push(<CreatorPlatformDemo key={key++} />);
+          break;
+        case 'MonetizationSecurityDemo':
+          elements.push(<MonetizationSecurityDemo key={key++} />);
+          break;
+        case 'CaseStudyToc':
+          elements.push(<CaseStudyToc key={key++} />);
+          break;
+        case 'AffiliateStudioDemo':
+          elements.push(<AffiliateStudioDemo key={key++} />);
+          break;
+        case 'AffiliateProgramDemo':
+          elements.push(<AffiliateProgramDemo key={key++} />);
+          break;
+        case 'HubSeatsDemo':
+          elements.push(<HubSeatsDemo key={key++} />);
+          break;
+        case 'ForYouDemo':
+          elements.push(<ForYouDemo key={key++} />);
+          break;
+        case 'LibraryPricingDemo':
+          elements.push(<LibraryPricingDemo key={key++} />);
+          break;
+        case 'CreatorAnalyticsStudioDemo':
+          elements.push(<CreatorAnalyticsStudioDemo key={key++} />);
+          break;
+        case 'CreatorThresholdPie':
+          elements.push(<CreatorThresholdPie key={key++} />);
+          break;
+        case 'KnowledgeGraphDemo':
+          elements.push(<KnowledgeGraphDemo key={key++} />);
+          break;
+        case 'SecurityGate':
+          elements.push(<SecurityGate key={key++} />);
+          break;
+        case 'StageFlow':
+          elements.push(<StageFlow key={key++} />);
+          break;
+        case 'SlackThankYou':
+          elements.push(<SlackThankYou key={key++} />);
+          break;
+        case 'CycleClock':
+          elements.push(<CycleClock key={key++} />);
+          break;
+        case 'ProcessBoard':
+          elements.push(<ProcessBoard key={key++} />);
+          break;
+        case 'CardBoard':
+          elements.push(<CardBoard key={key++} />);
+          break;
+        case 'ContributorTime':
+          elements.push(<ContributorTime key={key++} />);
+          break;
         default:
           // If component not found, render as HTML
           elements.push(
@@ -107,6 +206,18 @@ function parseProps(propsString) {
 }
 
 function BlogHtmlBody({ content, emptyFallback = false }) {
+  const rootRef = useRef(null);
+  useEffect(() => {
+    const root = rootRef.current;
+    if (!root) return;
+    root.querySelectorAll('script').forEach((old) => {
+      const script = document.createElement('script');
+      Array.from(old.attributes).forEach((attr) => script.setAttribute(attr.name, attr.value));
+      script.text = old.textContent;
+      old.replaceWith(script);
+    });
+  }, [content]);
+
   if (!content) {
     if (!emptyFallback) return null;
     return (
@@ -169,7 +280,7 @@ function BlogHtmlBody({ content, emptyFallback = false }) {
   }
 
   return (
-    <div className="prose prose-lg max-w-none">
+    <div className="prose prose-lg max-w-none" ref={rootRef}>
       {parseHtmlWithComponents(content)}
     </div>
   );
@@ -448,6 +559,19 @@ export default function BlogPost({ post }) {
 
             {/* Article excerpt */}
             <p className="text-xl text-oasis-green-800 mb-8 leading-relaxed">{post.excerpt}</p>
+
+            {ARTICLE_LEAD_IMAGES[post.slug] ? (
+              <figure className="relative mb-8 h-[400px] w-full overflow-hidden rounded-xl bg-gray-100">
+                <Image
+                  src={ARTICLE_LEAD_IMAGES[post.slug].src}
+                  alt={ARTICLE_LEAD_IMAGES[post.slug].alt}
+                  fill
+                  sizes="(max-width: 768px) 100vw, (max-width: 1200px) 80vw, 1200px"
+                  className="object-cover"
+                  priority
+                />
+              </figure>
+            ) : null}
 
             {/* Cover Image */}
             {/*

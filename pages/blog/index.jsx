@@ -135,17 +135,17 @@ export default function BlogIndex({ posts = [] }) {
   return (
     <>
       <Head>
-        <title>Kahana Blog | Set up, use cases, and your stack</title>
-        <meta name="description" content="Guides to set up Kahana, use it for book clubs, workshops, and selling digital packs, and sit it next to YouTube, Discord, Substack, and tools you already love." />
-        <meta name="keywords" content="Kahana blog, set up Kahana, use cases, YouTube, Discord, hubs, Library, Aura" />
+        <title>Kahana Blog | News, articles, and case studies</title>
+        <meta name="description" content="News, articles, and case studies from Kahana. What we shipped, how we built it, and what we measured." />
+        <meta name="keywords" content="Kahana blog, Kahana news, case studies, product articles, Library, hubs" />
         <link rel="canonical" href="https://about.kahana.io/blog" />
         <meta property="og:url" content="https://about.kahana.io/blog" />
-        <meta property="og:title" content="Kahana Blog | Set up, use cases, and your stack" />
-        <meta property="og:description" content="Optimize Kahana: setup, use cases, and how it sits with tools you already love." />
+        <meta property="og:title" content="Kahana Blog | News, articles, and case studies" />
+        <meta property="og:description" content="News, articles, and case studies from Kahana. What we shipped, how we built it, and what we measured." />
         <meta property="og:type" content="website" />
         <meta name="twitter:card" content="summary_large_image" />
-        <meta name="twitter:title" content="Kahana Blog | Set up, use cases, and your stack" />
-        <meta name="twitter:description" content="Optimize Kahana: setup, use cases, and how it sits with tools you already love." />
+        <meta name="twitter:title" content="Kahana Blog | News, articles, and case studies" />
+        <meta name="twitter:description" content="News, articles, and case studies from Kahana. What we shipped, how we built it, and what we measured." />
 
         {/* Structured Data for Blog Index */}
         <script
@@ -154,8 +154,8 @@ export default function BlogIndex({ posts = [] }) {
             __html: JSON.stringify({
               '@context': 'https://schema.org',
               '@type': 'Blog',
-              name: 'Kahana Guides',
-              description: 'Set up Kahana, use it for real jobs, and sit it next to tools you already love.',
+              name: 'Kahana Blog',
+              description: 'News, articles, and case studies from Kahana.',
               url: 'https://about.kahana.io/blog',
               publisher: {
                 '@type': 'Organization',
@@ -196,7 +196,7 @@ export default function BlogIndex({ posts = [] }) {
             Kahana blog
           </h1>
           <p className="text-xl text-oasis-green-800 max-w-2xl mx-auto">
-            Optimize your stack. Set up Kahana, use it for book clubs, workshops, and selling digital packs, or see how it sits with YouTube, Discord, and tools you already love.
+            News, articles, and case studies from Kahana. What we shipped, how we built it, and what we measured.
           </p>
           <div className="mt-8 flex flex-wrap justify-center gap-3">
             <a href="/blog/set-up-kahana-in-an-afternoon" className="btn-primary inline-flex items-center justify-center no-underline">

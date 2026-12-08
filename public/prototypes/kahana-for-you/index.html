@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>For You algorithm</title>
+<style>
+  :root {
+    --ink: #3d2b12;
+    --muted: #6b5433;
+    --line: #eadfcd;
+    --paper: #fffdf8;
+    --sand: #f6efe2;
+    --bar: #8a6622;
+    --bar-soft: #c4a574;
+    --chip: #fff;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body {
+    font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+    color: var(--ink);
+    background: #efe6d6;
+  }
+  button, input { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+  .studio {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    background: var(--paper);
+    border: 1px solid #e4d6be;
+  }
+  header.app {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 14px 18px;
+    border-bottom: 1px solid var(--line);
+  }
+  header.app h1 { margin: 0; font-size: 18px; font-weight: 700; }
+  .actions { display: flex; align-items: center; gap: 8px; }
+  .btn {
+    border-radius: 999px;
+    border: 1px solid transparent;
+    padding: 6px 12px;
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .btn.solid { background: #6e4e16; color: #fff; }
+  .btn.ghost { background: #fff; border-color: #e4d6be; }
+  .btn.icon {
+    width: 28px; height: 28px; padding: 0;
+    background: transparent; border: 0; color: var(--muted); font-size: 16px;
+  }
+  .layout { flex: 1; display: grid; grid-template-columns: 220px 1fr; min-height: 0; }
+  nav.side {
+    border-right: 1px solid var(--line);
+    padding: 14px 12px;
+    overflow: auto;
+  }
+  nav.side p.kicker {
+    margin: 14px 8px 6px;
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+    font-weight: 700;
+  }
+  nav.side p.kicker:first-child { margin-top: 0; }
+  nav.side button.nav {
+    display: flex; align-items: center; gap: 8px;
+    width: 100%; text-align: left;
+    border: 1px solid transparent;
+    background: transparent;
+    border-radius: 12px;
+    padding: 9px 10px;
+    font-size: 13.5px;
+    margin-bottom: 4px;
+  }
+  nav.side button.nav.active {
+    background: #f3ead8;
+    border-color: #e7d8bc;
+    font-weight: 650;
+  }
+  main.pane { padding: 18px 20px 24px; overflow: auto; }
+  main.pane h2 { margin: 0 0 12px; font-size: 18px; }
+  .chart {
+    background: #f8f1e4;
+    border: 1px solid #eadfcd;
+    border-radius: 16px;
+    padding: 14px 12px 10px;
+  }
+  .chart h3 { margin: 0 0 10px; font-size: 13px; font-weight: 600; color: var(--muted); }
+  .bars { display: grid; grid-template-columns: repeat(8, 1fr); gap: 8px; align-items: end; height: 168px; }
+  .col { display: flex; flex-direction: column; align-items: center; height: 100%; justify-content: flex-end; gap: 6px; background: none; border: 0; padding: 0; }
+  .col .val { font-size: 12px; font-weight: 700; color: var(--muted); min-height: 16px; }
+  .col .bar {
+    width: 28px; border-radius: 6px 6px 2px 2px; background: var(--bar); min-height: 0;
+  }
+  .col.off .bar { background: transparent; border: 1px dashed #c4b08a; height: 8px !important; }
+  .col .name { font-size: 11px; color: var(--muted); text-align: center; }
+  .col.hot .bar { outline: 2px solid #3d2b12; outline-offset: 2px; }
+  .hint { margin: 8px 2px 0; font-size: 12px; color: var(--muted); }
+  .editor {
+    margin-top: 10px;
+    display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+    background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px;
+  }
+  .editor label { font-size: 13px; font-weight: 650; }
+  .editor input[type="range"] { flex: 1; min-width: 140px; accent-color: var(--bar); }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 14px; }
+  .chip {
+    border-radius: 999px; border: 1px solid #e4d6be; background: #fff;
+    padding: 6px 12px; font-size: 13px;
+  }
+  .chip.on { background: #f3ead8; border-color: #c4a574; font-weight: 650; }
+  .chip.add { color: var(--muted); }
+  .block { margin: 16px 0 8px; font-size: 14px; font-weight: 700; }
+  .row {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; margin-bottom: 8px; background: #fff;
+  }
+  .row small { display: block; color: var(--muted); font-weight: 500; }
+  .talk {
+    margin-top: 18px; background: #f8f1e4; border-radius: 14px; padding: 14px 16px;
+  }
+  .talk strong { display: block; margin-bottom: 4px; }
+  .talk p { margin: 0 0 8px; font-size: 14px; color: var(--muted); }
+  .talk a { color: var(--bar); font-weight: 700; }
+  .desc { color: var(--muted); font-size: 14px; line-height: 1.45; margin: 0 0 14px; }
+  .overlay {
+    position: fixed; inset: 0; background: rgba(40, 28, 12, 0.45);
+    display: flex; align-items: center; justify-content: center; padding: 16px;
+  }
+  .overlay[hidden] { display: none; }
+  .card {
+    width: min(440px, 100%);
+    background: #fff; border-radius: 20px; padding: 22px;
+    box-shadow: 0 18px 48px rgba(0,0,0,0.22);
+  }
+  .card .eyebrow {
+    margin: 0; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase;
+    color: var(--bar); font-weight: 700;
+  }
+  .card h2 { margin: 6px 0 8px; font-size: 20px; }
+  .card p { margin: 0 0 14px; font-size: 14px; line-height: 1.45; color: #4a3820; }
+  .mini { background: #f8f1e4; border-radius: 16px; padding: 12px; margin-bottom: 12px; }
+  .mini .bars { height: 92px; }
+  .tour-chips { overflow: hidden; margin-bottom: 16px; }
+  .tour-chips .track { display: flex; gap: 8px; width: max-content; animation: slide 14s linear infinite; }
+  @keyframes slide { to { transform: translateX(-50%); } }
+  .tour-actions { display: flex; justify-content: space-between; align-items: center; }
+  .linkish { background: none; border: 0; color: var(--muted); font-size: 14px; padding: 0; }
+</style>
+</head>
+<body>
+<div class="studio">
+  <header class="app">
+    <h1>For You algorithm</h1>
+    <div class="actions">
+      <button class="btn solid" id="tune" type="button">Tune with Agent</button>
+      <button class="btn ghost" id="reset" type="button">Reset</button>
+      <button class="btn icon" id="close" type="button" aria-label="Close">×</button>
+    </div>
+  </header>
+  <div class="layout">
+    <nav class="side" id="nav"></nav>
+    <main class="pane" id="pane"></main>
+  </div>
+</div>
+
+<div class="overlay" id="tour">
+  <div class="card" role="dialog" aria-labelledby="tour-title">
+    <p class="eyebrow">For You algorithm</p>
+    <h2 id="tour-title">You control what you see</h2>
+    <p>What shows up here comes from your algorithm: the topics you pick and the weights you adjust, plus Aura, saves, follows, and more/less like this. Tune until the feed feels right.</p>
+    <div class="mini" id="tour-chart"></div>
+    <div class="tour-chips"><div class="track" id="tour-chips"></div></div>
+    <div class="tour-actions">
+      <button class="linkish" id="skip" type="button">Skip tour</button>
+      <button class="btn solid" id="next" type="button">Next</button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="agent" hidden>
+  <div class="card" role="dialog" aria-labelledby="agent-title">
+    <p class="eyebrow">Ask Kahana</p>
+    <h2 id="agent-title">Prefer to talk it through?</h2>
+    <p>Ask Kahana in plain language. It interviews you and saves each preference as you go. This demo stays on the page. Open For You on Kahana to tune your real feed.</p>
+    <p><a href="https://kahana.io/library?tab=for-you" target="_blank" rel="noopener">Open For You on Kahana</a></p>
+    <div class="tour-actions">
+      <span></span>
+      <button class="btn solid" id="agent-close" type="button">Back to the tuner</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const DEFAULTS = {
+  library_topics: { on: true, weight: 75 },
+  aura_given: { on: true, weight: 80 },
+  aura_received: { on: true, weight: 60 },
+  accessed: { on: true, weight: 50 },
+  saves: { on: true, weight: 50 },
+  followed_creators: { on: true, weight: 40 },
+  taste_up: { on: true, weight: 90 },
+  taste_down: { on: true, weight: 100 }
+};
+const ORDER = Object.keys(DEFAULTS);
+const LABELS = {
+  library_topics: "Topics",
+  aura_given: "Gave",
+  aura_received: "Received",
+  accessed: "Opened",
+  saves: "Saves",
+  followed_creators: "Followed",
+  taste_up: "More",
+  taste_down: "Less"
+};
+const NAV = [
+  { id: "overview", group: "Overview", label: "Your algorithm" },
+  { id: "library_topics", group: "Topics", label: "Topics that interest you" },
+  { id: "aura_given", group: "Aura", label: "Aura you gave" },
+  { id: "aura_received", group: "Aura", label: "Aura received" },
+  { id: "accessed", group: "Your activity", label: "Recently opened" },
+  { id: "saves", group: "Your activity", label: "Saves" },
+  { id: "followed_creators", group: "People", label: "Followed creators" },
+  { id: "taste_up", group: "Your taste", label: "More like this" },
+  { id: "taste_down", group: "Your taste", label: "Less like this" }
+];
+const COPY = {
+  library_topics: "Hubs that match topics you are interested in, the same list as My setup.",
+  aura_given: "Hubs and topics you personally gave Aura to. Raising this pulls the feed toward what you already loved enough to Aura.",
+  aura_received: "Hubs the community has given Aura to. This is the popularity signal, separate from Aura you gave yourself.",
+  accessed: "Hubs you opened from Library recently. Recency, not a rating.",
+  saves: "Hubs and topics you have saved. A bookmark is treated as a strong interest.",
+  followed_creators: "Hubs from creators you follow, so their new work shows up more often.",
+  taste_up: "Hubs, files, creators, and communities you marked More like this, plus related topics.",
+  taste_down: "Hubs you marked Less like this, and a softer score for similar topics."
+};
+const MORE = ["Dance & Comedy shows & fun", "Field notes on coastal birds"];
+const LESS = ["Hub · Business"];
+const ADDABLE = ["Thriller", "Fantasy", "Horror", "Young adult"];
+
+const state = {
+  weights: structuredClone(DEFAULTS),
+  section: "overview",
+  editing: null,
+  selected: ["Romance", "Mystery", "Science fiction"],
+  extra: ADDABLE.slice(),
+  more: MORE.slice(),
+  less: LESS.slice()
+};
+
+function cloneDefaults() {
+  state.weights = structuredClone(DEFAULTS);
+  state.section = "overview";
+  state.editing = null;
+  state.selected = ["Romance", "Mystery", "Science fiction"];
+  state.extra = ADDABLE.slice();
+  state.more = MORE.slice();
+  state.less = LESS.slice();
+}
+
+function barsHtml(hot) {
+  return ORDER.map((id) => {
+    const s = state.weights[id];
+    const h = s.on ? Math.max(8, Math.round(s.weight * 1.15)) : 8;
+    return `<button class="col ${s.on ? "" : "off"} ${hot === id ? "hot" : ""}" type="button" data-bar="${id}">
+      <span class="val">${s.on ? s.weight : "—"}</span>
+      <span class="bar" style="height:${h}px"></span>
+      <span class="name">${LABELS[id]}</span>
+    </button>`;
+  }).join("");
+}
+
+function chartBlock() {
+  const edit = state.editing && state.weights[state.editing];
+  const editor = edit ? `<div class="editor">
+      <label for="w">${LABELS[state.editing]} · ${edit.on ? edit.weight : "off"}</label>
+      <input id="w" type="range" min="0" max="100" value="${edit.weight}" ${edit.on ? "" : "disabled"} />
+      <button class="btn ghost" type="button" id="toggle">${edit.on ? "Turn off" : "Turn on"}</button>
+    </div>` : "";
+  return `<div class="chart">
+    <h3>How ranking weights mix</h3>
+    <div class="bars">${barsHtml(state.editing)}</div>
+    <p class="hint">Click a bar to change that signal. Turn it off and the column shows an em dash.</p>
+    ${editor}
+  </div>`;
+}
+
+function chips(list, kind) {
+  return list.map((name) => `<button class="chip on" type="button" data-remove="${kind}" data-name="${name}">${name}</button>`).join("");
+}
+
+function renderNav() {
+  let html = "";
+  let group = "";
+  NAV.forEach((item) => {
+    if (item.group !== group) {
+      group = item.group;
+      html += `<p class="kicker">${group}</p>`;
+    }
+    html += `<button class="nav ${state.section === item.id ? "active" : ""}" type="button" data-section="${item.id}">${item.label}</button>`;
+  });
+  document.getElementById("nav").innerHTML = html;
+}
+
+function renderPane() {
+  const pane = document.getElementById("pane");
+  if (state.section === "overview") {
+    pane.innerHTML = `<h2>Your algorithm</h2>${chartBlock()}
+      <div class="talk">
+        <strong>Prefer to talk it through?</strong>
+        <p>Ask Kahana in plain language. It will interview you and save each preference as you go.</p>
+        <a href="https://kahana.io/library?tab=for-you" target="_blank" rel="noopener">Open For You on Kahana</a>
+      </div>`;
+    return;
+  }
+  if (state.section === "library_topics") {
+    pane.innerHTML = `<h2>Topics that interest you</h2>
+      <p class="desc">${COPY.library_topics}</p>
+      ${signalEditor("library_topics")}
+      <p class="block">What you want to see more of</p>
+      <div class="chips">${chips(state.selected, "selected")}${state.extra.map((name) => `<button class="chip add" type="button" data-add="${name}">+ ${name}</button>`).join("")}</div>
+      <p class="block">What you want to see less of</p>
+      <div class="chips">${state.less.map((name) => `<button class="chip on" type="button" data-remove="less" data-name="${name}">${name}</button>`).join("") || `<span class="hint">Nothing marked less like this.</span>`}</div>`;
+    return;
+  }
+  if (state.section === "taste_up") {
+    pane.innerHTML = `<h2>More like this</h2><p class="desc">${COPY.taste_up}</p>${signalEditor("taste_up")}
+      <div class="chips">${state.more.map((name) => `<div class="row"><span>Hub<small>${name}</small></span></div>`).join("")}</div>`;
+    return;
+  }
+  if (state.section === "taste_down") {
+    pane.innerHTML = `<h2>Less like this</h2><p class="desc">${COPY.taste_down}</p>${signalEditor("taste_down")}
+      ${state.less.map((name) => `<div class="row"><span>${name}</span><button class="btn ghost" type="button" data-remove="less" data-name="${name}">Clear</button></div>`).join("")}`;
+    return;
+  }
+  const item = NAV.find((n) => n.id === state.section);
+  pane.innerHTML = `<h2>${item.label}</h2><p class="desc">${COPY[state.section]}</p>${signalEditor(state.section)}`;
+}
+
+function signalEditor(id) {
+  const s = state.weights[id];
+  return `<div class="editor">
+    <label for="sig">${LABELS[id]} · ${s.on ? s.weight : "off"}</label>
+    <input id="sig" data-sig="${id}" type="range" min="0" max="100" value="${s.weight}" ${s.on ? "" : "disabled"} />
+    <button class="btn ghost" type="button" data-toggle="${id}">${s.on ? "Turn off" : "Turn on"}</button>
+  </div>`;
+}
+
+function render() {
+  renderNav();
+  renderPane();
+}
+
+document.body.addEventListener("click", (event) => {
+  const section = event.target.closest("[data-section]");
+  if (section) {
+    state.section = section.dataset.section;
+    state.editing = null;
+    render();
+    return;
+  }
+  const bar = event.target.closest("[data-bar]");
+  if (bar) {
+    state.editing = bar.dataset.bar;
+    render();
+    return;
+  }
+  if (event.target.id === "toggle" && state.editing) {
+    state.weights[state.editing].on = !state.weights[state.editing].on;
+    render();
+    return;
+  }
+  const toggle = event.target.closest("[data-toggle]");
+  if (toggle) {
+    const id = toggle.dataset.toggle;
+    state.weights[id].on = !state.weights[id].on;
+    render();
+    return;
+  }
+  const add = event.target.closest("[data-add]");
+  if (add) {
+    const name = add.dataset.add;
+    state.extra = state.extra.filter((n) => n !== name);
+    state.selected.push(name);
+    render();
+    return;
+  }
+  const remove = event.target.closest("[data-remove]");
+  if (remove) {
+    const name = remove.dataset.name;
+    const kind = remove.dataset.remove;
+    if (kind === "selected") {
+      state.selected = state.selected.filter((n) => n !== name);
+      if (ADDABLE.includes(name)) state.extra.push(name);
+    }
+    if (kind === "less") state.less = state.less.filter((n) => n !== name);
+    render();
+  }
+});
+
+function paintWeights() {
+  document.querySelectorAll("[data-bar]").forEach((col) => {
+    const s = state.weights[col.dataset.bar];
+    col.classList.toggle("off", !s.on);
+    col.querySelector(".val").textContent = s.on ? s.weight : "—";
+    col.querySelector(".bar").style.height = (s.on ? Math.max(8, Math.round(s.weight * 1.15)) : 8) + "px";
+  });
+  const range = document.getElementById("w") || document.getElementById("sig");
+  if (!range) return;
+  const id = range.id === "w" ? state.editing : range.dataset.sig;
+  const s = state.weights[id];
+  if (!s) return;
+  range.previousElementSibling.textContent = `${LABELS[id]} · ${s.on ? s.weight : "off"}`;
+}
+
+document.body.addEventListener("input", (event) => {
+  const id = event.target.id === "w" ? state.editing : event.target.dataset.sig;
+  if (!id || !state.weights[id]) return;
+  state.weights[id].weight = Number(event.target.value);
+  paintWeights();
+});
+
+document.getElementById("reset").onclick = () => { cloneDefaults(); render(); };
+document.getElementById("tune").onclick = () => { document.getElementById("agent").hidden = false; };
+document.getElementById("agent-close").onclick = () => { document.getElementById("agent").hidden = true; };
+document.getElementById("skip").onclick = () => { document.getElementById("tour").hidden = true; };
+document.getElementById("next").onclick = () => { document.getElementById("tour").hidden = true; };
+document.getElementById("close").onclick = () => {
+  document.getElementById("agent").hidden = true;
+  cloneDefaults();
+  render();
+  document.getElementById("tour").hidden = false;
+};
+
+const tourChips = ["Romance", "Biography", "Science", "Music", "History"];
+document.getElementById("tour-chips").innerHTML = [...tourChips, ...tourChips]
+  .map((name) => `<span class="chip">${name}</span>`).join("");
+document.getElementById("tour-chart").innerHTML = `<div class="bars">${barsHtml(null)}</div>`;
+render();
+</script>
+</body>
+</html>

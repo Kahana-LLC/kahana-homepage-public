@@ -1,0 +1,1010 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kahana Creator Analytics</title>
+<meta name="claude:search" content="Interactive prototype of a creator analytics dashboard for a digital library platform. Switch between a brand-new creator, a creator with first views, and a creator with sales to see views, audience, content engagement, earnings and pricing guidance. Includes a market pricing page, a hub price field with inline market context, and an AI chat panel that answers with charts. Looks like a warm cream and brown web app with a left sidebar.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: Kahana's own product voice, calm and plain, numbers that lead to a decision.
+   IDEA: the shipped kahana.io Creator analytics page, extended, not restyled.
+   PICTURE: the dashboard itself; charts drawn at real size.
+   COLOUR and TYPE: Kahana tokens read from kahana.io (cream, sidebar sand, brown accent); system sans + Libre Baskerville nav.
+   LAYOUT: Kahana sidebar + main column up to 1100px, chat panel docks on the right. */
+:root{color-scheme:light;--bg:#F7F3EA;--side:#EDE6D2;--card:#fff;--line:#E4D9C4;--ink:#3B2F1A;--ink2:#5C4520;--mut:#4F5140;--acc:#8A6622;--acc2:#A67C2A;--soft:#F3ECDD;--soft2:#EFE5D0;--gold:#D4B57A;--band:rgba(166,124,42,.13);--up:#3F7A3A;--down:#A0442C;--serif:"Libre Baskerville",Georgia,serif}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--acc2);outline-offset:2px;border-radius:6px}
+.hide{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+/* KD shared styles (redesigned More detail reports) */
+.kd-chartbox{position:relative;min-height:200px}
+.kd-chartbox svg{display:block}
+.kd-tip{position:absolute;pointer-events:none;background:#fff;border:1px solid var(--line);box-shadow:0 6px 20px rgba(59,47,26,.12);border-radius:8px;padding:6px 9px;font-size:12px;white-space:nowrap;transform:translate(-50%,-110%);opacity:0;z-index:5}
+.kd-tip.on{opacity:1}
+.kd-fun{display:grid;grid-template-columns:minmax(180px,240px) minmax(0,1fr);gap:24px;align-items:start}
+@media(max-width:700px){.kd-fun{grid-template-columns:minmax(0,1fr)}}
+.kd-big{font:400 44px/1 var(--serif);margin:6px 0 6px;font-variant-numeric:tabular-nums}
+.kd-sep{border-top:1px solid var(--line);margin:18px 0 14px}
+.kd-grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:22px}
+.kd-mini h4{margin:0;font-size:14px}.kd-mini .small{margin:2px 0 10px}
+.kd-list{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.kd-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;min-height:34px}
+.kd-pill{position:relative;padding:6px 10px;border-radius:7px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.kd-pill i{position:absolute;inset:0 auto 0 0;background:#F6F0E2;border-radius:7px}
+.kd-pill span{position:relative}
+.kd-val{font-variant-numeric:tabular-nums;font-weight:600;min-width:44px;text-align:right;white-space:nowrap}
+.kd-donut{display:flex;align-items:center;gap:20px;flex-wrap:wrap}
+.kd-legend{display:grid;gap:8px;font-size:14px}.kd-legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:8px}
+.kd-controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 10px}
+.kd-search{flex:1 1 200px;min-width:0;border:1px solid var(--line);border-radius:999px;padding:8px 14px 8px 34px;font-size:16px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%237A715C' stroke-width='2'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M20 20l-4-4'/%3E%3C/svg%3E") no-repeat 12px center;min-height:40px;outline:0}
+.kd-search:focus{border-color:var(--acc2)}
+.kd-check{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--ink2);min-height:40px;cursor:pointer}
+.kd-check input{width:18px;height:18px;accent-color:var(--acc)}
+.kd-sortrow{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between;margin:0 0 10px}
+.kd-metrics{display:flex;gap:4px;flex-wrap:wrap;align-items:center}
+.kd-metric{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 14px;font-size:12px;color:var(--ink2);min-height:34px}
+.kd-metric[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+.kd-seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;padding:2px;background:#fff}
+.kd-seg button{border:0;background:none;border-radius:999px;padding:5px 12px;font-size:12px;color:var(--ink2);min-height:30px}
+.kd-seg button[aria-pressed=true]{background:#EFE5CF;color:var(--ink);font-weight:600}
+.kd-meta{font-size:12px;color:var(--mut)}
+.kd-table{width:100%;border-collapse:collapse;min-width:0;font-size:14px}
+.kd-table th{font-size:12px;color:var(--mut);font-weight:400;text-align:left;padding:0 6px 8px;border-bottom:1px solid var(--line)}
+.kd-table td{padding:10px 6px;border-bottom:1px solid #F0E8D8;vertical-align:middle;text-align:left;white-space:normal}
+.kd-table th:last-child,.kd-table td:last-child{text-align:right}
+.kd-rank{width:28px;color:var(--mut);font-variant-numeric:tabular-nums}
+.kd-table td:nth-child(2){width:46px}.kd-cover{width:34px;height:44px;border-radius:5px;display:block}
+.kd-ttl{font-weight:600}
+.kd-bigcell{font:400 22px/1 var(--serif);font-variant-numeric:tabular-nums;white-space:nowrap}
+.kd-empty{padding:28px 0;text-align:center;color:var(--mut)}
+
+/* layout v3: overview + one-question cards + detail view (Plausible / YouTube pattern) */
+.card.ov-path{display:grid;grid-template-columns:minmax(220px,280px) minmax(0,1fr);padding:0;overflow:hidden;margin-bottom:16px}
+.ov-path .ov-prog{padding:18px}
+.ov-path .next{border:0;border-radius:0;border-left:1px solid var(--line)}
+@media(max-width:760px){.card.ov-path{grid-template-columns:minmax(0,1fr)}.ov-path .next{border-left:0;border-top:1px solid var(--line)}}
+.card.ov{padding:0;overflow:hidden;margin-bottom:16px}
+.ov-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-bottom:1px solid var(--line)}
+.ov-k{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;gap:2px;padding:14px 18px 12px;border-right:1px solid var(--line);position:relative;min-height:44px}
+.ov-k:last-child{border-right:0}
+.ov-k:hover{background:#FCFAF4}
+.ov-k:focus-visible{outline:2px solid var(--acc2);outline-offset:-2px}
+.ov-k[aria-selected=true]{background:#FBF6EA}
+.ov-k[aria-selected=true]::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:3px;background:var(--acc)}
+.ov-k b{font-size:22px;font-weight:700;line-height:1.2;white-space:nowrap}
+.ov-k .lbl{font-size:11px}
+.ov-k .chg{font-size:12px}
+.ov-k .small{font-size:11px;color:var(--mut)}
+@media(max-width:760px){.ov-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.ov-k:nth-child(2){border-right:0}.ov-k:nth-child(-n+2){border-bottom:1px solid var(--line)}}
+.ov-body{padding:16px 18px 18px}
+.rgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-bottom:16px;align-items:stretch}
+.rgrid .rc-full{grid-column:1/-1}
+@media(max-width:900px){.rgrid{grid-template-columns:minmax(0,1fr)}}
+.card.rc{display:flex;flex-direction:column;padding:0}
+.rc-h{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:16px 18px 0}
+.rc-h h3{font-size:15px}.rc-h .small{margin:2px 0 0}
+.rc-tabs{display:flex;gap:2px;padding:10px 18px 0;border-bottom:1px solid var(--line);overflow-x:auto}
+.rc-tabs button{flex:none;border:0;background:none;padding:8px 10px;font-size:13px;color:var(--mut);border-bottom:2px solid transparent;margin-bottom:-1px;min-height:40px}
+.rc-tabs button[aria-selected=true]{color:var(--ink);font-weight:600;border-bottom-color:var(--acc)}
+.rc-b{padding:12px 18px 16px;flex:1}
+.rc-f{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;border-top:1px solid var(--line);padding:10px 18px;font-size:12px;color:var(--mut)}
+.rc-colh{display:flex;justify-content:space-between;font-size:11px;font-weight:600;color:var(--mut);text-transform:uppercase;letter-spacing:.02em;padding:0 0 6px}
+.ask.mini{padding:3px 9px;font-size:12px;flex:none}
+.kd-modal{position:fixed;inset:0;z-index:90;background:rgba(43,36,24,.45);display:grid;place-items:center;padding:16px}
+.kd-modal[hidden]{display:none}
+.kd-dlg{background:#fff;border-radius:14px;width:min(860px,100%);max-height:min(86vh,900px);display:flex;flex-direction:column;box-shadow:0 20px 60px rgba(43,36,24,.3)}
+.kd-dlg>header{display:flex;justify-content:space-between;align-items:center;padding:16px 20px;border-bottom:1px solid var(--line)}
+.kd-dlg>header h3{font-size:17px}
+.kd-mb{padding:16px 20px;overflow:auto}
+</style>
+</head>
+<body>
+
+<style>
+.proto{position:sticky;top:0;z-index:60;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;padding:8px 14px;background:#2B2418;color:#F2E9D6;font-size:12px}
+.proto b{font-weight:600;color:#fff}
+.proto .grp{display:flex;gap:2px;background:#3D3424;border-radius:8px;padding:2px;flex-wrap:wrap}
+.proto .grp button{border:0;background:transparent;color:#E8DCC2;padding:5px 9px;border-radius:6px;font-size:12px;min-height:28px}
+.proto .grp button[aria-pressed=true]{background:#F2E9D6;color:#2B2418;font-weight:600}
+.proto .sp{flex:1}
+.proto .notes-btn{border:1px solid #6A5B40;background:transparent;color:#F2E9D6;border-radius:8px;padding:5px 10px;min-height:28px}
+</style>
+<div class="proto" role="region" aria-label="Prototype controls">
+  <b>Prototype</b>
+  <span>Creator is at</span>
+  <div class="grp" id="stageGrp">
+    <button data-stage="zero">Day one, no data</button>
+    <button data-stage="views">First views, no sales</button>
+    <button data-stage="sales" aria-pressed="true">Has sales</button>
+  </div>
+  <span>Screen</span>
+  <div class="grp" id="viewGrp">
+    <button data-view="analytics" aria-pressed="true">Creator analytics</button>
+    <button data-view="pricing">Library pricing</button>
+    <button data-view="field">Hub price field</button>
+  </div>
+  <span class="sp"></span>
+</div>
+
+<style>
+.app{display:grid;grid-template-columns:260px minmax(0,1fr) auto;min-height:calc(100vh - 44px)}
+.side{background:var(--side);border-right:1px solid var(--line);display:flex;flex-direction:column;position:sticky;top:44px;height:calc(100vh - 44px);overflow:auto}
+.logo{display:flex;align-items:center;gap:8px;padding:14px 16px 10px;font-family:var(--serif);font-size:17px}
+.logo .pill{margin-left:auto;font-family:var(--serif);font-size:12px;background:#fff;border:1px solid var(--line);border-radius:20px;padding:3px 10px}
+.nav{padding:6px 10px;border-bottom:1px solid var(--line)}
+.nav a{display:flex;align-items:center;gap:12px;padding:8px 12px;border-radius:8px;font-family:var(--serif);font-size:14px;color:var(--ink);text-decoration:none}
+.nav a:hover{background:rgba(255,255,255,.5)}
+.nav a.on{background:#fff}
+.nav svg{width:16px;height:16px;flex:none}
+.nav h4{margin:8px 12px 4px;font:400 14px var(--serif);display:flex;justify-content:space-between}
+.nav h4 small{font:12px ui-sans-serif,system-ui;color:var(--mut)}
+.recent{display:flex;align-items:center;gap:10px;padding:7px 12px;font-size:13px;color:var(--ink)}
+.recent i{width:28px;height:28px;border-radius:6px;flex:none}
+.tag{font:600 9px ui-sans-serif,system-ui;letter-spacing:.04em;border:1px solid var(--line);border-radius:4px;padding:1px 5px;color:var(--mut);text-transform:uppercase;background:#fff}
+.me{margin-top:auto;display:flex;align-items:center;gap:8px;padding:12px 16px;border-top:1px solid var(--line);font-family:var(--serif);font-size:13px}
+.me .av{width:24px;height:24px;border-radius:50%;background:#5B3FB3;color:#fff;display:grid;place-items:center;font:600 12px ui-sans-serif,system-ui}
+@media(max-width:900px){.app{grid-template-columns:minmax(0,1fr)}.side{display:none}}
+</style>
+<div class="app">
+<aside class="side" aria-label="Kahana navigation">
+  <div class="logo"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#3B2F1A" stroke-width="1.6"><path d="M4 10h16M6 10V6l6-3 6 3v4M7 10v9M17 10v9M12 10v9M4 20h16"/></svg>Kahana<span class="pill">Library</span></div>
+  <nav class="nav">
+    <a href="#analytics"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 4v16M9 4v16M14 5l5 15"/></svg>Library</a>
+    <a href="#analytics"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="7" r="3"/><circle cx="7" cy="16" r="3"/><circle cx="17" cy="16" r="3"/></svg>For you</a>
+    <a href="#analytics"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="8" cy="9" r="3"/><circle cx="16" cy="9" r="3"/><path d="M3 19c1-3 3-4 5-4s4 1 5 4M11 19c1-3 3-4 5-4s4 1 5 4"/></svg>Communities</a>
+    <a href="#analytics"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6 3h12v18l-6-4-6 4z"/></svg>Saved</a>
+  </nav>
+  <div class="nav">
+    <h4>Recently visited <small>See all</small></h4>
+    <div class="recent"><i style="background:linear-gradient(135deg,#E9D9B4,#B7924F)"></i>The Weeknight Budget Kit</div>
+    <div class="recent"><i style="background:linear-gradient(135deg,#C9DCE6,#7FA2B8)"></i>Watercolor Basics</div>
+    <div class="recent"><i style="background:linear-gradient(135deg,#E8D3CB,#B98471)"></i>Calm Mornings Journal</div>
+  </div>
+  <nav class="nav">
+    <a href="#field" id="navStudio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="4" y="4" width="7" height="7"/><rect x="13" y="4" width="7" height="7"/><rect x="4" y="13" width="7" height="7"/><rect x="13" y="13" width="7" height="7"/></svg>Studio</a>
+    <a href="#analytics" class="on" id="navAnalytics"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Analytics</a>
+    <a href="#analytics"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="6" cy="12" r="2"/><circle cx="18" cy="6" r="2"/><circle cx="18" cy="18" r="2"/><path d="M8 11l8-4M8 13l8 4"/></svg>Knowledge graph <span class="tag">Beta</span></a>
+    <a href="#analytics"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="9" cy="8" r="3"/><path d="M3 20c1-4 4-5 6-5s5 1 6 5"/></svg>Creators</a>
+  </nav>
+  <div class="me"><span class="av">P</span>Priya<span style="margin-left:auto;font:12px ui-sans-serif,system-ui;color:var(--mut)">Aura 0</span></div>
+</aside>
+
+<style>
+main{padding:28px clamp(16px,3vw,32px) 120px;max-width:1140px;width:100%}
+h1{font-size:20px;font-weight:700;margin:0}
+h2{font-size:20px;font-weight:700;margin:0}
+h3{font-size:15px;font-weight:700;margin:0}
+.sub{color:var(--ink2);margin:4px 0 0}
+.tabs{display:flex;gap:4px;margin:10px 0 22px}
+.tabs span{padding:4px 11px;border-radius:8px;font-size:13px}
+.tabs .on{background:var(--acc);color:#fff;border:1px solid var(--acc2)}
+.btn{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 16px;border-radius:24px;border:1px solid var(--acc2);background:var(--acc);color:#fff;font-weight:600;font-size:14px;white-space:nowrap}
+.btn:hover{background:#7A5A1D}
+.btn.ghost{background:#fff;color:var(--ink);border-color:var(--line);font-weight:500}
+.btn.ghost:hover{background:var(--soft)}
+.btn.sm{min-height:30px;padding:0 12px;font-size:13px}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.link{border:0;background:none;padding:0;color:var(--acc);font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px 18px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.lbl{font-size:12px;font-weight:600;color:var(--mut);text-transform:uppercase;display:flex;align-items:center;gap:5px}
+.small{font-size:12px;color:var(--ink2)}
+.muted{color:var(--mut)}
+.help{width:16px;height:16px;border-radius:50%;border:1px solid #9C9480;display:inline-grid;place-items:center;font-size:10px;color:var(--mut);background:#fff;position:relative;cursor:help;flex:none;text-transform:none;font-weight:600}
+.help:hover::after,.help:focus::after{content:attr(data-tip);position:absolute;left:50%;top:22px;transform:translateX(-50%);width:240px;background:#2B2418;color:#F7F3EA;font-weight:400;font-size:12px;line-height:1.45;padding:8px 10px;border-radius:8px;z-index:30;white-space:normal;text-align:left}
+.seg{display:inline-flex;background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:2px}
+.seg button{border:0;background:transparent;padding:5px 11px;border-radius:8px;font-size:13px;min-height:30px;color:var(--ink2)}
+.seg button[aria-pressed=true]{background:#fff;color:var(--ink);font-weight:600;box-shadow:0 1px 2px rgba(59,47,26,.12)}
+.sel{appearance:none;border:1px solid var(--line);background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%235C4520' stroke-width='1.5'/%3E%3C/svg%3E") no-repeat right 12px center;border-radius:10px;padding:6px 32px 6px 12px;min-height:36px;font-size:14px;max-width:100%}
+.ask{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--soft);color:var(--ink2);border-radius:16px;padding:4px 10px;font-size:12px;min-height:28px}
+.ask:hover{background:var(--soft2);color:var(--ink)}
+.ask svg{width:13px;height:13px;flex:none}
+.sample{font-size:11px;color:var(--mut);font-style:italic}
+.spot{position:relative;z-index:41;box-shadow:0 0 0 3px var(--acc2),0 10px 40px rgba(59,47,26,.25);transition:box-shadow .3s}
+#dim{position:fixed;inset:0;background:rgba(247,243,234,.55);backdrop-filter:blur(2px);z-index:40;opacity:0;pointer-events:none;transition:opacity .25s}
+#dim.on{opacity:1}
+.toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,20px);background:#2B2418;color:#F7F3EA;padding:10px 16px;border-radius:10px;font-size:13px;opacity:0;transition:.25s;z-index:80;display:flex;gap:12px;align-items:center;max-width:calc(100vw - 32px)}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.toast button{background:none;border:0;color:var(--gold);font-weight:600;text-decoration:underline}
+</style>
+<main id="main">
+
+<style>
+.head{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;align-items:flex-end;margin-bottom:16px}
+.controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:16px 0 18px}
+.journey{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:18px;align-items:stretch;margin-bottom:16px}
+.steps{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:2px}
+.steps li{display:grid;grid-template-columns:22px 1fr auto;gap:10px;align-items:center;padding:6px 0;font-size:13px;color:var(--mut)}
+.steps .dot{width:18px;height:18px;border-radius:50%;border:1.5px solid #C8BBA0;display:grid;place-items:center;background:#fff}
+.steps .done{color:var(--ink)}
+.steps .done .dot{background:var(--acc);border-color:var(--acc)}
+.steps .now{color:var(--ink);font-weight:600}
+.steps .now .dot{border-color:var(--acc);box-shadow:0 0 0 4px rgba(166,124,42,.18)}
+.steps .now .dot::after{content:"";width:7px;height:7px;border-radius:50%;background:var(--acc)}
+.next{background:linear-gradient(160deg,#FBF6EA,#F3E7CB);border:1px solid #E2CFA3;border-radius:10px;padding:18px;display:flex;flex-direction:column;gap:10px}
+.next h3{font-size:17px;line-height:1.3}
+.next p{margin:0;color:var(--ink2)}
+.copyrow{display:flex;gap:6px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:10px;padding:4px 4px 4px 12px;font-size:13px}
+.copyrow code{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ink2)}
+.kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-bottom:16px}
+.kpi{padding:14px 14px 10px}
+.kpi .v{font-size:20px;font-weight:700;margin:6px 0 2px;white-space:nowrap}
+.kpi .v.empty{color:#B3A88F}
+.chg{font-size:12px;display:inline-flex;align-items:center;gap:3px;white-space:nowrap}
+.chg.up{color:var(--up)}.chg.down{color:var(--down)}.chg.flat{color:var(--mut)}
+.spark{height:30px;margin-top:6px;display:block;width:100%}
+@media(max-width:1100px){.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:720px){.chg{white-space:normal}.journey{grid-template-columns:minmax(0,1fr)}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.pseg{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin-top:14px}.pseg span{height:6px;border-radius:3px;background:var(--soft2)}.pseg .d{background:var(--acc)}.pseg .n{background:var(--gold)}
+.kpis.three{grid-template-columns:repeat(3,minmax(0,1fr))}@media(max-width:520px){.kpis.three{grid-template-columns:minmax(0,1fr)}}
+.morebtn{margin:-6px 0 16px;font-size:13px}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin-bottom:16px;align-items:start}
+@media(max-width:980px){.grid2{grid-template-columns:minmax(0,1fr)}}
+.sec{margin-bottom:16px}
+.sechead{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 12px;align-items:flex-start;margin-bottom:10px}
+.sechead p{margin:3px 0 0;color:var(--ink2);font-size:13px}
+.fig{position:relative;height:240px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:12px;color:var(--ink2);margin:4px 0 8px}
+.legend i{display:inline-block;width:14px;height:3px;border-radius:2px;vertical-align:middle;margin-right:5px}
+.tip{position:absolute;pointer-events:none;background:#2B2418;color:#F7F3EA;font-size:12px;padding:7px 9px;border-radius:8px;white-space:nowrap;transform:translate(-50%,-110%);opacity:0;transition:opacity .12s;z-index:5}
+.tip.on{opacity:1}
+.empty-fig{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:20px}
+.empty-fig div{background:rgba(255,255,255,.92);border:1px solid var(--line);border-radius:10px;padding:12px 16px;max-width:340px;font-size:13px;color:var(--ink2)}
+.ghost-svg{opacity:.35;filter:grayscale(.4)}
+.funnel{display:grid;gap:10px;margin-top:6px}
+.cols{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:10px;align-items:end;margin-top:8px}
+.col{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0}
+.cv{font-size:13px;white-space:nowrap}.cv.drop{color:var(--down)}
+.cbar{height:var(--ch);width:100%;max-width:60px;display:flex;flex-direction:column-reverse;border-bottom:1.5px solid #CDBE9E}
+.cbar span{display:block;width:100%;flex:none;transition:height .4s}.cbar span:last-child{border-radius:5px 5px 0 0}
+.cl{font-size:12px;color:var(--ink2);text-align:center;line-height:1.25;overflow-wrap:anywhere}.cs{font-size:11px;color:var(--mut);text-align:center;white-space:nowrap}
+.donutw{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-top:6px}
+.donut{width:116px;height:116px;border-radius:50%;display:grid;place-items:center;flex:none}
+.donut span{width:72px;height:72px;border-radius:50%;background:#fff;display:grid;place-items:center;text-align:center;font-weight:700;font-size:13px;line-height:1.2}
+.dleg{display:grid;gap:6px;font-size:13px}.dleg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px}
+.aud2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px}.aud2 h4{margin:0 0 4px;font-size:13px}
+@media(max-width:700px){.aud2{grid-template-columns:minmax(0,1fr)}}
+.leadline{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:13px;margin:4px 0 14px}
+.chain{display:grid;grid-template-columns:minmax(0,1fr) 80px minmax(0,1fr) 80px minmax(0,1fr);align-items:end;gap:4px}
+.chain .cbar{max-width:84px}
+.bridge{align-self:center;display:flex;flex-direction:column;align-items:center;gap:1px;border:1px solid var(--line);background:#fff;border-radius:10px;padding:6px 4px;min-height:44px;font-size:11px;color:var(--mut);margin-bottom:34px}
+.bridge b{font-size:15px;color:var(--ink)}.bridge:hover{background:var(--soft)}
+.bridge.drop{border-color:#E3B6A6;background:#FCEFEA}.bridge.drop b,.bridge.drop span{color:var(--down)}
+.bridge.on{box-shadow:0 0 0 2px var(--acc)}
+.leadline .bridge{flex-direction:row;margin:0;padding:4px 10px;min-height:34px;gap:6px}
+.trendbox{margin-top:18px;border-top:1px solid var(--line);padding-top:14px}
+@media(max-width:600px){.chain{grid-template-columns:minmax(0,1fr) 56px minmax(0,1fr) 56px minmax(0,1fr)}.bridge span{display:none}}
+.fsteps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.fst{display:flex;flex-direction:column;gap:2px;align-items:flex-start;text-align:left;background:#fff;border:0;border-left:1px solid var(--line);padding:12px 14px;min-height:44px;position:relative}
+.fst:first-child{border-left:0}.fst:hover{background:#FCFAF4}
+.fst.on{background:#FBF6EA}.fst.end::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;background:var(--acc)}
+.fst .fsl{font-size:12px;color:var(--mut)}.fst b{font-size:20px;line-height:1.2}.fst .fr{font-size:12px;color:var(--mut)}.fst .fr.drop{color:var(--down);font-weight:600}
+@media(max-width:600px){.fsteps{grid-template-columns:repeat(2,minmax(0,1fr))}.fst:nth-child(3){border-left:0}.fst:nth-child(n+3){border-top:1px solid var(--line)}}
+.gapnote{flex-basis:100%}@media(min-width:700px){.gapnote{flex-basis:auto}}
+.legend i.sw{width:10px;height:10px;border-radius:3px}
+.tip.ttc{background:#fff;color:var(--ink);border:1px solid var(--line);box-shadow:0 6px 20px rgba(59,47,26,.12);padding:8px 10px;min-width:150px}
+.ttc .tr{display:grid;grid-template-columns:10px 1fr auto;gap:8px;align-items:center;margin-top:3px}.ttc .tr i{width:10px;height:10px;border-radius:3px}.ttc .tr b{font-variant-numeric:tabular-nums}
+.fstep{display:grid;grid-template-columns:150px minmax(0,1fr) 70px;gap:10px;align-items:center;font-size:13px}
+.fbar{height:26px;background:var(--soft);border-radius:6px;overflow:hidden}
+.fbar span{display:block;height:100%;background:var(--acc);border-radius:6px;transition:width .5s}
+.fstep:nth-child(2) .fbar span{background:#A07B35}.fstep:nth-child(3) .fbar span{background:#B9964F}.fstep:nth-child(4) .fbar span{background:#CFB06E}
+.fstep b{text-align:right;white-space:nowrap}
+.frate{grid-column:2/4;font-size:12px;color:var(--mut);margin-top:-4px}
+.frate.drop{color:var(--down);font-weight:600}
+.callout{margin-top:14px;background:var(--soft);border-radius:10px;padding:12px 14px;font-size:13px;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between}
+.callout p{margin:0;flex:1 1 220px}
+@media(max-width:520px){.fstep{grid-template-columns:110px minmax(0,1fr) 54px}}
+.aud{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+@media(max-width:760px){.aud{grid-template-columns:minmax(0,1fr)}}
+.aud h4{margin:0 0 8px;font-size:13px}
+.hbar{display:grid;grid-template-columns:minmax(0,1fr) 40px;gap:4px 8px;align-items:center;font-size:13px;margin-bottom:7px}
+.hbar .t{grid-column:1/3;display:flex;justify-content:space-between}
+.hbar .b{grid-column:1/3;height:8px;background:var(--soft);border-radius:4px;overflow:hidden}
+.hbar .b span{display:block;height:100%;background:var(--acc2);border-radius:4px}
+.split{display:flex;height:34px;border-radius:8px;overflow:hidden;margin:4px 0 8px}
+.split span{display:grid;place-items:center;color:#fff;font-size:12px;font-weight:600}
+.gate{display:grid;gap:10px;justify-items:start;padding:8px 0}
+.meter{width:100%;max-width:360px;height:8px;background:var(--soft);border-radius:4px;overflow:hidden}
+.meter span{display:block;height:100%;background:var(--acc2)}
+.privacy{display:flex;gap:8px;align-items:flex-start;font-size:12px;color:var(--mut);margin-top:14px;border-top:1px solid var(--line);padding-top:10px}
+.privacy svg{flex:none;margin-top:2px}
+table{width:100%;border-collapse:collapse;font-size:13px}.scroll table{min-width:640px}
+th{font-size:12px;font-weight:600;color:var(--mut);text-align:right;padding:8px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+th button{border:0;background:none;padding:0;color:inherit;font:inherit;display:inline-flex;gap:3px;align-items:center}
+th button[aria-sort]{color:var(--ink)}
+td{padding:9px 8px;border-bottom:1px solid #F0E8D8;text-align:right;white-space:nowrap}
+td.name{white-space:normal;text-align:left}
+td.name small{display:block;color:var(--mut)}
+tr.sel td{background:#FBF5E6}
+.cb{width:18px;height:18px;accent-color:var(--acc);vertical-align:middle}
+.cell-bar{display:inline-block;height:6px;border-radius:3px;background:var(--acc2);vertical-align:middle;margin-right:6px}
+.scroll{overflow-x:auto}
+.compare{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin-top:14px}
+.compare .card{background:#FBF8F1}
+.cmprow{display:grid;grid-template-columns:90px minmax(0,1fr) 64px;gap:8px;align-items:center;font-size:12px;margin-top:6px}
+.cmprow .b{height:8px;background:var(--soft2);border-radius:4px;overflow:hidden}.cmprow .b span{display:block;height:100%;background:var(--acc2)}
+.cmprow .win{font-weight:700;color:var(--ink)}
+.earn{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
+@media(max-width:760px){.earn{grid-template-columns:minmax(0,1fr)}.compare{grid-template-columns:minmax(0,1fr)}}
+.bigv{font-size:26px;font-weight:700;margin:2px 0}
+.goal{margin-top:12px}
+.goal .meter{max-width:none;height:10px}
+.hubline{display:flex;align-items:center;gap:10px;font-size:13px;margin-bottom:8px}
+.cover{width:30px;height:38px;border-radius:4px;flex:none;box-shadow:inset 0 0 0 1px rgba(0,0,0,.06)}
+</style>
+<section id="v-analytics" aria-label="Creator analytics">
+  <h1>Analytics</h1>
+  <div class="tabs"><span>Learning</span><span class="on">Creator</span></div>
+  <div class="head">
+    <div><h2>Creator analytics</h2><p class="sub">See who finds your hubs, what they engage with, and what you earn.</p></div>
+    <button class="btn ghost sm" data-goto="pricing">Library pricing <span class="tag">Beta</span></button>
+  </div>
+  <div class="controls">
+    <select class="sel" id="hubSel" aria-label="Hub"></select>
+    <div class="seg" id="rangeSeg" role="group" aria-label="Date range">
+      <button data-range="7">7 days</button><button data-range="28" aria-pressed="true">28 days</button><button data-range="90">90 days</button>
+    </div>
+    <span class="sp" style="flex:1"></span>
+    <button class="ask" data-q="What should I do next?"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5h16v11H9l-5 4z"/></svg>Ask about your analytics</button>
+  </div>
+  <div id="anaBody"></div>
+  <p class="sample" style="margin-top:18px">Sample data for the prototype. Hub names and numbers are made up.</p>
+</section>
+
+<style>
+.crumb{font-size:14px;color:var(--ink2)}
+.crumb button{border:0;background:none;padding:0;color:var(--ink2);text-decoration:none}
+.crumb button:hover{text-decoration:underline}
+.mine{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:center;margin:18px 0 14px;background:#FBF6EA;border-color:#E2CFA3}
+.mine .pos{font-size:14px;color:var(--ink)}
+.mine .pos b{white-space:nowrap}
+.try{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.money{display:flex;align-items:center;border:1px solid var(--line);border-radius:10px;background:#fff;padding:0 10px;min-height:38px}
+.money span{color:var(--mut)}
+.money input{border:0;outline:0;width:72px;font-size:16px;padding:6px 4px;background:transparent}
+@media(max-width:760px){.mine{grid-template-columns:minmax(0,1fr)}}
+.snap{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-bottom:16px}
+@media(max-width:1000px){.snap{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:560px){.snap{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.snap .card{padding:14px}
+.snap .v{font-size:20px;font-weight:700;margin:6px 0 2px}
+.chips{display:flex;flex-wrap:wrap;gap:4px;margin:10px 0 12px}
+.chips button{border:1px solid transparent;background:transparent;color:var(--mut);border-radius:8px;padding:5px 10px;font-size:12px;min-height:30px}
+.chips button:hover{background:var(--soft)}
+.chips button[aria-pressed=true]{background:var(--acc);color:#fff;border-color:var(--acc2)}
+.chips button .yours{font-size:10px;margin-left:4px;opacity:.8}
+.pfig{height:300px}
+.bandnote{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;background:var(--soft);border-radius:10px;padding:10px 12px;font-size:13px;margin-top:10px}
+.bandnote .sw{width:14px;height:14px;border-radius:3px;background:var(--band);border:1px dashed var(--acc2);flex:none}
+.notice{display:flex;gap:10px;align-items:flex-start;background:#FFF8EC;border:1px solid #EBD5A8;border-radius:10px;padding:10px 12px;font-size:13px;margin:0 0 10px}
+.vol{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:10px;align-items:center;font-size:13px;margin-bottom:8px}
+.vol .b{height:12px;background:var(--soft2);border-radius:3px;overflow:hidden}.vol .b span{display:block;height:100%;background:var(--acc)}
+.sumrow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:8px}
+.sumrow div{background:var(--soft);border-radius:8px;padding:10px}
+.sumrow b{display:block;font-size:16px;white-space:nowrap}
+@media(max-width:600px){.sumrow{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<section id="v-pricing" class="hide" aria-label="Library pricing">
+  <div class="crumb"><button data-goto="analytics">Creator analytics</button></div>
+  <div class="row" style="margin-top:6px"><h2>Library pricing</h2><span class="tag">Beta</span>
+    <span class="help" tabindex="0" data-tip="Median is the middle list price; average can be pulled up by a few expensive hubs. One-time and monthly prices are kept separate because they are paid differently. A price range shows once 3 hubs in a category have a price, dollar totals once there are 5 purchases, and purchases under $3 are left out.">?</span></div>
+  <p class="sub">How public hubs are priced, which prices have sold, and where your hub sits. No creator or hub names are shown.</p>
+  <div id="priBody"></div>
+  <p class="sample" style="margin-top:18px">Sample data for the prototype.</p>
+</section>
+
+<style>
+.studio-top{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin-bottom:16px}
+.studio-top .t{font-weight:700;font-size:15px}
+.stabs{display:flex;gap:2px;background:var(--soft);border-radius:10px;padding:2px}
+.stabs span{padding:5px 12px;border-radius:8px;font-size:13px;color:var(--ink2)}
+.stabs .on{background:#fff;color:var(--ink);font-weight:600;box-shadow:0 1px 2px rgba(59,47,26,.12)}
+.ibtn{width:34px;height:34px;border-radius:10px;border:1px solid var(--line);background:#fff;display:grid;place-items:center}
+.ibtn svg{width:16px;height:16px}
+.fieldgrid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:16px;align-items:start}.fieldgrid.solo{grid-template-columns:minmax(0,640px)}
+@media(max-width:900px){.fieldgrid{grid-template-columns:minmax(0,1fr)}}
+.fl{display:block;font-weight:600;margin:16px 0 6px;font-size:13px}
+.bigmoney{display:flex;align-items:center;border:1px solid var(--line);border-radius:10px;background:#fff;padding:0 12px;min-height:44px;max-width:240px}
+.bigmoney:focus-within{border-color:var(--acc2);box-shadow:0 0 0 3px rgba(166,124,42,.15)}
+.bigmoney span{color:var(--mut)}
+.bigmoney input{border:0;outline:0;font-size:18px;font-weight:600;width:100%;padding:8px 6px;background:transparent}
+.err{color:var(--down);font-size:12px;margin-top:6px}
+.strip{margin-top:12px;background:var(--soft);border-radius:10px;padding:12px 14px}
+.strack{position:relative;height:34px;margin:10px 4px 4px}
+.strack .rail{position:absolute;left:0;right:0;top:15px;height:4px;background:#DCCDAE;border-radius:2px}
+.strack .hb{position:absolute;top:9px;height:16px;background:var(--band);border:1px dashed var(--acc2);border-radius:4px}
+.strack .me{position:absolute;top:4px;width:2px;height:26px;background:var(--ink);transition:left .3s;padding:0;border:0;margin:0}
+.strack .me::after{content:attr(data-l);position:absolute;top:-18px;left:50%;transform:translateX(-50%);font-size:11px;font-weight:700;white-space:nowrap;background:none;color:var(--ink)}
+.strack .md{position:absolute;top:11px;width:2px;height:12px;background:var(--mut)}
+.saxis{display:flex;justify-content:space-between;font-size:11px;color:var(--mut)}
+.nudge{display:flex;gap:10px;align-items:flex-start;border:1px solid #E2CFA3;background:#FBF6EA;border-radius:10px;padding:12px;margin-top:14px;font-size:13px}
+.nudge svg{flex:none;margin-top:2px}
+.pw{border-radius:12px;overflow:hidden;border:1px solid var(--line);background:#fff}
+.pw .hero{height:120px;background:linear-gradient(135deg,#EAD9B2,#B48C45);position:relative}
+.pw .hero::after{content:"";position:absolute;left:18px;bottom:-26px;width:58px;height:74px;border-radius:5px;background:linear-gradient(160deg,#F6EBD2,#C49B54);box-shadow:0 6px 16px rgba(59,47,26,.25)}
+.pw .in{padding:34px 18px 18px}
+.pw .lock{display:flex;gap:8px;align-items:center;font-size:13px;color:var(--ink2);margin:10px 0}
+</style>
+<section id="v-field" class="hide" aria-label="Hub price field">
+  <div id="fieldBody"></div>
+</section>
+</main>
+
+<style>
+#chat{z-index:45;width:0;overflow:hidden;transition:width .28s ease;background:#FBF8F1;border-left:1px solid var(--line);position:sticky;top:44px;height:calc(100vh - 44px)}
+#chat.open{width:400px}
+.chat-in{width:400px;height:100%;display:flex;flex-direction:column}
+.chat-h{display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid var(--line)}
+.chat-h b{font-size:15px}
+.ctx{display:flex;gap:6px;flex-wrap:wrap;padding:10px 16px 0}
+.ctx span{font-size:11px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:2px 8px;color:var(--ink2)}
+.log{flex:1;overflow:auto;padding:14px 16px;display:flex;flex-direction:column;gap:12px}
+.msg{max-width:92%;font-size:14px;line-height:1.5}
+.msg.u{align-self:flex-end;background:var(--acc);color:#fff;border-radius:14px 14px 4px 14px;padding:8px 12px}
+.msg.a{align-self:flex-start;background:#fff;border:1px solid var(--line);border-radius:14px 14px 14px 4px;padding:12px 14px}
+.msg.a p{margin:0 0 8px}
+.msg .mini{background:var(--soft);border-radius:8px;padding:10px;margin:8px 0}
+.src{display:inline-flex;align-items:center;gap:5px;font-size:12px;border:1px solid var(--line);background:#FBF8F1;border-radius:6px;padding:3px 8px;color:var(--ink2)}
+.src:hover{background:var(--soft2)}
+.typing span{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--acc2);margin-right:3px;animation:b 1s infinite}
+.typing span:nth-child(2){animation-delay:.15s}.typing span:nth-child(3){animation-delay:.3s}
+@keyframes b{0%,80%,100%{opacity:.3;transform:translateY(0)}40%{opacity:1;transform:translateY(-3px)}}
+.sugg{display:flex;flex-wrap:wrap;gap:6px;padding:0 16px 10px}
+.chat-f{display:flex;gap:8px;padding:12px 16px;border-top:1px solid var(--line)}
+.chat-f input{flex:1;border:1px solid var(--line);border-radius:22px;padding:9px 14px;font-size:16px;background:#fff;outline:0}
+.chat-f input:focus{border-color:var(--acc2)}
+.iconbtn{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:#fff;display:grid;place-items:center;flex:none}
+@media(max-width:900px){#chat{position:fixed;right:0;top:44px;z-index:70;box-shadow:-10px 0 30px rgba(59,47,26,.2)}#chat.open{width:min(400px,100vw)}.chat-in{width:min(400px,100vw)}}
+.fab{position:fixed;right:22px;bottom:22px;width:56px;height:56px;border-radius:50%;border:0;background:#fff;box-shadow:0 0 0 10px rgba(255,140,60,.12),0 0 30px rgba(255,120,40,.45);display:grid;place-items:center;z-index:50;transition:transform .2s}
+.fab:hover{transform:scale(1.06)}
+.fab.away{transform:scale(0);pointer-events:none}
+.notes{position:fixed;inset:44px 0 0 auto;width:min(520px,100vw);background:#fff;border-left:1px solid var(--line);z-index:75;transform:translateX(100%);transition:transform .28s;overflow:auto;padding:22px 24px 60px;box-shadow:-10px 0 30px rgba(59,47,26,.15)}
+.notes.on{transform:none}
+.notes h3{font-size:16px;margin:20px 0 6px}
+.notes p,.notes li{font-size:14px;color:var(--ink2);margin:0 0 6px}
+.notes ul{padding-left:18px;margin:0}
+
+/* type system, matched to the Kahana Studio replica (Hub Editor, Houseboy demo):
+   serif 700 for titles (20 page / 18 section / 17 lead / 15 card), sans for UI, sans 700 tabular for numbers,
+   13.5 muted subtitles, 11px 500 uppercase overlines with .66px tracking. Nothing below 11px. */
+:root{--t-cap:12px;--t-sec:13.5px;--t-body:14px;--t-over:11px}
+h1{font:700 20px/1.25 var(--serif);letter-spacing:0}
+h2{font:700 18px/1.3 var(--serif)}
+h3,.rc-h h3,.kd-dlg>header h3{font:700 15px/1.35 var(--serif)}
+.next h3{font:700 17px/1.4 var(--serif)}
+.sub,.rc-h .small,.sechead p{font-size:var(--t-sec);color:var(--mut)}
+.small,.kd-meta,.legend,.rc-f,.chg,.ask,.ask.mini,.kd-check,.kd-metric,.kd-seg button,.tip,.kd-tip{font-size:var(--t-cap)}
+.lbl,.rc-colh,.ov-k .lbl,.kd-table th{font:500 var(--t-over)/1.4 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:.66px;text-transform:uppercase;color:var(--mut)}
+.ov-k b{font:700 26px/1.2 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
+.ov-k .small{font-size:var(--t-cap)}
+.kd-big{font:700 36px/1.1 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
+.kd-bigcell{font:700 18px/1 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
+.btn{font-weight:600}.btn.sm{font-size:13px}
+.rc-tabs button,.seg button,.tabs span,.recent,.steps li,.toast{font-size:13px}
+.rc-tabs button[aria-selected=true]{font-weight:600}
+.tag{font-size:10px}.help{font-size:11px}
+.ov-path .ov-prog p b{font-weight:600}
+.nav a{font-weight:500}.nav a.on{font-weight:700}.logo{font-size:20px}
+.btn,.btn.sm,.btn.ghost{font-weight:600}
+#notes h3,.notes h3{font:700 15px/1.35 var(--serif)}
+</style>
+<aside id="chat" aria-label="Ask Kahana">
+  <div class="chat-in">
+    <div class="chat-h"><svg width="26" height="26" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 36c-7-3-11-9-9-16 1 4 4 6 6 6-3-5-2-12 4-17-1 6 2 9 5 11 1-3 0-6-1-8 6 4 8 10 6 16-1 5-5 7-11 8z" fill="#E8602C"/><path d="M20 34c-3-2-4-5-3-8 2 2 4 2 5 1-1-3 0-6 2-7 0 3 2 5 2 7 1 4-2 6-6 7z" fill="#F7A23A"/></svg><b>Ask Kahana</b><span style="flex:1"></span><button class="iconbtn" id="chatClose" aria-label="Close chat" style="width:34px;height:34px"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M2 2l10 10M12 2L2 12" stroke="#3B2F1A" stroke-width="1.6"/></svg></button></div>
+    <div class="ctx" id="ctx"></div>
+    <div class="log" id="log" aria-live="polite"></div>
+    <div class="sugg" id="sugg"></div>
+    <form class="chat-f" id="chatForm"><input id="chatIn" placeholder="Ask about views, audience, earnings or price" aria-label="Ask a question" autocomplete="off"><button class="iconbtn" aria-label="Send" style="background:var(--acc);border-color:var(--acc2)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></form>
+  </div>
+</aside>
+</div>
+
+<button class="fab" id="fab" aria-label="Ask Kahana"><svg width="30" height="30" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 36c-7-3-11-9-9-16 1 4 4 6 6 6-3-5-2-12 4-17-1 6 2 9 5 11 1-3 0-6-1-8 6 4 8 10 6 16-1 5-5 7-11 8z" fill="#E8602C"/><path d="M20 34c-3-2-4-5-3-8 2 2 4 2 5 1-1-3 0-6 2-7 0 3 2 5 2 7 1 4-2 6-6 7z" fill="#F7A23A"/></svg></button>
+<div id="dim"></div>
+<div class="toast" id="toast" role="status"></div>
+
+
+
+<script>
+/* KD: shared charts and content list for the redesigned "More detail" reports (same design as the data page) */
+const KD=(()=>{
+const pct=v=>(v*100).toFixed(1).replace(/\.0$/,'')+'%';
+const f=n=>Math.round(n).toLocaleString('en-US');
+const e=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const C={brown:'#8A6622',mid:'#A9843F',gold:'#D4B57A',pale:'#EADFC6',red:'#A0442C',grid:'#EEE6D5',axis:'#D9CCB0',mut:'#7A715C',ink:'#3B2F1A'};
+function hover(el,items){let t=el.querySelector('.kd-tip');if(!t){t=document.createElement('div');t.className='kd-tip';el.append(t)}
+  el.querySelectorAll('[data-hi]').forEach(r=>{const it=items[+r.dataset.hi];r.addEventListener('mouseenter',()=>{t.textContent=it.text;t.style.left=Math.min(el.clientWidth-90,Math.max(90,it.tx))+'px';t.style.top=it.ty+'px';t.classList.add('on')});r.addEventListener('mouseleave',()=>t.classList.remove('on'))})}
+function funnel(el,steps,o={}){const W=el.clientWidth;if(W<120)return;const H=280,T=62,B=30,L=36,R=8,iw=W-L-R,ih=H-T-B,n=steps.length,band=iw/n,bw=Math.min(140,band*(W<480?.72:.58));
+  const base=steps[0].people||1,y=v=>T+ih-v*ih,rate=i=>steps[i].people/Math.max(1,steps[i-1].people);let worst=1;for(let i=2;i<n;i++)if(rate(i)<rate(worst))worst=i;
+  let g='';[0,.5,1].forEach(v=>{g+=`<line x1="${L}" x2="${L+iw}" y1="${y(v)}" y2="${y(v)}" stroke="${C.grid}"/><text x="${L-6}" y="${y(v)+4}" text-anchor="end" font-size="11" fill="${C.mut}">${v*100}%</text>`});
+  const items=[],fills=[C.brown,C.mid,C.gold];
+  steps.forEach((s,i)=>{const cx=L+band*i+band/2,bx=cx-bw/2,share=s.people/base,prev=i?steps[i-1].people/base:1,narrow=bw<120,drop=!o.noRates&&i===worst&&n>2;
+    if(i)g+=`<rect x="${bx}" y="${y(prev)}" width="${bw}" height="${Math.max(0,y(share)-y(prev))}" rx="4" fill="${C.pale}"/>`;
+    const h=Math.max(s.people?3:0,y(0)-y(share));g+=`<rect x="${bx}" y="${y(0)-h}" width="${bw}" height="${h}" rx="4" fill="${fills[i%3]}"/>`;
+    g+=`<text x="${cx}" y="${T-36}" text-anchor="middle" font-size="18" font-weight="700" fill="${C.ink}">${f(s.people)}</text>`;
+    const lab=!i?'Start':o.noRates?'':narrow?pct(rate(i)):pct(rate(i))+' went on'+(drop?', the biggest drop':'');
+    g+=`<text x="${cx}" y="${T-16}" text-anchor="middle" font-size="12" font-weight="${drop?600:400}" fill="${drop?C.red:C.mut}">${lab}</text>`;
+    if(narrow&&drop)g+=`<text x="${cx}" y="${T-3}" text-anchor="middle" font-size="11" font-weight="600" fill="${C.red}">biggest drop</text>`;
+    g+=`<text x="${cx}" y="${H-8}" text-anchor="middle" font-size="12" fill="${C.ink}">${e(s.step)}</text><rect data-hi="${i}" x="${L+band*i}" y="${T}" width="${band}" height="${ih}" fill="transparent"/>`;
+    items.push({text:i?`${f(s.people)} of ${f(steps[i-1].people)} went on, ${f(steps[i-1].people-s.people)} dropped off`:`${f(s.people)} people viewed a hub`,tx:cx,ty:y(prev)})});
+  el.innerHTML=`<svg width="100%" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${e(steps.map(s=>s.step+' '+f(s.people)).join(', '))}">${g}</svg>`;hover(el,items)}
+function bars(el,rows,o={}){const W=el.clientWidth;if(W<120)return;const H=o.h||200,T=26,B=24,L=8,R=8,iw=W-L-R,ih=H-T-B,n=rows.length,band=iw/n,bw=Math.min(90,band*.55),mx=Math.max(o.min||1e-9,...rows.map(r=>r.value))*1.15,y=v=>T+ih-v/mx*ih,every=Math.max(1,Math.ceil(n/(W<520?4:8)));
+  let g=`<line x1="${L}" x2="${L+iw}" y1="${y(0)}" y2="${y(0)}" stroke="${C.axis}"/>`;const items=[];
+  rows.forEach((r,i)=>{const cx=L+band*i+band/2,show=n<=8||i%every===0||i===n-1;g+=`<rect x="${cx-bw/2}" y="${y(r.value)}" width="${bw}" height="${Math.max(r.value?2:0,y(0)-y(r.value))}" rx="4" fill="${o.color||C.brown}"/>`;
+    if(show&&r.text)g+=`<text x="${cx}" y="${y(r.value)-8}" text-anchor="middle" font-size="${n>8?11:14}" font-weight="600" fill="${C.ink}">${e(r.text)}</text>`;
+    if(show)g+=`<text x="${cx}" y="${H-6}" text-anchor="middle" font-size="11" fill="${C.mut}">${e(r.label)}</text>`;
+    g+=`<rect data-hi="${i}" x="${L+band*i}" y="${T}" width="${band}" height="${ih}" fill="transparent"/>`;items.push({text:r.tip,tx:cx,ty:y(r.value)})});
+  el.innerHTML=`<svg width="100%" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${e(o.label||'')}">${g}</svg>`;hover(el,items)}
+function stacked(el,rows,o={}){const W=el.clientWidth;if(W<120)return;const H=o.h||220,T=24,B=24,L=8,R=8,iw=W-L-R,ih=H-T-B,n=rows.length,band=iw/n,bw=Math.min(80,band*.6),mx=Math.max(1,...rows.map(r=>r.a+r.b))*1.12,y=v=>T+ih-v/mx*ih;
+  let g=`<line x1="${L}" x2="${L+iw}" y1="${y(0)}" y2="${y(0)}" stroke="${C.axis}"/>`;const items=[];
+  rows.forEach((r,i)=>{const cx=L+band*i+band/2,t=r.a+r.b;g+=`<rect x="${cx-bw/2}" y="${y(r.a)}" width="${bw}" height="${y(0)-y(r.a)}" fill="${C.brown}"/><rect x="${cx-bw/2}" y="${y(t)}" width="${bw}" height="${Math.max(0,y(r.a)-y(t))}" rx="3" fill="${C.gold}"/>`;
+    g+=`<text x="${cx}" y="${y(t)-7}" text-anchor="middle" font-size="12" font-weight="600" fill="${C.ink}">$${f(t)}</text><text x="${cx}" y="${H-6}" text-anchor="middle" font-size="11" fill="${C.mut}">${e(W<520?r.label.replace('to ',''):r.label)}</text><rect data-hi="${i}" x="${L+band*i}" y="${T}" width="${band}" height="${ih}" fill="transparent"/>`;
+    items.push({text:`Direct $${r.a.toFixed(2)}, Premium Network $${r.b.toFixed(2)}`,tx:cx,ty:y(t)})});
+  el.innerHTML=`<svg width="100%" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${e(o.label||'Income by 30-day period')}">${g}</svg>`;hover(el,items)}
+function rank(rows,fmt){const mx=Math.max(1e-9,...rows.map(r=>r.value));return `<ul class="kd-list">${rows.map((r,i)=>`<li class="kd-row"><div class="kd-pill"><i style="width:${r.value/mx*100}%${i?'':';background:#EFE5CF'}"></i><span>${e(r.label)}</span></div><span class="kd-val">${fmt?fmt(r.value):r.value+'%'}</span></li>`).join('')}</ul>`}
+function donut(parts,top,sub){const S=128,R=64,r=40,tot=parts.reduce((s,p)=>s+p[1],0)||1;let a=-Math.PI/2,paths='';
+  parts.forEach(([,v,c])=>{const a2=a+v/tot*Math.PI*2*0.9999,lg=a2-a>Math.PI?1:0,p=(rr,t)=>`${(R+rr*Math.cos(t)).toFixed(2)},${(R+rr*Math.sin(t)).toFixed(2)}`;paths+=`<path d="M${p(R,a)}A${R},${R} 0 ${lg} 1 ${p(R,a2)}L${p(r,a2)}A${r},${r} 0 ${lg} 0 ${p(r,a)}Z" fill="${c}" stroke="#fff" stroke-width="2"/>`;a=a2});
+  return `<div class="kd-donut"><svg width="${S}" height="${S}" viewBox="0 0 ${S} ${S}" role="img" aria-label="${e(parts.map(p=>p[0]+' '+p[1]+'%').join(', '))}">${paths}<text x="${R}" y="${R+2}" text-anchor="middle" font-size="20" font-weight="700" fill="${C.ink}">${e(top)}</text><text x="${R}" y="${R+19}" text-anchor="middle" font-size="11" fill="${C.mut}">${e(sub)}</text></svg><div class="kd-legend">${parts.map(([l,v,c])=>`<div><i style="background:${c}"></i>${e(l)} <b>${v}%</b></div>`).join('')}</div></div>`}
+/* content list with search, filters and sort. rows: {hub,name,type,opens,time,saves,aura,fin} */
+const KM=[['opens','Opens'],['saves','Saves'],['fin','Finished'],['time','Time spent']];
+const cval=(k,v)=>k==='fin'?(v?Math.round(v*100)+'%':'—'):k==='time'?(v?Math.floor(v/60)+'m '+String(v%60).padStart(2,'0')+'s':'—'):f(v);
+function contentFilter(rows,st){const q=st.q.trim().toLowerCase();const out=rows.filter(r=>(!st.hub||r.hub===st.hub)&&(!st.fmt||r.type===st.fmt)&&(!st.hide||r.opens>0)&&(!q||r.name.toLowerCase().includes(q)));out.sort((a,b)=>st.dir==='desc'?b[st.metric]-a[st.metric]:a[st.metric]-b[st.metric]);return out}
+function contentControls(st,hubs,formats){return `<div class="kd-controls"><input class="kd-search" type="search" id="kcq" placeholder="Search content" aria-label="Search content" autocomplete="off" value="${e(st.q)}">
+  ${hubs.length>1?`<select class="sel" id="kchub" aria-label="Hub"><option value="">All hubs</option>${hubs.map(([id,n])=>`<option value="${id}" ${st.hub===id?'selected':''}>${e(n)}</option>`).join('')}</select>`:''}
+  <select class="sel" id="kcfmt" aria-label="Format"><option value="">All formats</option>${formats.map(x=>`<option ${st.fmt===x?'selected':''}>${e(x)}</option>`).join('')}</select>
+  <label class="kd-check"><input type="checkbox" id="kchide" ${st.hide?'checked':''}> Hide pieces with no opens</label></div>
+  <div class="kd-sortrow"><div class="kd-metrics" role="group" aria-label="Sort by"><span class="kd-meta">Sort by</span>${KM.map(([k,l])=>`<button class="kd-metric" data-kcm="${k}" aria-pressed="${st.metric===k}">${l}</button>`).join('')}</div>
+  <div class="kd-seg" role="group" aria-label="Order"><button data-kcd="desc" aria-pressed="${st.dir==='desc'}">Highest first</button><button data-kcd="asc" aria-pressed="${st.dir==='asc'}">Lowest first</button></div></div>`}
+function contentCount(n,total){return n===total?`${total} pieces`:`Showing ${n} of ${total} pieces`}
+function contentList(rows,st,covers,names,showHub){if(!rows.length)return `<div class="kd-empty">No content matches these filters. <button class="link" id="kcclear">Clear filters</button></div>`;
+  const lbl=KM.find(m=>m[0]===st.metric)[1];return `<table class="kd-table"><thead><tr><th>#</th><th></th><th>Content</th><th>${lbl}</th></tr></thead><tbody>${rows.map((r,i)=>`<tr><td class="kd-rank">${i+1}</td><td><span class="kd-cover" style="background:${covers[r.hub]}"></span></td><td><div class="kd-ttl">${e(r.name)}</div><div class="kd-meta">${e(r.type)}${showHub?' in '+e(names[r.hub]||''):''}</div></td><td class="kd-bigcell">${cval(st.metric,r[st.metric])}</td></tr>`).join('')}</tbody></table>`}
+const newState=()=>({q:'',hub:'',fmt:'',hide:false,metric:'opens',dir:'desc'});
+return {pct,f,C,funnel,bars,stacked,rank,donut,contentFilter,contentControls,contentCount,contentList,newState};
+})();
+
+{
+/* ---------- helpers ---------- */
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=n=>Math.round(n).toLocaleString('en-US');
+const usd=(n,d=2)=>'$'+n.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
+const pct=n=>(n*100).toFixed(1).replace(/\.0$/,'')+'%';
+const sum=a=>a.reduce((x,y)=>x+y,0);
+let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+const DAYS=180, RATE_MIN=100, AUD_MIN=50;
+const ASKI='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5h16v11H9l-5 4z"/></svg>';
+const ask=q=>`<button class="ask" data-q="${esc(q)}">${ASKI}${esc(q)}</button>`;
+
+/* ---------- data ---------- */
+const COVERS={h1:'linear-gradient(160deg,#F2E3BD,#B48C45)',h2:'linear-gradient(160deg,#D6E6EE,#6F95AD)',h3:'linear-gradient(160deg,#F0DDD4,#B07A66)'};
+function build(stage){
+  seed=7;
+  const z=()=>Array(DAYS).fill(0);
+  const mk=(name,cat,bill,price)=>({name,cat,bill,price,imps:z(),views:z(),pay:z(),buy:z(),direct:z(),prem:z(),subs:0});
+  if(stage==='zero'){const h1=mk('The Weeknight Budget Kit','Business','one',null);h1.published='today';return {h1}}
+  if(stage==='views'){const h1=mk('The Weeknight Budget Kit','Business','one',25);h1.published='5 days ago';
+    [[20,3,0],[51,9,2],[38,6,1],[57,11,2],[48,9,1]].forEach(([i,v,p],k)=>{const d=DAYS-5+k;h1.imps[d]=i;h1.views[d]=v;h1.pay[d]=p});return {h1}}
+  const h1=mk('The Weeknight Budget Kit','Business','one',25),h2=mk('Watercolor Basics','Art','month',6),h3=mk('Calm Mornings Journal','Psychology','one',null);
+  h1.published='6 months ago';h2.published='2 months ago';h3.published='2 days ago';
+  for(let d=0;d<DAYS;d++){const t=d/(DAYS-1);
+    let v=Math.max(0,Math.round((5+19*t)*(1+.35*Math.sin(d/3.1))+(rnd()-.5)*6));
+    h1.views[d]=v;h1.imps[d]=Math.round(v*(6.5+rnd()*1.5));h1.pay[d]=Math.round(v*(.22+rnd()*.08));
+    let b=0;for(let k=0;k<h1.pay[d];k++)if(rnd()<.11)b++;h1.buy[d]=b;h1.direct[d]=b*25*.95;h1.prem[d]=+(1+2.2*t*rnd()).toFixed(2);
+    if(d>=DAYS-60){const t2=(d-(DAYS-60))/59;let v2=Math.max(0,Math.round((3+8*t2)*(1+.3*Math.cos(d/2.7))+(rnd()-.5)*4));
+      h2.views[d]=v2;h2.imps[d]=Math.round(v2*(7+rnd()*2));h2.pay[d]=Math.round(v2*(.3+rnd()*.1));
+      const b2=[DAYS-52,DAYS-38,DAYS-25,DAYS-14,DAYS-6].includes(d)?1:0;h2.buy[d]=b2;h2.subs+=b2;h2.direct[d]=b2*6*.95+h2.subs*6*.95/30;}
+  }
+  return {h1,h2,h3};
+}
+const CONTENT={
+  h1:[['Grocery budget template','Spreadsheet',312,400,48,22,.71],['Debt payoff planner','Spreadsheet',244,310,31,15,.58],['15-minute money reset','Video',198,185,12,9,.44],['Sinking funds explained','Article',121,260,19,7,.62]],
+  h2:[['Wet-on-wet skies','Video',176,500,27,19,.63],['Color mixing chart','Image',141,170,35,11,.80],['Brush basics','Article',88,240,6,3,.39]],
+  h3:[['Day 1: Three good things','Article',0,0,0,0,0],['Breathing for busy mornings','Audio',0,0,0,0,0]]};
+const AUD={
+  src:[['Library search',34],['For you',22],['Shared link',21],['Affiliate links',15],['Other',8]],
+  interests:[['Economics',38],['Business',31],['Education',17],['Art',14]],
+  newRet:[71,29],region:[['United States',52],['India',14],['United Kingdom',9],['Canada',7],['Other',18]],device:[['Phone',63],['Computer',37]]};
+/* market data: [price, purchases, hubs] */
+const MKT={
+  'All public hubs':{one:[[5,6,5],[9,4,3],[10,8,6],[12,5,3],[15,14,7],[19,9,4],[20,16,9],[25,34,11],[29,12,5],[30,15,6],[35,4,3],[39,3,2],[45,6,3],[49,2,2],[50,5,4],[60,3,2],[75,2,2],[99,19,3],[125,0,1],[150,0,2],[199,1,2],[250,1,3],[300,3,1],[375,62,1],[400,0,2],[497,2,1]],
+    month:[[3,4,3],[5,11,8],[6,9,3],[7,6,4],[8,14,6],[10,22,13],[12,7,4],[15,9,5],[20,5,3],[25,2,2],[30,1,1],[47,1,1]]},
+  'Business':{one:[[9,2,1],[15,4,2],[19,3,2],[25,9,3],[29,3,2],[39,1,1],[49,2,1],[99,1,1]],month:[[5,2,1],[10,4,2],[12,1,1]]},
+  'Art':{one:[[10,3,2],[12,2,1],[20,4,2],[25,2,1]],month:[[5,5,3],[6,4,2],[8,6,2],[10,3,2]]},
+  'Knowledge':{one:[[5,3,2],[10,4,3],[15,5,2],[20,6,3],[30,4,2],[50,2,1]],month:[[5,3,2],[10,6,3]]},
+  'Education':{one:[[10,2,2],[15,6,3],[25,8,3],[35,2,1],[99,12,2]],month:[[8,4,2],[10,5,3],[15,3,2]]},
+  'Design':{one:[[12,2,1],[19,4,2],[29,3,2],[49,1,1]],month:[[10,2,1]]},
+  'Psychology':{one:[[15,1,1],[30,0,1]],month:[]},
+  'Religion':{one:[[10,0,1]],month:[]}};
+const BANDS={one:[[3,9],[10,14],[15,30],[31,50],[51,100],[101,250],[251,500]],month:[[3,4],[5,10],[11,20],[21,50]]};
+
+/* ---------- state ---------- */
+const S={rt:{src:'src',who:'new',fun:'funnel',earn:'month'},kc:KD.newState(),allSteps:false,allKpis:false,tab:'funnel',moreCats:false,moreMkt:false,preview:false,view:'analytics',stage:'sales',hub:'all',range:28,metric:'views',sort:'opens',cmp:[],more:false,pHub:'h1',cat:null,bill:null,zoom:null,tryPrice:null,fHub:'h1',fBill:null,fPrice:null,chat:false};
+let D=build('sales');
+
+/* ---------- aggregation ---------- */
+const hubIds=()=>Object.keys(D);
+const sel=()=>S.hub==='all'?hubIds():[S.hub];
+function series(key,off=0){const r=S.range,out=Array(r).fill(0);sel().forEach(id=>{const a=D[id][key];for(let i=0;i<r;i++)out[i]+=a[DAYS-r-off+i]||0});return out}
+function tot(key,off=0){return sum(series(key,off))}
+function chg(cur,prev){if(!prev)return cur?{t:'New this period',c:'flat'}:{t:'No change',c:'flat'};const p=(cur-prev)/prev;if(Math.abs(p)<.02)return {t:'About the same',c:'flat'};if(p>3)return {t:'Much higher than the previous '+S.range+' days',c:'up'};return {t:(p>0?'Up ':'Down ')+Math.round(Math.abs(p)*100)+'% from the previous '+S.range+' days',c:p>0?'up':'down'}}
+const arrow=c=>c==='up'?'<svg width="10" height="10" viewBox="0 0 10 10"><path d="M5 1l4 5H6v3H4V6H1z" fill="currentColor"/></svg>':c==='down'?'<svg width="10" height="10" viewBox="0 0 10 10"><path d="M5 9L1 4h3V1h2v3h3z" fill="currentColor"/></svg>':'';
+function stats(){const imps=tot('imps'),views=tot('views'),pay=tot('pay'),buy=tot('buy'),earn=tot('direct')+tot('prem');
+  return {imps,views,pay,buy,earn,direct:tot('direct'),prem:tot('prem'),p:{imps:tot('imps',S.range),views:tot('views',S.range),buy:tot('buy',S.range),earn:tot('direct',S.range)+tot('prem',S.range)}}}
+function milestones(){
+  const st=S.stage,h=D.h1;const anyView=sum(h.views)>0,priced=h.price!=null,sold=hubIds().some(id=>sum(D[id].buy)>0);
+  const rec=D.h2?D.h2.subs*6*.95:0;
+  const list=[['Publish your first hub',true],['Get your first visitor',anyView],['Set your paywall and price',priced],['Make your first sale',sold],['Reach $30 a month from subscriptions',rec>=30]];
+  const now=list.findIndex(x=>!x[1]);return {list,now,rec};
+}
+
+/* ---------- charts ---------- */
+const NS='http://www.w3.org/2000/svg';
+const observers=[];
+function onSize(el,fn){if(!el)return;const ro=new ResizeObserver(()=>fn());ro.observe(el);observers.push(ro)}
+function clearObs(){observers.splice(0).forEach(o=>o.disconnect())}
+function sparkSVG(a){const W=120,H=30,m=Math.max(1,...a);const pts=a.map((v,i)=>[(i/(a.length-1||1))*W,H-2-(v/m)*(H-4)]);
+  return `<svg class="spark" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><path d="M${pts.map(p=>p.join(',')).join('L')}" fill="none" stroke="#A67C2A" stroke-width="1.5" vector-effect="non-scaling-stroke"/></svg>`}
+function dateLabel(back){const d=new Date(2026,11,7);d.setDate(d.getDate()-back);return d.toLocaleDateString('en-US',{month:'short',day:'numeric'})}
+function drawTrend(){
+  const fig=$('#trendFig');if(!fig)return;const svg=fig.querySelector('svg'),tip=fig.querySelector('.tip');
+  const W=fig.clientWidth,H=fig.clientHeight,L=46,R=10,T=10,B=26,iw=W-L-R,ih=H-T-B,n=S.range;if(W<120||H<80)return;
+  let cur,prev,stack=null,isMoney=S.metric==='earn';
+  if(S.metric==='views'){cur=series('views');prev=series('views',n)}
+  else if(S.metric==='imps'){cur=series('imps');prev=series('imps',n)}
+  else if(S.metric==='buy'){cur=series('buy');prev=series('buy',n)}
+  else{const a=series('direct'),b=series('prem');stack=[a,b];cur=a.map((v,i)=>v+b[i]);prev=series('direct',n).map((v,i)=>v+series('prem',n)[i])}
+  const max=Math.max(1,...cur,...prev)*1.12;const x=i=>L+(n===1?0:i/(n-1))*iw,y=v=>T+ih-(v/max)*ih;
+  let g='';for(let k=0;k<=3;k++){const v=max/3*k;g+=`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="#ECE3D0"/><text x="${L-8}" y="${y(v)+4}" text-anchor="end" font-size="11" fill="#7A715C">${isMoney?'$'+Math.round(v):Math.round(v)}</text>`}
+  const ticks=W<520?3:5;for(let k=0;k<ticks;k++){const i=Math.round(k*(n-1)/(ticks-1));g+=`<text x="${x(i)}" y="${H-6}" text-anchor="middle" font-size="11" fill="#7A715C">${dateLabel(n-1-i)}</text>`}
+  if(stack){const bw=Math.max(2,iw/n*.7);stack[0].forEach((v,i)=>{const h1=(v/max)*ih,h2=(stack[1][i]/max)*ih;g+=`<rect x="${x(i)-bw/2}" y="${T+ih-h1}" width="${bw}" height="${h1}" fill="#8A6622" rx="1"/><rect x="${x(i)-bw/2}" y="${T+ih-h1-h2}" width="${bw}" height="${h2}" fill="#D4B57A" rx="1"/>`})}
+  else{const p=a=>a.map((v,i)=>(i?'L':'M')+x(i).toFixed(1)+','+y(v).toFixed(1)).join('');
+    g+=`<path d="${p(prev)}" fill="none" stroke="#C9B48E" stroke-width="1.5" stroke-dasharray="4 4"/>`;
+    g+=`<path d="${p(cur)}L${x(n-1)},${T+ih}L${x(0)},${T+ih}Z" fill="rgba(166,124,42,.10)"/><path d="${p(cur)}" fill="none" stroke="#8A6622" stroke-width="2"/>`}
+  g+=`<line id="hov" x1="0" x2="0" y1="${T}" y2="${T+ih}" stroke="#3B2F1A" stroke-width="1" opacity="0"/><rect x="${L}" y="${T}" width="${iw}" height="${ih}" fill="transparent" id="hit"/>`;
+  svg.innerHTML=g;
+  const hit=svg.querySelector('#hit'),hov=svg.querySelector('#hov');
+  hit.onmousemove=e=>{const r=svg.getBoundingClientRect();const i=Math.max(0,Math.min(n-1,Math.round((e.clientX-r.left-L)/iw*(n-1))));
+    hov.setAttribute('x1',x(i));hov.setAttribute('x2',x(i));hov.setAttribute('opacity',.35);
+    const f=v=>isMoney?usd(v):fmt(v);let t=`<b>${dateLabel(n-1-i)}</b><br>`+(stack?`Direct sales ${usd(stack[0][i])}<br>Premium Network ${usd(stack[1][i])}`:`${({views:'Views',imps:'Shown',buy:'Sales'})[S.metric]} ${f(cur[i])}<br><span style="opacity:.7">Same day, previous period ${f(prev[i])}</span>`);
+    tip.innerHTML=t;tip.style.left=Math.min(W-80,Math.max(80,x(i)))+'px';tip.style.top=y(cur[i])+'px';tip.classList.add('on')};
+  hit.onmouseleave=()=>{tip.classList.remove('on');hov.setAttribute('opacity',0)};
+}
+function ghostTrend(){return `<svg class="ghost-svg" viewBox="0 0 600 220" preserveAspectRatio="none"><path d="M0 200 C80 190 120 170 180 160 S300 120 360 110 S500 70 600 50 L600 220 L0 220Z" fill="rgba(166,124,42,.18)"/><path d="M0 200 C80 190 120 170 180 160 S300 120 360 110 S500 70 600 50" fill="none" stroke="#A67C2A" stroke-width="2"/></svg>`}
+
+/* ---------- analytics view ---------- */
+function rcard(id,title,sub,tabs,key,body,o={}){return `<section class="card rc ${o.full?'rc-full':''}" id="${id}"><header class="rc-h"><div><h3>${title}</h3>${sub?`<p class="small">${sub}</p>`:''}</div>${o.ask?`<button class="ask mini" data-q="${esc(o.ask)}" aria-label="Ask: ${esc(o.ask)}">${'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5h16v11H9l-5 4z"/></svg>'}Ask</button>`:''}</header>
+  ${tabs?`<div class="rc-tabs" role="tablist" aria-label="${esc(title)}">${tabs.map(([k,l])=>`<button role="tab" data-rt="${key}:${k}" aria-selected="${S.rt[key]===k}">${l}</button>`).join('')}</div>`:''}<div class="rc-b">${body}</div>${o.foot?`<footer class="rc-f">${o.foot}</footer>`:''}</section>`}
+const colh=(a,b)=>`<div class="rc-colh"><span>${a}</span><span>${b}</span></div>`;
+const rk=a=>KD.rank(a.map(([label,value])=>({label,value})));
+const shortChg=c=>{const m=(c.t||'').match(/\d+%/);return m?m[0]:c.t==='New this period'?'New':c.t?'Same':''};
+function renderAnalytics(){
+  clearObs();
+  const hs=$('#hubSel');hs.innerHTML=(hubIds().length>1?'<option value="all">All hubs</option>':'')+hubIds().map(id=>`<option value="${id}">${esc(D[id].name)}</option>`).join('');
+  if(!D[S.hub]&&S.hub!=='all')S.hub='all';if(hubIds().length===1)S.hub=hubIds()[0];hs.value=S.hub;
+  $$('#rangeSeg button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.range===S.range));
+  if(!['imps','views','buy','earn'].includes(S.metric))S.metric='views';S.rt.con=S.kc.metric;
+  const st=stats(),m=milestones(),hubNew=S.hub!=='all'&&sum(D[S.hub].views)===0,zero=S.stage==='zero'||hubNew,few=st.views<RATE_MIN;
+  let h='';
+  /* 1. where you are + one next step */
+  h+=`<div class="card ov-path"><div class="ov-prog"><span class="small">Your path to a first dollar: ${m.now<0?'every step done':'step '+(m.now+1)+' of 5'}</span>
+    <div class="pseg">${m.list.map(([t,d],i)=>`<span class="${d?'d':i===m.now?'n':''}"></span>`).join('')}</div>
+    <p style="margin:10px 0 0">${m.now<0?'<b>You’ve reached every step.</b>':`<b>${esc(m.list[m.now][0])}</b>${m.now===4&&D.h2?`<br><span class="small">${usd(m.rec)} of $30 so far</span>`:''}`}</p>
+    <button class="link" id="stepsBtn" style="margin-top:8px;font-size:13px">${S.allSteps?'Hide steps':'See all steps'}</button>${S.allSteps?`<ol class="steps">${m.list.map(([t,d],i)=>`<li class="${d?'done':i===m.now?'now':''}"><span class="dot">${d?'<svg width="10" height="10" viewBox="0 0 10 10"><path d="M2 5l2 2 4-4" stroke="#fff" stroke-width="1.6" fill="none"/></svg>':''}</span>${esc(t)}<span></span></li>`).join('')}</ol>`:''}</div>${nextStep(st,hubNew)}</div>`;
+  /* 2. overview: numbers that double as chart switches */
+  const met=[['imps','Shown in Library',fmt(st.imps),chg(st.imps,st.p.imps),few?'':'In feeds and search'],['views','Hub views',fmt(st.views),chg(st.views,st.p.views),few?'':pct(st.views/Math.max(1,st.imps))+' of showings'],['buy','Sales',fmt(st.buy),chg(st.buy,st.p.buy),few?'':pct(st.buy/Math.max(1,st.views))+' of viewers'],['earn','Earnings',usd(st.earn),chg(st.earn,st.p.earn),'After Kahana’s 5% fee']];
+  const cur=met.find(x=>x[0]===S.metric),c=cur[3];
+  const ttl=zero?'Your chart starts with your first visitor':S.metric==='earn'?`You earned ${usd(st.earn)} in the last ${S.range} days`:S.metric==='buy'?`${fmt(st.buy)} sales in the last ${S.range} days`:S.metric==='imps'?`Your hubs were shown ${fmt(st.imps)} times`:`${fmt(st.views)} hub views in the last ${S.range} days`;
+  h+=`<section class="card ov" id="secTrend"><div class="ov-kpis" role="tablist" aria-label="Choose what the chart shows">${met.map(([k,l,v,cc,sub])=>`<button class="ov-k" role="tab" data-m="${k}" aria-selected="${S.metric===k}"><span class="lbl">${l}</span><b>${zero?'—':v}</b>${zero?'<span class="small">After your first visitor</span>':`<span class="chg ${cc.c}" title="${esc(cc.t)}">${arrow(cc.c)}${shortChg(cc)}</span>`}${sub&&!zero?`<span class="small">${sub}</span>`:''}</button>`).join('')}</div>
+    <div class="ov-body"><div class="row" style="justify-content:space-between;align-items:flex-start"><div><h3>${esc(ttl)}</h3>${zero?'':`<p class="small" style="margin:2px 0 0">${esc(c.t||'')}${S.metric==='earn'?'.':', shown as the dashed line.'}</p>`}</div>${ask(zero?'How do I get my first visitors?':({imps:'Where do my hubs appear in the Library?',views:'Why did my views change?',buy:'Why did my sales change?',earn:'Is my hub earning more than last month?'})[S.metric])}</div>
+    ${S.metric==='earn'&&!zero?'<div class="legend" style="margin-top:8px"><span><i style="background:#8A6622;height:8px"></i>Direct sales</span><span><i style="background:#D4B57A;height:8px"></i>Premium Network</span></div>':''}
+    <div class="fig" id="trendFig" style="margin-top:8px">${zero?ghostTrend()+`<div class="empty-fig"><div><b>Nothing to chart yet.</b><br>This is an example. Share your hub to get it moving.</div></div>`:'<svg role="img" aria-label="Trend chart"></svg><div class="tip"></div>'}</div></div></section>`;
+  /* 3. one question per card */
+  const gateMsg=(what)=>`<div class="gate"><b>${what} appear once ${AUD_MIN} people have visited.</b><div class="meter"><span style="width:${(zero?0:st.views)/AUD_MIN*100}%"></span></div><span class="small">${zero?0:st.views} of ${AUD_MIN} visitors in the last ${S.range} days. This keeps small groups from being identifiable.</span></div>`;
+  const gated=zero||st.views<AUD_MIN;
+  const SRC={src:['Source',AUD.src],country:['Country',AUD.region],device:['Device',AUD.device]}[S.rt.src];
+  h+='<div class="rgrid">';
+  h+=rcard('secAud','Where readers come from',`Share of hub views, last ${S.range} days`,[['src','Sources'],['country','Countries'],['device','Devices']],'src',gated?gateMsg('Sources'):colh(SRC[0],'Share')+rk(SRC[1]),{ask:'Where do most readers come from?',foot:'Groups under 10 people are combined into Other.'});
+  const WHO=S.rt.who==='new'?['Group',[['New to your hubs',AUD.newRet[0]],['Came back',AUD.newRet[1]]],'Share']:['Topic',AUD.interests,'Share'];
+  h+=rcard('secWho','Who your readers are',`Share of readers, last ${S.range} days`,[['new','New or returning'],['reads','What else they read']],'who',gated?gateMsg('Audience details'):colh(WHO[0],WHO[2])+rk(WHO[1]),{ask:'Who is seeing my hub?',foot:'Shown as groups. Kahana never shows who a reader is.'});
+  /* funnel, full width */
+  let fb;
+  if(zero)fb='<p class="small" style="margin:0">Each step fills in as people find your hub: viewed it, saw the paywall, bought.</p>';
+  else if(S.rt.fun==='week')fb=few?'<p class="small">The weekly trend shows after 100 views.</p>':`<p class="small" style="margin:0 0 6px">Share of paywall visitors who bought, ${S.range<=7?'each day':'each week'}.</p><div class="kd-chartbox" id="kdWeek" style="height:210px"></div>`;
+  else fb=`<div class="kd-fun"><div><div class="kd-big">${few?'—':KD.pct(st.buy/Math.max(1,st.views))}</div><p style="margin:0">${few?'Share who bought shows after 100 views':'of people who opened a hub bought something'}</p><p class="small" style="margin-top:10px">${fmt(st.buy)} of ${fmt(st.views)} viewers. The pale part of each bar is who dropped off.</p></div><div class="kd-chartbox" id="kdFun" style="height:280px"></div></div>`;
+  h+=rcard('secFunnel','From seen to sold',`How many viewers reach the paywall and buy, last ${S.range} days`,zero?null:[['funnel','Funnel'],['week','By week']],'fun',fb,{full:true,ask:'What should I charge?',foot:zero?'':(few?`${st.pay} people saw your paywall. Make sure it explains what is inside.`:`${pct(st.buy/Math.max(1,st.pay))} of people who see your paywall buy. Your price and paywall text are yours to change.`)+' <button class="link" data-goto="pricing" style="font-size:12px">Compare my price</button>'});
+  /* content */
+  const rows=engRows(),live=rows.filter(r=>r.opens>0);
+  const top=KD.contentFilter(rows,{...KD.newState(),metric:S.kc.metric}).slice(0,5);
+  h+=rcard('secEng','Top content','Counted since each piece was published',live.length?[['opens','Opens'],['saves','Saves'],['fin','Finished'],['time','Time spent']]:null,'con',live.length?KD.contentList(top,{...KD.newState(),metric:S.kc.metric},COVERS,hubNames(),S.hub==='all'):'<p class="small" style="margin:0">Your content is ready. Opens show here after your first visitors.</p>',{ask:live.length?'Who is engaging the most with my content?':null,foot:live.length?`<span>Top 5 of ${rows.length}</span><button class="btn ghost sm" id="openAllContent">View all ${rows.length} pieces</button>`:''});
+  /* earnings */
+  let eb;
+  if(zero||!st.earn){const priced=D.h1.price!=null;eb=`<div class="kd-big">$0.00</div><p class="small">${priced?'Each sale shows here the moment it happens.':'Your hub is free right now. Set a price on the paywall to start earning.'}</p>${priced?'':'<button class="btn sm" data-goto="field">Set a price</button>'}`}
+  else{const ce=chg(st.earn,st.p.earn);eb=`<div class="row" style="align-items:baseline;gap:10px"><div class="kd-big" style="font-size:34px">${usd(st.earn)}</div><span class="chg ${ce.c}">${arrow(ce.c)}${ce.t}</span></div>`+
+    (S.rt.earn==='month'?`<p class="small" style="margin:0 0 4px">Each bar is 30 days. Dark is direct sales, light is Premium Network.</p><div class="kd-chartbox" id="kdMon" style="height:220px"></div>`:colh('Hub','Earned')+KD.rank(sel().map(id=>({label:D[id].name,value:sum(D[id].direct.slice(DAYS-S.range))+sum(D[id].prem.slice(DAYS-S.range))})).sort((a,b)=>b.value-a.value),v=>usd(v)))}
+  h+=rcard('secEarn','Earnings',`Last ${S.range} days, after Kahana’s 5% fee`,zero||!st.earn?null:[['month','By month'],['hub','By hub']],'earn',eb,{ask:zero||!st.earn?null:'Which hub earns the most?'});
+  h+='</div>';
+  $('#anaBody').innerHTML=h;
+  if(!zero)onSize($('#trendFig'),drawTrend);
+  onSize($('#kdFun'),()=>KD.funnel($('#kdFun'),[{step:'Viewed hub',people:st.views},{step:'Saw paywall',people:st.pay},{step:'Bought',people:st.buy}],{noRates:few}));
+  onSize($('#kdWeek'),()=>{const A=series('pay'),B=series('buy'),n=A.length,bs=n<=7?1:7,r=[];for(let e=n;e>0;e-=bs){const s0=Math.max(0,e-bs),a=sum(A.slice(s0,e)),b=Math.min(a,sum(B.slice(s0,e)));r.unshift({label:dateLabel(n-1-s0),value:a?b/a:0,text:a?KD.pct(b/a):'—',tip:`${b} of ${a} paywall visitors bought`})}KD.bars($('#kdWeek'),r,{min:.05,label:'Share of paywall visitors who bought'})});
+  onSize($('#kdMon'),()=>{const out=[];for(let k=5;k>=0;k--){const s0=DAYS-30*(k+1),e0=DAYS-30*k;let a=0,b=0;sel().forEach(id=>{for(let d=s0;d<e0;d++){a+=D[id].direct[d];b+=D[id].prem[d]}});out.push({label:'to '+dateLabel(30*k),a,b})}KD.stacked($('#kdMon'),out)});
+}
+function openContent(){let m=$('#kdModal');if(!m){m=document.createElement('div');m.id='kdModal';m.className='kd-modal';m.hidden=true;m.innerHTML='<div class="kd-dlg" role="dialog" aria-modal="true" aria-labelledby="kdmT"><header><h3 id="kdmT">All content</h3><button class="iconbtn" id="kdmClose" aria-label="Close" style="width:34px;height:34px"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M2 2l10 10M12 2L2 12" stroke="#3B2F1A" stroke-width="1.6"/></svg></button></header><div class="kd-mb" id="kdmB"></div></div>';document.body.append(m)}
+  const rows=engRows();if(S.hub!=='all')S.kc.hub='';const shown=KD.contentFilter(rows,S.kc),hubs=S.hub==='all'?hubIds().map(id=>[id,D[id].name]):[],formats=[...new Set(rows.map(r=>r.type))].sort();
+  $('#kdmB').innerHTML=`<p class="small" style="margin:0 0 12px">Search, filter and sort every piece. Counted since each piece was published.</p>${KD.contentControls(S.kc,hubs,formats)}<p class="kd-meta" id="kcCount" style="margin:0 0 4px">${KD.contentCount(shown.length,rows.length)}</p><div id="kcList">${KD.contentList(shown,S.kc,COVERS,hubNames(),S.hub==='all')}</div>`;
+  m.hidden=false;setTimeout(()=>$('#kcq')&&$('#kcq').focus(),30)}
+function closeContent(){const m=$('#kdModal');if(m&&!m.hidden){m.hidden=true;renderAnalytics();const b=$('#openAllContent');b&&b.focus()}}
+function nextStep(st,hubNew){
+  const link='kahana.io/h/'+(S.hub==='h3'?'calm-mornings-journal':'weeknight-budget-kit');
+  if(S.stage==='zero')return `<div class="next"><span class="lbl">Your next step</span><h3>Your hub is live. Share it to get your first visitors.</h3><p>Most first views come from people you send it to. Paste your link where your readers already are.</p>
+    <div class="copyrow"><code>${link}</code><button class="btn sm" data-copy="${link}">Copy link</button></div>
+    <div class="row"><button class="btn ghost sm" data-toast="Affiliate links open in the affiliate flow">Invite affiliates to share it</button><button class="link" data-goto="field">Set a price first</button></div></div>`;
+  if(hubNew)return `<div class="next"><span class="lbl">${esc(D[S.hub].name)}</span><h3>Published ${esc(D[S.hub].published)}. No visitors yet.</h3><p>That is normal for a new hub. Your other hubs’ readers found you mostly through Library search and shared links.</p><div class="copyrow"><code>${link}</code><button class="btn sm" data-copy="${link}">Copy link</button></div></div>`;
+  if(S.stage==='views')return `<div class="next"><span class="lbl">Your next step</span><h3>${st.pay} people reached your paywall. No one has bought yet.</h3><p>That is too few visits to say why. Before your first sale, it is worth checking where your $25 price sits among similar Business hubs and how your paywall reads.</p>
+    <div class="row"><button class="btn sm" data-goto="pricing">Compare my price</button><button class="btn ghost sm" data-goto="field">Edit paywall</button></div></div>`;
+  return `<div class="next"><span class="lbl">Your next step</span><h3>${D.h2.subs*5.7<30?'Watercolor Basics is one subscriber away from $30 a month.':'Watercolor Basics passed $30 a month.'}</h3><p>It has ${D.h2.subs} subscribers at $6 a month (${usd(D.h2.subs*5.7)} after Kahana’s fee). Many readers reach its paywall, but few subscribe, so its price or paywall text may be worth a look.</p>
+    <div class="row"><button class="btn sm" data-pricehub="h2">Compare Watercolor’s price</button><button class="btn ghost sm" data-toast="Opens the Premium Network setup">Add a hub to Premium Network</button></div></div>`;
+}
+function cols(items,h=140){const mx=Math.max(1,...items.map(i=>i.v));return `<div class="cols" style="--ch:${h}px">${items.map(i=>`<div class="col" title="${esc(i.t||'')}"><b class="cv ${i.drop?'drop':''}">${i.lab}</b><div class="cbar">${(i.segs||[[i.v,i.c||'#8A6622']]).map(([v,c])=>`<span style="height:${v/mx*100}%;min-height:${v>0?3:0}px;background:${c}"></span>`).join('')}</div><span class="cl">${esc(i.l)}</span>${i.sub?`<span class="cs">${i.sub}</span>`:''}</div>`).join('')}</div>`}
+function donut(parts,center){let a=0;const st=parts.map(([,p,c])=>{const x=`${c} ${a}% ${a+p}%`;a+=p;return x}).join(',');return `<div class="donutw"><div class="donut" style="background:conic-gradient(${st})" role="img" aria-label="${esc(parts.map(([l,p])=>l+' '+p+'%').join(', '))}"><span>${center}</span></div><div class="dleg">${parts.map(([l,p,c])=>`<span><i style="background:${c}"></i>${esc(l)} <b>${p}%</b></span>`).join('')}</div></div>`}
+const ARR='<svg width="12" height="10" viewBox="0 0 12 10" aria-hidden="true"><path d="M1 5h9M7 1l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>';
+function stackTrend(ka,kb,na,nb){const A=series(ka),B=series(kb),n=A.length,bs=n<=7?1:7,out=[];
+  for(let e=n;e>0;e-=bs){const s0=Math.max(0,e-bs);const a=sum(A.slice(s0,e)),b=Math.min(a,sum(B.slice(s0,e)));out.unshift({l:dateLabel(n-1-s0),v:a,segs:[[b,'#8A6622'],[a-b,'#E3D3AF']],lab:n/bs<=8&&a?pct(b/a):'',sub:e-s0<bs?(e-s0)+' days':'',t:`${b} of ${a} went on to ${nb.toLowerCase()}`})}
+  return `<div class="trendbox"><div class="row" style="justify-content:space-between"><b style="font-size:13px">${na} to ${nb}, ${bs===1?'by day':'by week'}</b><div class="legend" style="margin:0"><span><i class="sw" style="background:#8A6622;width:10px;height:10px"></i>Went on</span><span><i class="sw" style="background:#E3D3AF;width:10px;height:10px"></i>Dropped off</span></div></div>
+  <p class="small" style="margin:2px 0 0">Each bar is everyone who ${na==='Shown in Library'?'saw your hub in the Library':na==='Viewed hub'?'viewed your hub':'saw your paywall'} that ${bs===1?'day':'week'}. The dark part went on.</p>${cols(out,130)}</div>`}
+function funnel(st,zero){
+  const head=`<div class="sechead"><div><h3>From seen to sold</h3><p>How many people reach each step, and how many go on to the next.</p></div></div>`;
+  if(zero)return `<div class="card" id="secFunnel">${head}<div class="chain">${['Viewed hub','Saw paywall','Bought'].map((t,i)=>`${i?'<div class="bridge"><b>—</b></div>':''}<div class="col"><b class="cv muted">—</b><div class="cbar" style="--ch:140px;height:140px"></div><span class="cl">${t}</span></div>`).join('')}</div><div class="callout"><p>Each step fills in as people find your hub.</p></div></div>`;
+  const few=st.views<RATE_MIN;
+  return `<div class="card" id="secFunnel">${head}
+    <div class="kd-fun"><div><div class="kd-big">${few?'—':KD.pct(st.buy/Math.max(1,st.views))}</div><p style="margin:0">${few?'Share who bought shows after 100 views':'of people who opened a hub bought something'}</p>
+      <p class="small" style="margin-top:12px">That’s ${fmt(st.buy)} of ${fmt(st.views)} viewers. Before that, your hubs were shown ${fmt(st.imps)} times in the Library${few?'':' and opened '+pct(st.views/Math.max(1,st.imps))+' of the time'}.</p></div>
+      <div><b style="font-size:14px">From viewing to buying</b><p class="small" style="margin:2px 0 6px">Each bar is the share of hub viewers who reached that step. The pale part is who dropped off.</p><div class="kd-chartbox" id="kdFun" style="height:280px"></div></div></div>
+    <div class="kd-sep"></div><b style="font-size:14px">Paywall visitors who bought, ${S.range<=7?'by day':'by week'}</b><p class="small" style="margin:2px 0 6px">Is the paywall getting better at turning visits into sales?</p>
+    ${few?'<p class="small">The trend shows after 100 views.</p>':'<div class="kd-chartbox" id="kdWeek" style="height:200px"></div>'}
+    <div class="callout"><p>${few?`${st.pay} people saw your paywall. Make sure it explains what is inside.`:`Of people who see your paywall, ${pct(st.buy/Math.max(1,st.pay))} buy. Your price and paywall details are the two things you control here.`}</p><span class="row">${ask('What should I charge?')}</span></div></div>`;
+}
+function audience(st,zero){
+  const head=`<div class="sechead"><div><h3>Who’s seeing your hubs</h3><p>Groups of readers, never individuals.</p></div></div>`;
+  if(zero||st.views<AUD_MIN){const v=zero?0:st.views;
+    return `<div class="card" id="secAud">${head}<div class="gate"><b>Audience details appear once ${AUD_MIN} people have visited.</b><div class="meter"><span style="width:${v/AUD_MIN*100}%"></span></div><span class="small">${v} of ${AUD_MIN} visitors in the last ${S.range} days</span>
+    <span class="small">This keeps small groups from being identifiable. You’ll see where readers found you, what else they read, and whether they come back.</span></div>${privacy()}</div>`}
+  const bars=a=>a.map(([t,v])=>`<div class="hbar"><span class="t"><span>${esc(t)}</span><b>${v}%</b></span><div class="b"><span style="width:${v}%"></span></div></div>`).join('');
+  const rk=a=>KD.rank(a.map(([label,value])=>({label,value})));
+  return `<div class="card" id="secAud">${head}<div class="kd-grid2">
+    <div class="kd-mini"><h4>Where readers found you</h4><p class="small">Share of hub views</p>${rk(AUD.src)}</div>
+    <div class="kd-mini"><h4>New or returning</h4><p class="small">Share of people who viewed your hubs</p>${KD.donut([['New to your hubs',AUD.newRet[0],KD.C.brown],['Came back',AUD.newRet[1],KD.C.gold]],AUD.newRet[0]+'%','new')}</div>
+    <div class="kd-mini"><h4>What else they read</h4><p class="small">Other Library categories your readers open</p>${rk(AUD.interests)}</div>
+    ${S.more?`<div class="kd-mini"><h4>What they read on</h4><p class="small">Share of hub views by device</p>${KD.donut(AUD.device.map(([l,v],i)=>[l,v,i?KD.C.gold:KD.C.brown]),AUD.device[0][1]+'%','on phone')}</div><div class="kd-mini"><h4>Where they are</h4><p class="small">Share of hub views by country</p>${rk(AUD.region)}</div>`:''}
+    </div><div class="row" style="justify-content:space-between;margin-top:12px"><button class="link" id="moreBtn">${S.more?'Show less':'Show device and country'}</button>${ask('Who is seeing my hub?')}</div>${privacy()}</div>`;
+}
+const privacy=()=>`<div class="privacy"><svg width="12" height="14" viewBox="0 0 12 14"><rect x="1" y="6" width="10" height="7" rx="1.5" fill="none" stroke="#7A715C"/><path d="M3 6V4a3 3 0 016 0v2" fill="none" stroke="#7A715C"/></svg>Groups under 10 people are combined into Other. Kahana never shows who a reader is.</div>`;
+function engRows(){const ids=sel();let rows=[];ids.forEach(id=>CONTENT[id].forEach(c=>rows.push({hub:id,name:c[0],type:c[1],opens:c[2],time:c[3],saves:c[4],aura:c[5],fin:c[6]})));
+  if(S.stage==='views')rows=rows.map(r=>({...r,opens:Math.round(r.opens/12),saves:Math.round(r.saves/12),aura:Math.round(r.aura/12)}));
+  if(S.stage==='zero')rows=rows.map(r=>({...r,opens:0,time:0,saves:0,aura:0,fin:0}));return rows}
+const hubNames=()=>{const o={};hubIds().forEach(id=>o[id]=D[id].name);return o};
+function engagement(zero){
+  const rows=engRows(),live=rows.filter(r=>r.opens>0);
+  const head=`<div class="sechead"><div><h3>Your top content</h3><p>Counted since each piece was published.</p></div>${live.length?ask('Who is engaging the most with my content?'):''}</div>`;
+  if(!live.length)return `<div class="card sec" id="secEng">${head}<p class="small" style="margin:0 0 10px">Your content is ready. Opens will show here after your first visitors.</p>${KD.contentList(rows,{...KD.newState()},COVERS,hubNames(),S.hub==='all')}</div>`;
+  if(S.hub!=='all')S.kc.hub='';const shown=KD.contentFilter(rows,S.kc);
+  const hubs=S.hub==='all'?hubIds().map(id=>[id,D[id].name]):[];const formats=[...new Set(rows.map(r=>r.type))].sort();
+  return `<div class="card sec" id="secEng">${head}${S.stage==='views'?'<p class="notice" style="margin-bottom:10px">Early numbers from 5 days. Patterns get clearer after a few weeks.</p>':''}
+    ${KD.contentControls(S.kc,hubs,formats)}<p class="kd-meta" id="kcCount" style="margin:0 0 4px">${KD.contentCount(shown.length,rows.length)}</p><div id="kcList">${KD.contentList(shown,S.kc,COVERS,hubNames(),S.hub==='all')}</div></div>`;
+}
+function kcRefresh(){const rows=engRows(),shown=KD.contentFilter(rows,S.kc);const l=$('#kcList'),c=$('#kcCount');if(l)l.innerHTML=KD.contentList(shown,S.kc,COVERS,hubNames(),S.hub==='all');if(c)c.textContent=KD.contentCount(shown.length,rows.length);
+  $$('[data-kcm]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.kcm===S.kc.metric));$$('[data-kcd]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.kcd===S.kc.dir))}
+function earnings(st,zero){
+  const head=`<div class="sechead"><div><h3>Where your money comes from</h3><p>After Kahana’s 5% fee. Card processing can make payouts a little lower.</p></div>${zero||!st.earn?'':ask('Which hub earns the most?')}</div>`;
+  if(zero||!st.earn){const priced=D.h1.price!=null;
+    return `<div class="card sec" id="secEarn">${head}<div class="earn"><div><span class="lbl">Earned so far</span><div class="bigv">$0.00</div><p class="small">${priced?'You’ll see each sale here the moment it happens, no need to wait for an email.':'Your hub is free right now. Set a price on the paywall to start earning.'}</p></div>
+    <div><span class="lbl">First sale</span><p class="small">${priced?'When it comes, you can also add your hub to the Premium Network to earn royalties.':''}</p>${priced?'':'<button class="btn sm" data-goto="field">Set a price</button>'}</div></div></div>`}
+  const by=sel().map(id=>{const r=S.range,a=D[id],d=sum(a.direct.slice(DAYS-r)),p=sum(a.prem.slice(DAYS-r));return {id,d,p,v:d+p}}).sort((a,b)=>b.v-a.v);
+  const m=milestones(),c=chg(st.earn,st.p.earn);
+  return `<div class="card sec" id="secEarn">${head}<div class="earn" style="grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)"><div><span class="small">Last ${S.range} days</span><div class="kd-big">${usd(st.earn)}</div><span class="chg ${c.c}">${arrow(c.c)}${c.t}</span>
+    <div class="kd-sep"></div><b style="font-size:14px">Income by month</b><p class="small" style="margin:2px 0 6px">Each bar is 30 days. Dark is direct sales, light is Premium Network royalties.</p><div class="kd-chartbox" id="kdMon" style="height:220px"></div></div>
+    <div>${D.h2?`<b style="font-size:14px">Monthly subscriptions</b><p class="small" style="margin:2px 0 4px">Goal: $30 a month that repeats</p><div class="kd-big" style="font-size:30px">${usd(m.rec)} <span class="muted" style="font-size:20px">/ $30</span></div><div class="meter" style="height:10px"><span style="width:${Math.min(100,m.rec/30*100)}%"></span></div><p class="small" style="margin:6px 0 0">${D.h2.subs} subscribers on Watercolor Basics at $6.00 a month. ${m.rec>=30?'Goal reached.':'1 more gets you past $30.'}</p><div class="kd-sep"></div>`:''}
+    <b style="font-size:14px">Earnings by hub</b><p class="small" style="margin:2px 0 8px">Last ${S.range} days</p>${KD.rank(by.map(x=>({label:D[x.id].name,value:x.v})),v=>usd(v))}</div></div></div>`;
+}
+
+/* ---------- pricing ---------- */
+function bandFor(pts,bill){let best=null;BANDS[bill].forEach(([a,b])=>{const ins=pts.filter(p=>p[0]>=a&&p[0]<=b&&p[0]>=3);const pu=sum(ins.map(p=>p[1])),hb=sum(ins.map(p=>p[2]));if(hb>=3&&pu>=5&&(!best||pu>best.pu))best={a,b,pu,hb}});return best}
+function summary(pts){const list=[];pts.forEach(([p,,n])=>{for(let i=0;i<n;i++)list.push(p)});list.sort((a,b)=>a-b);if(list.length<3)return null;
+  const med=list.length%2?list[(list.length-1)/2]:(list[list.length/2-1]+list[list.length/2])/2;const cnt={};list.forEach(p=>cnt[p]=(cnt[p]||0)+1);const mc=Object.entries(cnt).sort((a,b)=>b[1]-a[1])[0];
+  return {n:list.length,med,avg:sum(list)/list.length,mc:+mc[0],mcn:mc[1],lo:list[0],hi:list[list.length-1],list}}
+function pHubs(){return hubIds().filter(id=>D[id])}
+function renderPricing(){
+  clearObs();
+  if(!D[S.pHub])S.pHub=pHubs()[0];const hub=D[S.pHub];
+  if(!S.cat)S.cat=hub.cat;if(!S.bill)S.bill=hub.bill;
+  const same=S.bill===hub.bill;const my=S.tryPrice!=null?S.tryPrice:same?hub.price:null;
+  const catOK=MKT[S.cat]&&summary(MKT[S.cat][S.bill]);const used=catOK?S.cat:'All public hubs';const pts=MKT[used][S.bill];
+  const sm=summary(pts),band=bandFor(pts,S.bill);const bil=S.bill==='one'?'one-time':'monthly';
+  if(S.zoom==null)S.zoom=S.bill==='one'?((my||0)>100?500:100):50;
+  let h=`<div class="card mine"><i class="cover" style="width:40px;height:52px;background:${COVERS[S.pHub]}"></i><div>
+    <div class="row"><select class="sel" id="pHubSel" aria-label="Your hub">${pHubs().map(id=>`<option value="${id}" ${id===S.pHub?'selected':''}>${esc(D[id].name)}</option>`).join('')}</select><span class="small">${esc(hub.cat)}, ${hub.bill==='one'?'one-time':'monthly'}</span></div>
+    <p class="pos" style="margin:8px 0 0">${!same&&my==null?`This hub is ${hub.bill==='one'?'one-time':'monthly'}. Type a ${bil} price to see where it would sit.`:posText(my,sm,used,bil)}</p></div>
+    <div class="try"><label class="small" for="tryIn">Try a price</label><div class="money"><span>$</span><input id="tryIn" inputmode="decimal" value="${my!=null?my:''}" placeholder="0.00"><span>${S.bill==='month'?'/mo':''}</span></div><button class="btn sm" id="useTry" ${S.tryPrice==null||(same&&S.tryPrice===hub.price)?'disabled':''}>Use this price</button></div></div>`;
+  const snap=`<div class="snap">${[['Free hubs','272','407 public hubs'],['Priced hubs','135','112 one-time, 23 monthly'],['One-time median','$25.00','112 list prices'],['Purchases','211','Across the Library'],['Creator earnings','$30,783.28','Buyers paid $32,403.33']].map(([l,v,s])=>`<div class="card"><div class="lbl">${l}</div><div class="v">${v}</div><div class="small">${s}</div></div>`).join('')}</div>`;
+  h+=`<div class="card sec" id="secPrice"><div class="sechead"><div><h3>Purchases by price</h3></div><div class="row"><div class="seg" id="billSeg"><button data-bill="one" aria-pressed="${S.bill==='one'}">One-time</button><button data-bill="month" aria-pressed="${S.bill==='month'}">Monthly</button></div>
+</div></div>
+    <div class="chips" id="chips">${(S.moreCats?Object.keys(MKT):[...new Set([hub.cat,'All public hubs',S.cat])].filter(c=>MKT[c])).map(c=>`<button data-cat="${esc(c)}" aria-pressed="${c===S.cat}">${esc(c)}${c===hub.cat?'<span class="yours">Your category</span>':''}</button>`).join('')}<button class="link" id="catBtn" style="font-size:12px;margin-left:6px">${S.moreCats?'Fewer categories':'More categories'}</button></div>
+    ${!catOK?`<div class="notice"><svg width="16" height="16" viewBox="0 0 16 16"><circle cx="8" cy="8" r="7" fill="none" stroke="#A67C2A"/><path d="M8 4v5M8 11v1" stroke="#A67C2A" stroke-width="1.6"/></svg><span><b>Not enough priced ${bil} hubs in ${esc(S.cat)} yet.</b> A category needs at least 3 to show prices, so you are seeing all public hubs instead.</span></div>`:''}
+    <p class="small" style="margin:0 0 6px">Each point is an exact ${bil} list price. The line is ${S.bill==='month'?'new subscriptions':'purchases'} at that price, and the curve is a smoothed estimate. ${S.bill==='one'&&S.zoom===100?'Prices above $100 still count in every total.':S.bill==='one'?'Prices above $500 still count in every total.':''}</p>
+    <div class="legend"><span><i style="background:#8A6622"></i>${S.bill==='month'?'New subscriptions':'Purchases'}</span><span><i style="background:#D9C9A6;height:8px"></i>Estimate</span>${band?'<span><i style="background:rgba(166,124,42,.25);height:8px;outline:1px dashed #A67C2A"></i>Where most purchases happened</span>':''}${my!=null?'<span><i style="background:#3B2F1A;width:3px;height:12px"></i>Your price</span>':''}</div>
+    <div class="fig pfig" id="pFig"><svg role="img" aria-label="Purchases by price chart"></svg><div class="tip"></div></div>
+    ${S.bill==='one'?`<div class="row" style="justify-content:flex-end;margin-top:4px"><button class="link" style="font-size:12px" data-zoom="${S.zoom===100?500:100}">${S.zoom===100?'Show prices up to $500':'Show prices up to $100'}</button></div>`:''}
+    ${band?`<div class="bandnote"><span class="sw"></span><span><b>${usd(band.a,0)} to ${usd(band.b,0)}</b> is where most ${bil} purchases happened in ${esc(used)}: ${band.pu} purchases across ${band.hb} hubs.</span><span class="small" style="flex-basis:100%">This shows where sales happened, not a guaranteed price. A range can lead because more hubs list there or get more traffic.${S.bill==='one'&&used==='All public hubs'?' The $375 spike comes from a single hub, so it can’t form a range.':''}</span></div>`:`<div class="bandnote"><span>Not enough purchases yet to show where most happened. A range needs 3 hubs and 5 purchases.</span></div>`}
+    <div class="row" style="margin-top:10px">${ask('What should I charge?')}</div></div>`;
+  const summ=`<div class="card sec"><h3>${esc(used)}, ${bil} list price</h3>${sm?`<div class="sumrow"><div><span class="small">Median</span><b>${usd(sm.med)}</b></div><div><span class="small">Average</span><b>${usd(sm.avg)}</b></div><div><span class="small">Most common</span><b>${usd(sm.mc)}</b><span class="small">${sm.mcn} hubs</span></div><div><span class="small">Range</span><b>${usd(sm.lo,0)} to ${usd(sm.hi,0)}</b></div></div>`:'<p class="small">Fewer than 3 priced hubs, so no range is shown.</p>'}</div>`;
+  const vol=`<div class="card sec"><h3>Purchase volume</h3><p class="small" style="margin:2px 0 12px">Creator earnings by year, after the 5% platform fee.</p>${cols([[2023,38,2439.6],[2024,45,1544.7],[2025,93,16821.4],[2026,32,9977.58]].map(([y,n,v])=>({l:String(y),v:n,lab:n+' sold',sub:usd(v,0)+' kept'})),120)}</div>`;
+  h+=`<button class="btn ghost sm" id="mktBtn">${S.moreMkt?'Hide Library details':'More about Library prices'}</button>${S.moreMkt?`<div style="margin-top:14px">${summ}${snap}${vol}</div>`:''}`;
+  $('#priBody').innerHTML=h;onSize($('#pFig'),()=>drawPrice(pts,band,my));
+}
+function posText(my,sm,used,bil){if(my==null)return `This hub is free right now. <b>Try a price</b> to see where it would sit among ${esc(used)}.`;
+  if(!sm)return `Your price is <b>${usd(my)}</b>. There are too few priced hubs here to compare.`;
+  const below=sm.list.filter(p=>p<my).length/sm.n;const rel=Math.abs(my-sm.med)<.01?'right at the median':my<sm.med?'below the median of '+usd(sm.med):'above the median of '+usd(sm.med);
+  return `Your ${bil} price of <b>${usd(my)}</b> is ${rel}. ${Math.round(below*100)}% of priced ${esc(used==='All public hubs'?'public':used)} hubs charge less.${my<3?' Prices under $3 aren’t counted in market data.':''}`}
+function kde(pts,x){let s=0;pts.forEach(([p,u])=>{const bw=Math.max(3,p*.25);s+=u*Math.exp(-((x-p)**2)/(2*bw*bw))});return s}
+function drawPrice(pts,band,my){
+  const fig=$('#pFig');if(!fig)return;const svg=fig.querySelector('svg'),tip=fig.querySelector('.tip');
+  const W=fig.clientWidth,H=fig.clientHeight,L=44,R=14,T=22,B=28,iw=W-L-R,ih=H-T-B;if(W<120||H<80)return;const cap=S.bill==='one'?S.zoom:50;
+  const vis=pts.filter(p=>p[0]>=3&&p[0]<=cap);const est=[];for(let i=0;i<=80;i++){const xv=3+(cap-3)*i/80;est.push([xv,kde(vis,xv)])}
+  const emax=Math.max(...est.map(e=>e[1]),1),pmax=Math.max(1,...vis.map(p=>p[1]));const ymax=pmax*1.15;const sc=pmax*.6/emax;
+  const x=v=>L+(v/cap)*iw,y=v=>T+ih-(v/ymax)*ih;
+  let g='';for(let k=0;k<=2;k++){const v=ymax/2*k;g+=`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="#ECE3D0"/><text x="${L-8}" y="${y(v)+4}" text-anchor="end" font-size="11" fill="#7A715C">${Math.round(v)}</text>`}
+  const tks=cap===50?[0,10,20,30,40,50]:cap===100?[0,25,50,75,100]:[0,100,200,300,400,500];(W<520?tks.filter((t,i)=>i%2===0):tks).forEach(t=>g+=`<text x="${x(t)}" y="${H-8}" text-anchor="middle" font-size="11" fill="#7A715C">$${t}</text>`);
+  if(band&&band.a<cap){const bx=x(band.a),bw=x(Math.min(band.b,cap))-bx;g+=`<rect x="${bx}" y="${T}" width="${bw}" height="${ih}" fill="rgba(166,124,42,.13)" stroke="#A67C2A" stroke-dasharray="4 3"/>`}
+  g+=`<path d="M${est.map(e=>x(e[0]).toFixed(1)+','+y(e[1]*sc).toFixed(1)).join('L')}L${x(cap)},${T+ih}L${x(3)},${T+ih}Z" fill="#EEE5D2"/><path d="M${est.map(e=>x(e[0]).toFixed(1)+','+y(e[1]*sc).toFixed(1)).join('L')}" fill="none" stroke="#D9C9A6" stroke-width="2"/>`;
+  if(vis.length)g+=`<path d="M${vis.map(p=>x(p[0]).toFixed(1)+','+y(p[1]).toFixed(1)).join('L')}" fill="none" stroke="#8A6622" stroke-width="1.8"/>`;
+  vis.forEach((p,i)=>g+=`<circle cx="${x(p[0])}" cy="${y(p[1])}" r="4" fill="#8A6622" data-i="${i}" style="cursor:pointer"/><circle cx="${x(p[0])}" cy="${y(p[1])}" r="11" fill="transparent" data-i="${i}"/>`);
+  if(my!=null&&my<=cap){const mx=x(Math.max(0,my));g+=`<line x1="${mx}" x2="${mx}" y1="${T-6}" y2="${T+ih}" stroke="#3B2F1A" stroke-width="2" stroke-dasharray="5 3"/><rect x="${Math.min(W-R-92,Math.max(L,mx-46))}" y="${T-16}" width="92" height="18" rx="9" fill="#3B2F1A"/><text x="${Math.min(W-R-46,Math.max(L+46,mx))}" y="${T-3}" text-anchor="middle" font-size="11" font-weight="600" fill="#fff">You ${usd(my,my%1?2:0)}</text>`}
+  else if(my!=null&&my>cap){g+=`<text x="${W-R}" y="${T-4}" text-anchor="end" font-size="11" font-weight="600" fill="#3B2F1A">Your ${usd(my,0)} is off this scale</text>`}
+  if(!vis.length)g+=`<text x="${L+iw/2}" y="${T+ih/2}" text-anchor="middle" font-size="13" fill="#7A715C">No purchases in this range yet</text>`;
+  svg.innerHTML=g;
+  svg.querySelectorAll('circle[data-i]').forEach(c=>{c.onmouseenter=()=>{const p=vis[+c.dataset.i];tip.innerHTML=`<b>${usd(p[0])}</b><br>${p[1]} ${S.bill==='month'?'new subscriptions':'purchases'}<br>${p[2]} hub${p[2]>1?'s':''} list this price`;tip.style.left=Math.min(W-70,Math.max(70,x(p[0])))+'px';tip.style.top=y(p[1])-6+'px';tip.classList.add('on')};c.onmouseleave=()=>tip.classList.remove('on')});
+}
+
+/* ---------- hub price field ---------- */
+function renderField(){
+  if(!D[S.fHub])S.fHub='h1';const hub=D[S.fHub];if(S.fBill==null)S.fBill=hub.price==null?'free':hub.bill;if(S.fPrice==null)S.fPrice=hub.price!=null?String(hub.price):'';
+  const v=parseFloat(S.fPrice),valid=S.fBill==='free'||(!isNaN(v)&&v>=.5&&v<=1000),bill=S.fBill==='month'?'month':'one';
+  const pts=(MKT[hub.cat]&&summary(MKT[hub.cat][bill]))?MKT[hub.cat][bill]:MKT['All public hubs'][bill];const used=pts===MKT['All public hubs'][bill]?'all public hubs':hub.cat+' hubs';
+  const sm=summary(pts),band=bandFor(pts,bill),cap=bill==='one'?100:30;const px=p=>Math.max(0,Math.min(100,p/cap*100));
+  const changed=S.fBill!==(hub.price==null?'free':hub.bill)||(S.fBill!=='free'&&v!==hub.price);
+  const sold=sum(hub.buy)>0;
+  let h=`<div class="studio-top"><button class="ibtn" data-goto="analytics" aria-label="Back to Studio"><svg viewBox="0 0 24 24" fill="none" stroke="#3B2F1A" stroke-width="2"><path d="M15 5l-7 7 7 7"/></svg></button><i class="cover" style="background:${COVERS[S.fHub]};width:26px;height:34px"></i>
+    <select class="sel" id="fHubSel" aria-label="Hub" style="min-height:32px">${hubIds().map(id=>`<option value="${id}" ${id===S.fHub?'selected':''}>${esc(D[id].name)}</option>`).join('')}</select>
+    <div class="stabs"><span>Content</span><span>Page</span><span class="on">Share</span></div><span style="flex:1"></span>
+    <button class="ibtn" aria-label="Settings" data-toast="Hub settings"><svg viewBox="0 0 24 24" fill="none" stroke="#3B2F1A" stroke-width="1.6"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/></svg></button>
+    <button class="ibtn" aria-label="Analytics" data-goto="analytics"><svg viewBox="0 0 24 24" fill="none" stroke="#3B2F1A" stroke-width="1.6"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></button></div>
+  <div class="fieldgrid ${S.preview?'':'solo'}"><div class="card"><h3>Paywall</h3><p class="small" style="margin:4px 0 0">Choose how readers get in. You can change this any time.</p>
+    <span class="fl">Access</span><div class="seg" id="fBillSeg"><button data-fb="free" aria-pressed="${S.fBill==='free'}">Free</button><button data-fb="one" aria-pressed="${S.fBill==='one'}">One-time price</button><button data-fb="month" aria-pressed="${S.fBill==='month'}">Monthly subscription</button></div>`;
+  if(S.fBill!=='free'){
+    h+=`<label class="fl" for="fPrice">Price</label><div class="bigmoney"><span>$</span><input id="fPrice" inputmode="decimal" value="${esc(S.fPrice)}" placeholder="0.00" aria-describedby="fErr"><span>${S.fBill==='month'?'/month':''}</span></div>
+    <div class="err" id="fErr">${S.fPrice===''?'':isNaN(v)?'Enter a number, like 25 or 9.99.':v<.5?'The lowest price is $0.50.':v>1000?'The highest price is $1,000.':v<3?'Prices under $3 work, but aren’t counted in Library pricing.':''}</div>
+    <p class="small" style="margin:6px 0 0">You keep ${!isNaN(v)&&v>0?usd(v*.95):'95%'} of each ${S.fBill==='month'?'monthly payment':'sale'} after Kahana’s 5% fee.</p>
+    <div class="strip"><div class="row" style="justify-content:space-between"><b style="font-size:13px">How similar ${esc(used)} are priced</b><button class="link" style="font-size:12px" id="seeFull">See full pricing</button></div>
+      <div class="strack"><div class="rail"></div>${band?`<div class="hb" style="left:${px(band.a)}%;width:${px(Math.min(band.b,cap))-px(band.a)}%"></div>`:''}${sm?`<div class="md" style="left:${px(sm.med)}%" title="Median"></div>`:''}${!isNaN(v)&&v>0?`<div class="me" style="left:${px(v)}%" data-l="You ${usd(v,v%1?2:0)}${v>cap?'+':''}"></div>`:''}</div>
+      <div class="saxis"><span>$0</span><span>$${cap/2}</span><span>$${cap}+</span></div>
+      <p class="small" style="margin:8px 0 0">${band?`Most ${S.fBill==='month'?'monthly':'one-time'} purchases happened between <b>${usd(band.a,0)} and ${usd(band.b,0)}</b>.`:'Not enough purchases yet to show a range.'} ${sm?`Median ${usd(sm.med)}, tick on the line.`:''}</p></div>`;
+  }
+  h+=`<div class="row" style="margin-top:14px"><button class="link" id="pvBtn" style="font-size:13px">${S.preview?'Hide reader preview':'Preview as reader'}</button>${!sold&&!S.preview&&S.fBill!=='free'?'<span class="small">Before your first sale, check how your paywall reads.</span>':''}</div>
+  <div class="row" style="margin-top:18px"><button class="btn" id="fSave" ${!changed||!valid||(S.fBill!=='free'&&S.fPrice==='')?'disabled':''}>Save changes</button>${changed?'<button class="link" id="fReset">Discard</button>':''}</div></div>
+    ${S.preview?`<div><span class="lbl" style="margin-bottom:8px">Reader preview</span><div class="pw"><div class="hero" style="background:${COVERS[S.fHub]}"></div><div class="in"><b style="font-size:16px">${esc(hub.name)}</b><div class="small">by Priya</div>
+    <div class="lock"><svg width="12" height="14" viewBox="0 0 12 14"><rect x="1" y="6" width="10" height="7" rx="1.5" fill="none" stroke="#5C4520"/><path d="M3 6V4a3 3 0 016 0v2" fill="none" stroke="#5C4520"/></svg>${CONTENT[S.fHub].length} items inside</div>
+    <button class="btn" style="width:100%;justify-content:center" tabindex="-1">${S.fBill==='free'?'Open hub':!valid||S.fPrice===''?'Set a price':S.fBill==='month'?'Subscribe for '+usd(v)+'/month':'Buy for '+usd(v)}</button></div></div>
+    <p class="small" style="margin-top:8px">Updates as you edit.</p></div>`:''}</div>`;
+  $('#fieldBody').innerHTML=h;
+}
+
+/* ---------- chat ---------- */
+function ctxText(){return [S.view==='pricing'?D[S.pHub].name:S.view==='field'?D[S.fHub].name:S.hub==='all'?'All hubs':D[S.hub].name,'Last '+S.range+' days']}
+function answer(q){
+  const t=q.toLowerCase(),st=stats(),zero=S.stage==='zero';
+  const mini=(rows,money)=>`<div class="mini">${cols(rows.map(([l,v])=>({l,v,lab:money?usd(v,0):fmt(v)+(rows===AUD.src||rows===AUD.interests?'%':'')})),80)}</div>`;
+  if(/charge|price|pricing|cost/.test(t)){const hub=D[S.view==='pricing'?S.pHub:'h1'],pts=MKT[hub.cat]&&summary(MKT[hub.cat][hub.bill])?MKT[hub.cat][hub.bill]:MKT['All public hubs'][hub.bill],b=bandFor(pts,hub.bill),sm=summary(pts);
+    return {html:`<p>I can’t tell you the right price, but here is what similar ${esc(hub.cat)} hubs show.</p><p>${b?`Most ${hub.bill==='one'?'one-time':'monthly'} purchases happened between <b>${usd(b.a,0)} and ${usd(b.b,0)}</b> (${b.pu} purchases, ${b.hb} hubs).`:''} The median list price is <b>${usd(sm.med)}</b>. ${hub.price!=null?`${esc(hub.name)} is at ${usd(hub.price)}, ${hub.price>=b.a&&hub.price<=b.b?'inside that range':'outside that range'}.`:'Your hub is free right now.'}</p>${mini(pts.filter(p=>p[0]<=(hub.bill==='one'?60:20)&&p[1]>=3).map(p=>[usd(p[0],0),p[1]]))}`,src:'pricing'}}
+  if(zero||/first visitor|get.*(view|visit)|next|do now|what should i do/.test(t)&&S.stage!=='sales'){
+    if(S.stage==='zero')return {html:`<p>Your hub went live today, so there’s nothing to measure yet, and that’s expected.</p><p>The fastest way to a first visitor is sharing your link with people who already follow you. Affiliates can share it too and earn a cut.</p>`,src:'trend',acts:['Copy my link','Set a price first']};
+    return {html:`<p>You have <b>${st.views} views</b> and <b>${st.pay} paywall visits</b> in 5 days. That’s too few to know why no one has bought yet.</p><p>Two things are worth checking now: how your $25 compares with similar Business hubs, and whether your paywall says what’s inside.</p>`,src:'funnel',acts:['What should I charge?']}}
+  if(/engag|content|popular|best|connect/.test(t)){let rows=[];sel().forEach(id=>CONTENT[id].forEach(c=>rows.push([c[0],S.stage==='views'?Math.round(c[2]/12):c[2]])));rows.sort((a,b)=>b[1]-a[1]);
+    return {html:`<p><b>${esc(rows[0][0])}</b> gets the most opens${S.stage==='sales'?' and saves':''}. ${S.stage==='sales'?'Color mixing chart is the most finished (80%), so short, practical pieces are holding attention.':'It is early, so treat this as a first signal.'}</p>${mini(rows.slice(0,4))}<p class="small">Opens since each piece was published.</p>`,src:'eng'}}
+  if(/who|audience|demograph|seeing|reader|where/.test(t)){if(st.views<AUD_MIN)return {html:`<p>Audience details unlock at ${AUD_MIN} visitors. You have ${st.views}. I hold this back so small groups can’t be identified.</p>`,src:'aud'};
+    return {html:`<p>Most readers find you through <b>Library search (34%)</b> and <b>For you (22%)</b>. 71% are new to your hubs, and they also read Economics and Business.</p>${mini(AUD.src)}<p class="small">Groups, never individuals.</p>`,src:'aud'}}
+  if(/earn|money|revenue|month|income|sale/.test(t)){if(!st.earn)return {html:`<p>No earnings yet. Sales will show here the moment they happen.</p>`,src:'earn'};
+    const c=chg(st.earn,st.p.earn);return {html:`<p>You earned <b>${usd(st.earn)}</b> in the last ${S.range} days. ${c.t}.</p><p>${usd(st.direct)} came from direct sales and ${usd(st.prem)} from the Premium Network.</p>${mini(sel().map(id=>[D[id].name,sum(D[id].direct.slice(DAYS-S.range))+sum(D[id].prem.slice(DAYS-S.range))]),true)}`,src:'earn'}}
+  if(/view|traffic|visit|grow|next|do/.test(t)){const c=chg(st.views,st.p.views);return {html:`<p>You had <b>${fmt(st.views)} views</b> in the last ${S.range} days. ${c.t}.</p><p>${S.stage==='sales'?'The biggest drop is between seeing the paywall and buying. Comparing Watercolor Basics’ price is a good next step.':''}</p>`,src:'trend',acts:S.stage==='sales'?['What should I charge?']:[]}}
+  return {html:`<p>I can answer questions about views, who your readers are, which content they engage with, earnings, and pricing.</p>`,acts:['Who is engaging the most with my content?','What should I charge?']};
+}
+const SRC={who:['secWho','Who your readers are'],trend:['secTrend','Views over time'],funnel:['secFunnel','From seen to sold'],aud:['secAud','Who’s seeing your hubs'],eng:['secEng','What readers engage with'],earn:['secEarn','Where your money comes from'],pricing:['secPrice','Purchases by price']};
+function openChat(q){S.chat=true;$('#chat').classList.add('open');$('#fab').classList.add('away');
+  $('#ctx').innerHTML=ctxText().map(c=>`<span>${esc(c)}</span>`).join('');
+  if(!$('#log').children.length)bot({html:`<p>Hi Priya. Ask about any chart here and I’ll answer with the numbers behind it.</p>`});
+  renderSugg();if(q)send(q);else setTimeout(()=>$('#chatIn').focus(),300)}
+function renderSugg(){const s=S.stage==='zero'?['How do I get my first visitors?','What should I charge?']:S.stage==='views'?['What should I do next?','What should I charge?','Who is seeing my hub?']:['Who is engaging the most with my content?','What should I charge?','Who is seeing my hub?','Is my hub earning more than last month?'];
+  $('#sugg').innerHTML=s.map(q=>`<button class="ask" data-q="${esc(q)}">${esc(q)}</button>`).join('')}
+function bot(a){const d=document.createElement('div');d.className='msg a';d.innerHTML=a.html+(a.src?`<button class="src" data-src="${a.src}">From: ${SRC[a.src][1]}, ${esc(ctxText().join(', '))}</button>`:'')+(a.acts&&a.acts.length?`<div class="row" style="margin-top:8px">${a.acts.map(x=>`<button class="ask" data-q="${esc(x)}">${esc(x)}</button>`).join('')}</div>`:'');$('#log').append(d);$('#log').scrollTop=1e6}
+function send(q){q=q.trim();if(!q)return;const u=document.createElement('div');u.className='msg u';u.textContent=q;$('#log').append(u);
+  if(q==='Copy my link'){bot({html:'<p>Copied. Paste it where your readers already are.</p>'});copy('kahana.io/h/weeknight-budget-kit');return}
+  if(q==='Set a price first'){bot({html:'<p>Opening your hub’s paywall.</p>'});go('field');return}
+  const ty=document.createElement('div');ty.className='msg a typing';ty.innerHTML='<span></span><span></span><span></span>';$('#log').append(ty);$('#log').scrollTop=1e6;
+  setTimeout(()=>{ty.remove();bot(answer(q))},700)}
+function spotlight(src){if(['funnel','aud','eng','earn'].includes(src)&&S.tab!==src){S.tab=src;if(S.view==='analytics')render()}const [id]=SRC[src];const needView=src==='pricing'?'pricing':'analytics';if(S.view!==needView)go(needView);
+  requestAnimationFrame(()=>{const el=document.getElementById(id);if(!el)return;el.scrollIntoView({behavior:'smooth',block:'center'});el.classList.add('spot');$('#dim').classList.add('on');
+    setTimeout(()=>{el.classList.remove('spot');$('#dim').classList.remove('on')},1800)})}
+
+/* ---------- navigation ---------- */
+function go(v,push=true){S.view=v;['analytics','pricing','field'].forEach(x=>$('#v-'+x).classList.toggle('hide',x!==v));
+  $$('#viewGrp button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.view===v));
+  $('#navAnalytics').classList.toggle('on',v!=='field');$('#navStudio').classList.toggle('on',v==='field');
+  if(push&&location.hash!=='#'+v)history.replaceState(null,'','#'+v);
+  render();window.scrollTo({top:0})}
+function render(){if(S.view==='analytics')renderAnalytics();else if(S.view==='pricing')renderPricing();else renderField();if(S.chat)$('#ctx').innerHTML=ctxText().map(c=>`<span>${esc(c)}</span>`).join('')}
+function setStage(s){S.stage=s;S.fpair=null;S.kc=KD.newState();D=build(s);S.hub='all';S.cmp=[];S.tryPrice=null;S.cat=null;S.bill=null;S.zoom=null;S.pHub='h1';S.fHub='h1';S.fBill=null;S.fPrice=null;
+  $$('#stageGrp button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.stage===s));$('#log').innerHTML='';renderSugg();render()}
+let tt;function toast(m,act){const t=$('#toast');t.innerHTML=esc(m)+(act?`<button id="toastAct">${esc(act[0])}</button>`:'');t.classList.add('on');if(act)$('#toastAct').onclick=act[1];clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),3200)}
+function copy(t){try{navigator.clipboard.writeText(t).then(()=>toast('Link copied'),()=>toast('Link copied'))}catch(e){toast('Link copied')}}
+
+/* ---------- events ---------- */
+document.addEventListener('click',e=>{const b=e.target.closest('button,input');if(!b)return;const d=b.dataset;
+  if(d.stage)return setStage(d.stage);
+  if(d.tab){S.tab=d.tab;return render()}
+  if(b.id==='stepsBtn'){S.allSteps=!S.allSteps;return render()}
+  if(b.id==='kpiBtn'){S.allKpis=!S.allKpis;return render()}
+  if(b.id==='catBtn'){S.moreCats=!S.moreCats;return renderPricing()}
+  if(b.id==='mktBtn'){S.moreMkt=!S.moreMkt;return renderPricing()}
+  if(b.id==='pvBtn'){S.preview=!S.preview;return renderField()}
+  if(d.view)return go(d.view);
+  if(d.goto){if(d.goto==='pricing'){S.cat=null;S.bill=null;S.zoom=null;S.tryPrice=null}if(d.goto==='field'){S.fBill=null;S.fPrice=null}return go(d.goto)}
+  if(d.pricehub){S.pHub=d.pricehub;S.cat=null;S.bill=null;S.zoom=null;S.tryPrice=null;return go('pricing')}
+  if(d.range){S.range=+d.range;S.cmp=[];return render()}
+  if(d.m){S.metric=d.m;return render()}
+  if(d.fp){S.fpair=+d.fp;return render()}
+  if(d.sort){S.sort=d.sort;return render()}
+  if(d.rt){const [k,v]=d.rt.split(':');if(k==='con'){S.kc.metric=v}else S.rt[k]=v;return render()}
+  if(b.id==='openAllContent')return openContent();
+  if(b.id==='kdmClose')return closeContent();
+  if(d.kcm){S.kc.metric=d.kcm;return kcRefresh()}
+  if(d.kcd){S.kc.dir=d.kcd;return kcRefresh()}
+  if(b.id==='kcclear'){Object.assign(S.kc,{q:'',hub:'',fmt:'',hide:false});return openContent()}
+  if(d.cmp!==undefined&&b.type==='checkbox'){const i=S.cmp.indexOf(d.cmp);i>-1?S.cmp.splice(i,1):S.cmp.length<2&&S.cmp.push(d.cmp);return render()}
+  if(b.id==='clearCmp'){S.cmp=[];return render()}
+  if(b.id==='moreBtn'){S.more=!S.more;return render()}
+  if(d.q){return S.chat?send(d.q):openChat(d.q)}
+  if(d.src)return spotlight(d.src);
+  if(d.copy)return copy(d.copy);
+  if(d.toast)return toast(d.toast);
+  if(d.cat){S.cat=d.cat;return renderPricing()}
+  if(d.bill){S.bill=d.bill;S.zoom=null;S.tryPrice=null;return renderPricing()}
+  if(d.zoom){S.zoom=+d.zoom;return renderPricing()}
+  if(b.id==='useTry'){S.fHub=S.pHub;S.fBill=S.bill;S.fPrice=String(S.tryPrice);return go('field')}
+  if(d.fb){S.fBill=d.fb;if(d.fb!=='free'&&S.fPrice==='')S.fPrice='';return renderField()}
+  if(b.id==='seeFull'){S.pHub=S.fHub;S.cat=null;S.bill=S.fBill==='free'?null:S.fBill;S.zoom=null;const v=parseFloat(S.fPrice);S.tryPrice=isNaN(v)?null:v;return go('pricing')}
+  if(b.id==='fReset'){S.fBill=null;S.fPrice=null;return renderField()}
+  if(b.id==='fSave'){const h=D[S.fHub];if(S.fBill==='free')h.price=null;else{h.price=parseFloat(S.fPrice);h.bill=S.fBill}S.fBill=null;S.fPrice=null;renderField();
+    toast('Price saved. See your paywall the way readers will.',['Preview as reader',()=>{S.preview=true;renderField()}]);return}
+  if(b.id==='fab')return openChat();
+  if(b.id==='chatClose'){S.chat=false;$('#chat').classList.remove('open');$('#fab').classList.remove('away');return}
+});
+document.addEventListener('change',e=>{const t=e.target;if(t.id==='kchub'){S.kc.hub=t.value;kcRefresh()}if(t.id==='kcfmt'){S.kc.fmt=t.value;kcRefresh()}if(t.id==='kchide'){S.kc.hide=t.checked;kcRefresh()}if(t.id==='hubSel'){S.hub=t.value;S.cmp=[];render()}if(t.id==='pHubSel'){S.pHub=t.value;S.cat=null;S.bill=null;S.zoom=null;S.tryPrice=null;renderPricing()}if(t.id==='fHubSel'){S.fHub=t.value;S.fBill=null;S.fPrice=null;renderField()}});
+document.addEventListener('input',e=>{const t=e.target;if(t.id==='kcq'){S.kc.q=t.value;kcRefresh()}
+  if(t.id==='tryIn'){const v=parseFloat(t.value);S.tryPrice=isNaN(v)||v<0?null:v;const pos=t.selectionStart;renderPricing();const n=$('#tryIn');n.focus();n.setSelectionRange(pos,pos)}
+  if(t.id==='fPrice'){S.fPrice=t.value.replace(/[^0-9.]/g,'');const pos=t.selectionStart;renderField();const n=$('#fPrice');n.focus();n.setSelectionRange(pos,pos)}});
+$('#chatForm').addEventListener('submit',e=>{e.preventDefault();const i=$('#chatIn');send(i.value);i.value=''});
+document.addEventListener('mousedown',e=>{if(e.target.id==='kdModal')closeContent()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if($('#kdModal')&&!$('#kdModal').hidden){closeContent();return}if(S.chat){S.chat=false;$('#chat').classList.remove('open');$('#fab').classList.remove('away')}}});
+window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(['analytics','pricing','field'].includes(h)&&h!==S.view)go(h,false)});
+const h0=location.hash.slice(1);go(['analytics','pricing','field'].includes(h0)?h0:'analytics',false);
+}
+</script>
+</body>
+</html>

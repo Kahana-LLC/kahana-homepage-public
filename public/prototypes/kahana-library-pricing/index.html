@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Library pricing</title>
+<style>
+  :root { --ink:#3d2b12; --muted:#6b5433; --line:#eadfcd; --paper:#fffdf8; --sand:#f6efe2; --bar:#8a6622; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--ink); background:#f7f1e6; }
+  .page { max-width: 960px; margin: 0 auto; padding: 20px 20px 32px; }
+  .crumb { color: var(--muted); font-size: 14px; text-decoration: none; }
+  h1 { display:inline; margin: 8px 8px 0 0; font-size: 26px; }
+  .head { margin-top: 8px; display:flex; align-items:center; gap:8px; }
+  .beta { font-size: 10px; font-weight: 700; letter-spacing: .06em; border: 1px solid #e4d6be; border-radius: 999px; padding: 2px 6px; color: var(--bar); }
+  .help-btn { border:0; background:transparent; color: var(--muted); font-size: 16px; cursor:pointer; }
+  .help { display:none; margin-top: 12px; background:#fff; border:1px solid var(--line); border-radius: 12px; padding: 12px 14px; font-size: 13px; line-height: 1.45; color:#4a3820; }
+  .help.open { display:block; }
+  .help p { margin: 0 0 8px; }
+  .help p:last-child { margin:0; }
+  .cards { display:grid; grid-template-columns: repeat(5, 1fr); gap: 12px; margin-top: 22px; }
+  @media (max-width: 800px) { .cards { grid-template-columns: 1fr 1fr; } }
+  .card { background:#fff; border:1px solid var(--line); border-radius: 10px; padding: 16px 14px; }
+  .card .k { font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); font-weight: 700; }
+  .card .v { font-size: 22px; font-weight: 700; margin-top: 8px; }
+  .card .b { font-size: 12px; color: var(--muted); margin-top: 4px; }
+  .panel { margin-top: 16px; background:#fff; border:1px solid var(--line); border-radius: 10px; padding: 16px; }
+  .panel h2 { margin: 0 0 10px; font-size: 14px; }
+  .chips { display:flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+  .chip { border:1px solid #e4d6be; background:#fff; border-radius: 999px; padding: 5px 10px; font-size: 13px; cursor:pointer; }
+  .chip.on { background:#6e4e16; color:#fff; border-color:#6e4e16; }
+  .note { font-size: 12px; color: var(--muted); line-height: 1.5; max-width: 640px; margin: 0 0 10px; }
+  .legend { display:flex; gap: 16px; font-size: 12px; color: var(--muted); margin-bottom: 8px; }
+  .swatch { display:inline-block; width: 18px; height: 8px; border-radius: 99px; background: var(--bar); vertical-align: middle; margin-right: 6px; }
+  .swatch.soft { opacity: .35; height: 8px; }
+  .swatch.line { height: 2px; opacity: 1; }
+  svg { width: 100%; min-width: 520px; display:block; }
+  .chart-wrap { overflow-x: auto; }
+  .hover { min-height: 18px; font-size: 12px; color: var(--ink); margin-top: 8px; }
+  .empty { font-size: 14px; color: var(--muted); }
+</style>
+</head>
+<body>
+<div class="page">
+  <a class="crumb" href="https://kahana.io/analytics/pricing" target="_blank" rel="noopener">Creator analytics</a>
+  <div class="head">
+    <h1>Library pricing</h1>
+    <span class="beta">BETA</span>
+    <button class="help-btn" id="help-btn" type="button" aria-label="How to read Library pricing">?</button>
+  </div>
+  <div class="help" id="help">
+    <p>These figures describe public hubs in the Library. Creator names and hub names are left out, so you can see how the market is priced without identifying anyone.</p>
+    <p>A list price is what a hub charges today. A one-time price is a single payment for access. A monthly price is a fee that repeats. Those two are shown separately, because paying $10 once is a different offer from paying $10 every month.</p>
+    <p>The median is the middle of the list: half of the priced hubs charge less than that amount, and half charge more. It is the most useful number when you are choosing your own price.</p>
+    <p>The chart runs from $0 to $500. Prices above $500 stay in the purchase total and are left off the chart. Earnings are what creators kept after Kahana’s 5% fee.</p>
+  </div>
+  <div class="cards">
+    <div class="card"><div class="k">Free hubs</div><div class="v">272</div><div class="b">407 public hubs</div></div>
+    <div class="card"><div class="k">Priced hubs</div><div class="v">135</div><div class="b">112 one-time · 23 monthly</div></div>
+    <div class="card"><div class="k">One-time median</div><div class="v">$25.00</div><div class="b">112 list prices</div></div>
+    <div class="card"><div class="k">Purchases</div><div class="v">211</div><div class="b">Across the Library</div></div>
+    <div class="card"><div class="k">Creator earnings</div><div class="v">$30,783.28</div><div class="b">Buyers paid $32,403.33</div></div>
+  </div>
+  <section class="panel">
+    <h2 id="chart-title">Purchases by price</h2>
+    <div class="chips" id="chips"></div>
+    <p class="note">The scale runs from $0 to $500. Each point is an exact price. The line is purchases at that price, and the curve is a smoothed estimate. Hover a point to see how many hubs list a one-time price there.</p>
+    <div class="legend"><span><i class="swatch soft"></i>Estimate</span><span><i class="swatch line"></i>Purchases</span></div>
+    <div class="chart-wrap" id="chart"></div>
+    <p class="hover" id="hover"></p>
+  </section>
+</div>
+<script>
+const ALL = [
+  [0, 8, 40], [5, 12, 18], [10, 35, 9], [15, 6, 4], [20, 4, 6], [25, 3, 8],
+  [40, 2, 3], [50, 5, 4], [75, 2, 2], [100, 18, 3], [125, 1, 1], [150, 1, 2],
+  [200, 1, 2], [250, 2, 1], [300, 4, 2], [350, 22, 2], [375, 64, 1], [400, 2, 1], [500, 1, 1]
+];
+const SERIES = {
+  all: { label: "All public hubs", points: ALL },
+  uncategorized: { label: "Uncategorized", points: [[0, 4, 12], [10, 9, 3], [25, 2, 2], [100, 6, 1]] },
+  knowledge: { label: "Knowledge", points: [[15, 3, 2], [40, 8, 2], [120, 4, 1]] },
+  design: { label: "Design", points: [[20, 2, 2], [49, 7, 1], [99, 3, 1]] },
+  economics: { label: "Economics", points: [[30, 2, 1], [80, 5, 1], [250, 3, 1]] },
+  marketing: { label: "Marketing", points: [[19, 4, 2], [49, 6, 1]] },
+  business: { label: "Business", points: [[25, 5, 3], [75, 11, 2], [150, 4, 1], [300, 8, 1]] },
+  technology: { label: "Technology", points: [[0, 3, 4], [29, 6, 2], [99, 9, 1]] },
+  education: { label: "Education", points: [[10, 2, 2], [40, 5, 1], [200, 3, 1]] },
+  sports: { label: "Sports", points: [] },
+  travel: { label: "Travel", points: [[45, 3, 1], [90, 2, 1]] },
+  crafts: { label: "Crafts", points: [[12, 4, 2], [28, 2, 1]] },
+  recreation: { label: "Recreation", points: [[15, 2, 1]] },
+  art: { label: "Art", points: [[20, 3, 1], [60, 5, 1]] },
+  medicine: { label: "Medicine", points: [[50, 2, 1], [180, 4, 1]] },
+  culture: { label: "Culture", points: [[25, 3, 2], [70, 2, 1]] },
+  psychology: { label: "Psychology", points: [[18, 4, 2], [55, 6, 1], [140, 2, 1]] },
+  religion: { label: "Religion", points: [[12, 2, 1], [36, 3, 1]] }
+};
+const ORDER = Object.keys(SERIES);
+let selected = "all";
+
+function estimate(points) {
+  if (points.length < 2) return [];
+  const min = 0, max = 500, bandwidth = 70, steps = 40;
+  const out = [];
+  for (let i = 0; i < steps; i++) {
+    const price = min + (max * i) / (steps - 1);
+    let weight = 0, sum = 0;
+    points.forEach((p) => {
+      const distance = (p[0] - price) / bandwidth;
+      const sample = Math.exp(-0.5 * distance * distance);
+      weight += sample;
+      sum += sample * p[1];
+    });
+    out.push([price, weight ? sum / weight : 0]);
+  }
+  return out;
+}
+
+function path(items, xFor, yFor) {
+  return items.map((item, index) => `${index ? "L" : "M"}${xFor(item[0]).toFixed(1)} ${yFor(item[1]).toFixed(1)}`).join(" ");
+}
+
+function draw() {
+  const spec = SERIES[selected];
+  document.getElementById("chart-title").textContent = selected === "all"
+    ? "Purchases by price"
+    : `Purchases by price · ${spec.label}`;
+  const chart = document.getElementById("chart");
+  const hover = document.getElementById("hover");
+  hover.textContent = "";
+  const points = spec.points.filter((p) => p[0] <= 500);
+  if (!points.length) {
+    chart.innerHTML = `<p class="empty">This category has no purchases at $500 or below.</p>`;
+    return;
+  }
+  const width = 640, height = 280;
+  const pad = { top: 16, right: 18, bottom: 42, left: 58 };
+  const innerW = width - pad.left - pad.right;
+  const innerH = height - pad.top - pad.bottom;
+  const maxValue = Math.max(4, ...points.map((p) => p[1]), 20);
+  const yMax = maxValue <= 20 ? 20 : maxValue <= 40 ? 40 : 100;
+  const xFor = (price) => pad.left + (price / 500) * innerW;
+  const yFor = (value) => pad.top + innerH - (value / yMax) * innerH;
+  const est = estimate(points);
+  const estLine = path(est, xFor, yFor);
+  const buyLine = path(points, xFor, yFor);
+  const baseline = yFor(0);
+  const area = `${estLine} L${xFor(est[est.length - 1][0]).toFixed(1)} ${baseline.toFixed(1)} L${xFor(est[0][0]).toFixed(1)} ${baseline.toFixed(1)} Z`;
+  const yTicks = [0, yMax / 2, yMax];
+  const xTicks = [0, 100, 200, 300, 400, 500];
+  const dots = points.map((p, index) => `<circle cx="${xFor(p[0])}" cy="${yFor(p[1])}" r="5" fill="#8a6622" data-i="${index}" style="cursor:pointer"><title>$${p[0]}</title></circle>`).join("");
+  chart.innerHTML = `<svg viewBox="0 0 ${width} ${height}" role="img" aria-label="Purchases at each price, with a smoothed estimate behind the line">
+    ${yTicks.map((tick) => `<line x1="${pad.left}" x2="${width - pad.right}" y1="${yFor(tick)}" y2="${yFor(tick)}" stroke="#eadfcd" />
+      <text x="${pad.left - 8}" y="${yFor(tick) + 4}" text-anchor="end" font-size="11" fill="#6b5433">${tick}</text>`).join("")}
+    <text x="16" y="${height / 2}" font-size="11" fill="#6b5433" transform="rotate(-90 16 ${height / 2})">Purchases</text>
+    ${xTicks.map((tick) => `<text x="${xFor(tick)}" y="${height - 16}" text-anchor="middle" font-size="11" fill="#6b5433">$${tick}</text>`).join("")}
+    <path d="${area}" fill="#8a6622" opacity="0.18" />
+    <path d="${estLine}" fill="none" stroke="#c4a574" stroke-width="2" />
+    <path d="${buyLine}" fill="none" stroke="#8a6622" stroke-width="2" />
+    ${dots}
+  </svg>`;
+  chart.querySelectorAll("circle").forEach((dot) => {
+    const show = () => {
+      const p = points[Number(dot.dataset.i)];
+      hover.textContent = `$${p[0]} · ${p[1]} purchase${p[1] === 1 ? "" : "s"} · ${p[2]} hub${p[2] === 1 ? "" : "s"} list a one-time price here`;
+    };
+    dot.addEventListener("mouseenter", show);
+    dot.addEventListener("click", show);
+  });
+}
+
+function chips() {
+  document.getElementById("chips").innerHTML = ORDER.map((id) =>
+    `<button class="chip ${id === selected ? "on" : ""}" type="button" data-id="${id}">${SERIES[id].label}</button>`
+  ).join("");
+}
+
+document.getElementById("chips").addEventListener("click", (event) => {
+  const button = event.target.closest("[data-id]");
+  if (!button) return;
+  selected = button.dataset.id;
+  chips();
+  draw();
+});
+document.getElementById("help-btn").addEventListener("click", () => {
+  document.getElementById("help").classList.toggle("open");
+});
+chips();
+draw();
+</script>
+</body>
+</html>

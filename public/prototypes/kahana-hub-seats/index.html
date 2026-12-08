@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hub seats</title>
+<link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:wght@700&display=swap" rel="stylesheet">
+<style>
+  :root { --paper:#f7f3ea; --ink:#1f1a12; --muted:#5c4520; --line:#e4d9c4; --ochre:#8a6622; --green:#2f7d3b; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 14px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; color: var(--ink); background: var(--paper); }
+  button, select, input { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+  h1, h2, p { margin: 0; }
+  .app { max-width: 760px; margin: 0 auto; padding: 20px 20px 40px; }
+  .crumb { font-size: 12px; color: var(--muted); margin-bottom: 8px; }
+  .crumb button { border: 0; background: none; color: var(--ochre); font-weight: 600; padding: 0; }
+  h1 { font-family: "Libre Baskerville", Georgia, serif; font-size: 26px; }
+  .sub { color: var(--muted); margin: 6px 0 16px; }
+  .card { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 18px 18px 8px; }
+  .row { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 12px; }
+  .hub { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 0; border-top: 1px solid var(--line); }
+  .hub button.name { border: 0; background: none; font-weight: 700; padding: 0; text-align: left; }
+  .hub button.name:hover { text-decoration: underline; }
+  .meta { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .btn { border: 1px solid var(--line); background: #fff; border-radius: 8px; padding: 7px 12px; font-weight: 600; }
+  .btn.pri { background: var(--ochre); color: #fff; border-color: transparent; }
+  .btn.quiet { background: #fff; }
+  .gear { width: 34px; height: 34px; border: 1px solid var(--line); background: #fff; border-radius: 8px; font-size: 16px; line-height: 1; }
+  .mask { position: fixed; inset: 0; background: rgba(31,26,18,.35); display: grid; place-items: center; padding: 16px; }
+  .dlg { width: min(440px, 100%); background: #fff; border-radius: 12px; padding: 18px; border: 1px solid var(--line); }
+  .dlg h2 { font-size: 18px; font-family: "Libre Baskerville", Georgia, serif; margin-bottom: 12px; }
+  label { display: block; font-size: 13px; font-weight: 600; margin: 12px 0 6px; }
+  select, input[type="number"] { width: 100%; height: 40px; border: 1px solid var(--line); border-radius: 8px; padding: 0 10px; background: #fff; }
+  .seg { display: flex; background: #ede6d2; border-radius: 999px; padding: 3px; margin-top: 12px; }
+  .seg button { flex: 1; border: 0; background: transparent; border-radius: 999px; padding: 8px; font-weight: 600; }
+  .seg button.on { background: #fff; }
+  .split { display: flex; justify-content: space-between; align-items: center; margin-top: 12px; }
+  .note { font-size: 13px; color: var(--muted); margin-top: 10px; }
+  .actions { display: flex; gap: 8px; margin-top: 16px; }
+  .person { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 0; border-top: 1px solid var(--line); }
+  .who { display: flex; align-items: center; gap: 10px; }
+  .who img { width: 36px; height: 36px; border-radius: 50%; display: block; }
+  .switch { display: flex; align-items: center; gap: 8px; margin: 16px 0; }
+  .toast { position: fixed; left: 16px; right: 16px; bottom: 16px; background: #e1ece6; color: #24493f; border-radius: 10px; padding: 10px 14px; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<div class="app">
+  <div id="billing">
+    <p class="crumb">Billing</p>
+    <h1>Hub seats</h1>
+    <p class="sub">$1 a month or $10 a year for each paid seat. The first seat on a hub is free. This demo does not charge a card.</p>
+    <section class="card">
+      <div class="row">
+        <strong id="summary"></strong>
+        <button class="btn" id="open-add" type="button">Add seats</button>
+      </div>
+      <div class="hub">
+        <div>
+          <button class="name" id="open-hub" type="button">Accounting 101</button>
+          <div class="meta" id="hub-line"></div>
+        </div>
+        <button class="btn" id="open-manage" type="button">Manage seats</button>
+      </div>
+    </section>
+  </div>
+
+  <div id="hub" hidden>
+    <p class="crumb"><button type="button" id="back">Billing</button> / Accounting 101 / Seats</p>
+    <h1>Seats</h1>
+    <p class="sub">People using a seat can open the book. A visitor without a seat cannot.</p>
+    <section class="card" style="padding-bottom:16px">
+      <div class="row">
+        <strong>People using seats</strong>
+        <span class="meta" id="using"></span>
+      </div>
+      <label class="switch"><input type="checkbox" id="show-emails"> Show emails</label>
+      <div id="people"></div>
+    </section>
+    <section class="card" style="margin-top:14px">
+      <div class="row">
+        <strong id="request-title">Requests</strong>
+        <span class="meta" id="request-count"></span>
+      </div>
+      <p class="note">These people tried the hub link and could not get in. Approving gives them a seat. Declining turns the request down.</p>
+      <div id="request-list"></div>
+    </section>
+    <section class="card" style="margin-top:14px;padding-bottom:16px">
+      <strong>Email list</strong>
+      <p class="note">An address on this list gets a seat on its own. You do not approve each person. One email per line.</p>
+      <textarea id="allow" rows="4" style="width:100%;margin-top:8px;border:1px solid var(--line);border-radius:8px;padding:8px;font:inherit"></textarea>
+      <div class="actions">
+        <button class="btn" id="save-allow" type="button">Save email list</button>
+      </div>
+    </section>
+    <section class="card" style="margin-top:14px;padding-bottom:16px">
+      <strong>Verified email domains</strong>
+      <p class="note" id="domain-copy"></p>
+      <div id="domains"></div>
+      <div class="actions">
+        <button class="btn" id="open-domain" type="button">Add domain</button>
+        <button class="btn" id="open-cancel-domain" type="button" hidden>Cancel verified domain access</button>
+      </div>
+    </section>
+    <section class="card" style="margin-top:14px;padding-bottom:16px">
+      <label class="switch" style="margin-top:0"><input type="checkbox" id="requests" checked> Let people request a seat from the hub link</label>
+      <div class="seg" id="approval">
+        <button type="button" data-mode="manual" class="on">I approve each request</button>
+        <button type="button" data-mode="auto">Verified accounts get in</button>
+      </div>
+      <p class="note" id="approval-note"></p>
+    </section>
+  </div>
+</div>
+
+<div class="mask" id="add-mask" hidden>
+  <div class="dlg" role="dialog" aria-labelledby="add-title">
+    <h2 id="add-title">Add seats</h2>
+    <label for="hub-pick">Hub</label>
+    <select id="hub-pick"><option>Accounting 101</option></select>
+    <div class="seg" id="cadence">
+      <button type="button" data-interval="month" class="on">$1/month</button>
+      <button type="button" data-interval="year">$10/year</button>
+    </div>
+    <div class="split">
+      <label for="qty" style="margin:0">Seats to add</label>
+      <strong id="add-total">$1.00</strong>
+    </div>
+    <input id="qty" type="number" min="1" max="1000" value="1">
+    <p class="note" id="add-note"></p>
+    <div class="actions">
+      <button class="btn pri" id="confirm-add" type="button">Add seats</button>
+      <button class="btn quiet" id="cancel-add" type="button">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<div class="mask" id="manage-mask" hidden>
+  <div class="dlg" role="dialog" aria-labelledby="manage-title">
+    <h2 id="manage-title">Seats · Accounting 101</h2>
+    <p class="note" id="manage-now" style="margin-top:0"></p>
+    <p class="note">The first seat on a hub is free. Paid seats are the ones you add here.</p>
+    <label for="manage-qty">Seats to add or remove</label>
+    <input id="manage-qty" type="number" min="1" max="1000" value="1">
+    <div class="actions">
+      <button class="btn pri" id="manage-add" type="button">Add seats</button>
+      <button class="btn" id="manage-remove" type="button">Remove seats</button>
+      <button class="btn quiet" id="manage-close" type="button">Close</button>
+    </div>
+  </div>
+</div>
+
+<div class="mask" id="access-mask" hidden>
+  <div class="dlg" role="dialog" aria-labelledby="access-title">
+    <h2 id="access-title">Manage access</h2>
+    <div class="who" style="margin-bottom:12px"><img id="manage-person-photo" alt="" width="36" height="36"><strong id="manage-person-name"></strong></div>
+    <label>Collaborator role</label>
+    <div class="seg" id="role-pick" style="flex-wrap:wrap">
+      <button type="button" data-role="viewer">Viewer</button>
+      <button type="button" data-role="commenter">Commenter</button>
+      <button type="button" data-role="editor">Editor</button>
+      <button type="button" data-role="admin">Admin</button>
+    </div>
+    <p class="note">Viewer can read. Commenter can discuss. Editor can change the hub. Admin can manage seats and roles.</p>
+    <div class="actions">
+      <button class="btn" id="remove-access" type="button">Remove access</button>
+      <button class="btn quiet" id="close-access" type="button">Done</button>
+    </div>
+  </div>
+</div>
+
+<div class="mask" id="domain-mask" hidden>
+  <div class="dlg" role="dialog" aria-labelledby="domain-title">
+    <h2 id="domain-title">Add domains</h2>
+    <div class="seg" id="domain-cadence">
+      <button type="button" data-interval="month" class="on">$10/month</button>
+      <button type="button" data-interval="year">$100/year</button>
+    </div>
+    <label for="domain-input">Domain</label>
+    <input id="domain-input" type="text" placeholder="college.edu" style="width:100%;height:40px;border:1px solid var(--line);border-radius:8px;padding:0 10px">
+    <div class="split"><strong>Total</strong><strong id="domain-total">$10/month</strong></div>
+    <p class="note" id="domain-note">One charge covers every domain you add. Turning the plan off later means each person has to be approved.</p>
+    <div class="actions">
+      <button class="btn pri" id="confirm-domain" type="button">Add domains</button>
+      <button class="btn quiet" id="cancel-domain" type="button">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<div class="mask" id="cancel-domain-mask" hidden>
+  <div class="dlg" role="dialog" aria-labelledby="cancel-domain-title">
+    <h2 id="cancel-domain-title">Cancel verified domain access</h2>
+    <p class="note" style="margin-top:0">You will not be billed on the next cycle. Verified domain access stays on through the end of the period you already paid for. After that, matching addresses are no longer accepted automatically, and you approve each person.</p>
+    <div class="actions">
+      <button class="btn pri" id="confirm-cancel-domain" type="button">Cancel at period end</button>
+      <button class="btn quiet" id="keep-domain" type="button">Keep domain access</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" hidden></div>
+<script>
+function portrait(skin, hair, shirt) {
+  const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="72" height="72" viewBox="0 0 72 72"><rect width="72" height="72" fill="' + shirt + '"/><circle cx="36" cy="30" r="14" fill="' + skin + '"/><path d="M16 66c4-14 12-20 20-20s16 6 20 20" fill="' + skin + '"/><path d="M22 28c2-12 8-18 14-18s12 6 14 18c-4-4-8-6-14-6s-10 2-14 6z" fill="' + hair + '"/></svg>';
+  return "data:image/svg+xml," + encodeURIComponent(svg);
+}
+const state = {
+  paid: 8, interval: "month", qty: 1, screen: "hub",
+  approval: "manual", requests: true, showEmails: false,
+  domains: [], domainPlan: false, domainInterval: "month", domainCancel: false,
+  allowCount: 0,
+};
+const people = [
+  { name: "Lerato M.", email: "lerato@college.edu", invited: false, role: "editor", photo: portrait("#c68642", "#2b2118", "#d7c4a3") },
+  { name: "James K.", email: "james@college.edu", invited: false, role: "commenter", photo: portrait("#8d5524", "#1a1a1a", "#b7c4b1") },
+  { name: "Mei Chen", email: "mei@college.edu", invited: false, role: "viewer", photo: portrait("#f1c27d", "#1c1c1c", "#c9b6d6") },
+  { name: "Noah Patel", email: "noah@college.edu", invited: false, role: "viewer", photo: portrait("#e0ac69", "#3b2a1a", "#9bb7d4") },
+  { name: "Sofia Alvarez", email: "sofia@college.edu", invited: false, role: "admin", photo: portrait("#ffdbac", "#6b3a2a", "#e6c3b0") },
+  { name: "Omar Hassan", email: "omar@college.edu", invited: false, role: "viewer", photo: portrait("#6b4423", "#111111", "#d4c48a") },
+  { name: "Priya Shah", email: "priya@college.edu", invited: false, role: "editor", photo: portrait("#c68642", "#1a120c", "#e8b4b8") },
+  { name: "Aisha N.", email: "aisha@college.edu", invited: true, role: "viewer", photo: portrait("#f1c27d", "#4a2c2a", "#c5d5c5") },
+];
+let showAllPeople = false;
+let managing = -1;
+let waiting = [
+  { id: "r1", name: "Amina S.", email: "amina@college.edu", photo: portrait("#8d5524", "#2b2118", "#d7c4a3") },
+];
+
+const $ = (id) => document.getElementById(id);
+function money(n) { return "$" + n.toFixed(2); }
+function unit() { return state.interval === "year" ? 10 : 1; }
+function bill() { return state.paid * unit(); }
+function showToast(text) {
+  $("toast").hidden = false;
+  $("toast").textContent = text;
+  clearTimeout(showToast._t);
+  showToast._t = setTimeout(() => { $("toast").hidden = true; }, 2400);
+}
+function render() {
+  const cadence = state.interval === "year" ? "year" : "month";
+  $("summary").textContent = state.paid
+    ? money(bill()) + "/" + cadence + " across 1 hub."
+    : "None of your hubs have paid seats yet.";
+  $("hub-line").textContent = state.paid
+    ? state.paid + " paid " + (state.paid === 1 ? "seat" : "seats") + " · " + money(bill()) + "/" + cadence
+    : "No paid seats · first seat is free";
+  $("add-total").textContent = money(unit() * state.qty);
+  $("add-note").textContent = "You will be charged " + money(unit() * state.qty) + " today to start this hub’s " + cadence + " seats. In this demo the charge is only shown.";
+  document.querySelectorAll("#cadence button").forEach((btn) => {
+    btn.classList.toggle("on", btn.dataset.interval === state.interval);
+  });
+  $("manage-now").textContent = state.paid + " paid " + (state.paid === 1 ? "seat" : "seats") + " · " + money(bill()) + "/" + cadence + ".";
+  $("billing").hidden = state.screen !== "billing";
+  $("hub").hidden = state.screen !== "hub";
+  $("using").textContent = people.length ? people.length + " using a seat" : "None yet";
+  const visible = showAllPeople ? people : people.slice(0, 3);
+  $("people").innerHTML = people.length
+    ? visible.map((person) => {
+        const index = people.indexOf(person);
+        const email = state.showEmails ? '<div class="meta">' + person.email + "</div>" : "";
+        const badge = person.invited ? "Invited · " : "";
+        return '<div class="person"><div class="who"><img alt="" src="' + person.photo + '"><div><strong>' + person.name + "</strong><div class=\"meta\">" + badge + person.role + "</div>" + email + "</div></div><button class=\"gear\" type=\"button\" aria-label=\"Manage " + person.name + "\" data-manage=\"" + index + "\">⚙</button></div>";
+      }).join("") + (people.length > 3
+        ? '<div class="actions"><button class="btn" type="button" id="toggle-people">' + (showAllPeople ? "Show fewer" : "View full list") + "</button></div>"
+        : "")
+    : '<p class="note">No one is using a seat yet.</p>';
+  if (managing >= 0 && people[managing]) {
+    const person = people[managing];
+    $("manage-person-name").textContent = person.name;
+    $("manage-person-photo").src = person.photo;
+    document.querySelectorAll("#role-pick button").forEach((btn) => {
+      btn.classList.toggle("on", btn.dataset.role === person.role);
+    });
+  }
+  document.querySelectorAll("#approval button").forEach((btn) => {
+    btn.classList.toggle("on", btn.dataset.mode === state.approval);
+  });
+  document.querySelectorAll("#domain-cadence button").forEach((btn) => {
+    btn.classList.toggle("on", btn.dataset.interval === state.domainInterval);
+  });
+  $("approval").hidden = !state.requests;
+  $("approval-note").textContent = !state.requests
+    ? "The request form is hidden. People who already have access keep it."
+    : state.approval === "manual"
+      ? "Each request waits until you approve it."
+      : "A verified account on an allowed domain gets in without a manual grant.";
+  $("domain-copy").textContent = state.domainPlan
+    ? "Domain access is on. When Verified accounts get in is selected, a matching address is accepted without a manual grant."
+    : "Domain access is $10 a month or $100 a year. When Verified accounts get in is selected, a matching address is accepted without a manual grant. Turning domain access off means you approve each person.";
+  $("domains").innerHTML = state.domains.map((item, index) => (
+    '<div class="person"><strong>*@' + item + '</strong><button class="btn" type="button" data-domain="' + index + '">Remove</button></div>'
+  )).join("") + (state.domains.length ? '<p class="note">Removing a domain stops that address from getting in. It does not cancel domain access.</p>' : "");
+  $("open-cancel-domain").hidden = !state.domainPlan || state.domainCancel;
+  $("domain-total").textContent = state.domainPlan ? "$0" : (state.domainInterval === "year" ? "$100/year" : "$10/month");
+  $("domain-note").textContent = state.domainPlan
+    ? "Your domain plan already covers these. Extra domains are not charged."
+    : "One charge covers every domain you add. Turning the plan off later means each person has to be approved.";
+  $("save-allow").textContent = "Save email list" + (state.allowCount ? " (" + state.allowCount + ")" : "");
+  $("request-count").textContent = waiting.length ? waiting.length + " waiting" : "None waiting";
+  $("request-list").innerHTML = waiting.length
+    ? waiting.map((item) => (
+      '<div class="person"><div class="who"><img alt="" src="' + item.photo + '"><div><strong>' + item.name + "</strong>" + (state.showEmails ? '<div class="meta">' + item.email + "</div>" : "") + '<div class="meta">Asked for a seat</div></div></div><div><button class="btn" type="button" data-deny="' + item.id + '">Decline</button> <button class="btn pri" type="button" data-grant="' + item.id + '">Approve</button></div></div>'
+    )).join("")
+    : '<p class="note">When someone cannot get in from the hub link, they can ask for a seat. Those requests show up here.</p>';
+}
+$("open-add").onclick = () => { $("add-mask").hidden = false; };
+$("cancel-add").onclick = () => { $("add-mask").hidden = true; };
+$("qty").oninput = () => { state.qty = Math.max(1, Number($("qty").value) || 1); render(); };
+document.querySelectorAll("#cadence button").forEach((btn) => {
+  btn.onclick = () => { state.interval = btn.dataset.interval; render(); };
+});
+$("confirm-add").onclick = () => {
+  state.paid += state.qty;
+  $("add-mask").hidden = true;
+  showToast("Seats added. No card was charged.");
+  render();
+};
+$("open-manage").onclick = () => { $("manage-mask").hidden = false; render(); };
+$("manage-close").onclick = () => { $("manage-mask").hidden = true; };
+$("manage-add").onclick = () => {
+  const n = Math.max(1, Number($("manage-qty").value) || 1);
+  state.paid += n;
+  showToast("Seats added. No card was charged.");
+  render();
+};
+$("manage-remove").onclick = () => {
+  const n = Math.max(1, Number($("manage-qty").value) || 1);
+  if (n > state.paid) { showToast("This hub does not have that many paid seats."); return; }
+  state.paid -= n;
+  showToast("Paid seats removed. The bill drops on the next cycle.");
+  render();
+};
+$("open-hub").onclick = () => { state.screen = "hub"; render(); };
+$("back").onclick = () => { state.screen = "billing"; render(); };
+$("requests").onchange = () => { state.requests = $("requests").checked; render(); };
+document.querySelectorAll("#approval button").forEach((btn) => {
+  btn.onclick = () => { state.approval = btn.dataset.mode; render(); };
+});
+$("show-emails").onchange = () => { state.showEmails = $("show-emails").checked; render(); };
+$("people").onclick = (event) => {
+  const gear = event.target.closest("[data-manage]");
+  const toggle = event.target.closest("#toggle-people");
+  if (toggle) { showAllPeople = !showAllPeople; render(); return; }
+  if (!gear) return;
+  managing = Number(gear.dataset.manage);
+  $("access-mask").hidden = false;
+  render();
+};
+document.querySelectorAll("#role-pick button").forEach((btn) => {
+  btn.onclick = () => {
+    if (managing < 0 || !people[managing]) return;
+    people[managing].role = btn.dataset.role;
+    showToast(people[managing].name + " is now " + btn.dataset.role + ".");
+    render();
+  };
+});
+$("close-access").onclick = () => { managing = -1; $("access-mask").hidden = true; };
+$("remove-access").onclick = () => {
+  if (managing < 0) return;
+  const name = people[managing].name;
+  people.splice(managing, 1);
+  managing = -1;
+  $("access-mask").hidden = true;
+  showToast(name + " no longer has a seat.");
+  render();
+};
+$("open-domain").onclick = () => { $("domain-mask").hidden = false; render(); };
+$("cancel-domain").onclick = () => { $("domain-mask").hidden = true; };
+document.querySelectorAll("#domain-cadence button").forEach((btn) => {
+  btn.onclick = () => { state.domainInterval = btn.dataset.interval; render(); };
+});
+$("confirm-domain").onclick = () => {
+  const value = $("domain-input").value.trim().toLowerCase().replace(/^@/, "");
+  if (!value || value.indexOf(".") === -1) { showToast("Enter a domain like college.edu."); return; }
+  if (state.domains.indexOf(value) === -1) state.domains.push(value);
+  state.domainPlan = true;
+  state.requests = true;
+  $("requests").checked = true;
+  $("domain-input").value = "";
+  $("domain-mask").hidden = true;
+  showToast("Domains added. No card was charged.");
+  render();
+};
+$("domains").onclick = (event) => {
+  const btn = event.target.closest("[data-domain]");
+  if (!btn) return;
+  state.domains.splice(Number(btn.dataset.domain), 1);
+  showToast("Domain removed");
+  render();
+};
+$("open-cancel-domain").onclick = () => { $("cancel-domain-mask").hidden = false; };
+$("keep-domain").onclick = () => { $("cancel-domain-mask").hidden = true; };
+$("confirm-cancel-domain").onclick = () => {
+  state.domainCancel = true;
+  state.domains = [];
+  $("cancel-domain-mask").hidden = true;
+  showToast("Verified domain access will not renew. It stays on through the period you already paid for.");
+  render();
+};
+$("save-allow").onclick = () => {
+  const emails = $("allow").value.split(/[\s,;]+/).map((item) => item.trim()).filter(Boolean);
+  state.allowCount = emails.length;
+  showToast("Saved " + emails.length + " approved emails");
+  render();
+};
+$("request-list").onclick = (event) => {
+  const grant = event.target.closest("[data-grant]");
+  const deny = event.target.closest("[data-deny]");
+  const id = (grant || deny) && (grant || deny).dataset.grant || (deny && deny.dataset.deny);
+  if (!id) return;
+  const item = waiting.find((row) => row.id === id);
+  waiting = waiting.filter((row) => row.id !== id);
+  if (grant && item) people.push({ name: item.name, email: item.email, invited: false, role: "viewer", photo: item.photo });
+  showToast(grant ? "Seat granted." : "Request declined.");
+  render();
+};
+render();
+</script>
+</body>
+</html>

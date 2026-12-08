@@ -1,0 +1,1161 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Affiliate flow prototype</title>
+<script src="./vendor/open-from-disk.js" data-key="f0b4d5dc-d5b3-43c4-8486-2974aa33e9f2" data-page="Prototype.dc.html" onerror="if(location.protocol==='file:')document.addEventListener('DOMContentLoaded',function(){document.body.textContent='This page needs the files beside it. Extract the whole .zip file first, then open the page from the extracted folder.'})"></script>
+<script src="./vendor/react.js"></script>
+<script src="./vendor/react-dom.js"></script>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:wght@400;700&amp;display=swap">
+<style>
+body{margin:0;background:#f7f3ea;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;font-variant-numeric:tabular-nums;color:#1f1a12}
+a{color:#8a6622}a:hover{color:#5c4520}
+button{font:inherit;cursor:pointer}
+button:focus-visible{outline:2px solid #8a6622;outline-offset:2px}
+[data-card]{transition:transform 180ms ease, box-shadow 180ms ease}
+[data-card]:hover{transform:translateY(-2px);box-shadow:0 12px 24px -16px rgba(43,36,24,.45)}
+@keyframes khpulse{0%,100%{opacity:1}50%{opacity:.35}}
+[data-pulse]{animation:khpulse 1.6s ease-in-out infinite}
+@media (prefers-reduced-motion: reduce){[data-seg],[data-card]{transition:none!important}[data-card]:hover{transform:none}[data-pulse]{animation:none}}
+</style>
+</helmet>
+<div style="min-height: 1200px; background: #f7f3ea; font-family: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif; color: #1f1a12">
+
+<div style="position: sticky; top: 0; z-index: 40; background: #2b2418; color: #f7f3ea; padding: 10px 20px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; font-size: 13px">
+  <strong style="font-weight: 600">Prototype</strong>
+  <span style="flex: 1 1 240px; min-width: 200px">Next: {{hint}}</span>
+  <sc-if value="{{hasGo}}" hint-placeholder-val="{{ true }}"><button onClick="{{go}}" style="border: 0; border-radius: 8px; padding: 7px 12px; background: #d8a36a; color: #2b2418; font-weight: 600; display: inline-flex; align-items: center; gap: 6px">Take me there<svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="{{ic.arrow}}"></path></svg></button></sc-if>
+  <button onClick="{{reset}}" style="border: 0; background: transparent; color: #d9cdb3; text-decoration: underline; padding: 6px 4px">Restart</button>
+</div>
+<sc-if value="{{hasToast}}" hint-placeholder-val="{{ false }}">
+  <div role="status" style="background: #e1ece6; color: #24493f; padding: 10px 20px; font-size: 14px; border-bottom: 1px solid #c9dcd2; display: flex; align-items: center; gap: 14px"><span>{{toast}}</span><sc-if value="{{hasUndo}}" hint-placeholder-val="{{ false }}"><button onClick="{{undoIt}}" style="border: 0; background: transparent; color: #24493f; font-weight: 700; text-decoration: underline; padding: 0; min-height: 28px">Undo</button></sc-if></div>
+</sc-if>
+
+<div style="display: flex; flex-wrap: wrap; min-height: 1140px">
+<dc-import name="Sidebar" active="{{navActive}}" mode="{{navMode}}" user="{{navUser}}" hint-size="260px,1140px"></dc-import>
+<main style="flex: 999 1 560px; min-width: 0; box-sizing: border-box">
+
+<sc-if value="{{affPage}}" hint-placeholder-val="{{ true }}">
+<div style="padding: 24px 32px 48px; max-width: 1100px; display: flex; flex-direction: column; gap: 20px">
+  <div style="display: flex; flex-wrap: wrap; align-items: flex-start; gap: 16px">
+    <div style="flex: 1 1 420px">
+      <h1 style="margin: 0; font-family: 'Libre Baskerville', Georgia, serif; font-size: 26px; font-weight: 700">Affiliates</h1>
+      <p style="margin: 6px 0 0; font-size: 14px; color: #5c4520">{{affSub}}</p>
+    </div>
+    <sc-if value="{{showTurnOn}}" hint-placeholder-val="{{ true }}"><button onClick="{{toPick}}" style="height: 42px; padding: 0 20px; border-radius: 12px; border: 1px solid transparent; background: #8a6622; color: #fff; font-weight: 600; font-size: 15px; display: inline-flex; align-items: center; gap: 8px"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="{{ic.plus}}"></path></svg>{{setupCta}}</button></sc-if>
+  </div>
+  <div role="tablist" aria-label="Affiliates" style="display: flex; gap: 4px; border-bottom: 1px solid #e4d9c4; margin-top: -4px">
+    <sc-for list="{{affTabs}}" as="tb" hint-placeholder-count="2">
+      <button role="tab" aria-selected="{{tb.on}}" onClick="{{tb.pick}}" style="padding: 10px 16px; border: 0; border-bottom: 2px solid {{tb.line}}; background: transparent; font-size: 14px; font-weight: {{tb.weight}}; color: #1f1a12; display: inline-flex; align-items: center; gap: 8px; min-height: 44px"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="{{tb.icon}}"></path></svg>{{tb.label}}<sc-if value="{{tb.hasCount}}" hint-placeholder-val="{{ false }}"><span style="font-size: 12px; background: #ede6d2; border-radius: 999px; padding: 1px 8px">{{tb.count}}</span></sc-if></button>
+    </sc-for>
+  </div>
+  <sc-if value="{{showCreatorMine}}" hint-placeholder-val="{{ true }}">
+  <div style="display: flex; flex-direction: column; gap: 20px">
+  <section aria-label="Affiliate summary" style="background: #fff; border: 1px solid #e4d9c4; border-radius: 12px; padding: 20px 24px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.7fr); gap: 28px; align-items: center">
+    <div>
+      <div style="font-size: 12px; color: #4f5140; text-transform: uppercase; letter-spacing: 0.05em">You kept</div>
+      <div style="font-size: 32px; font-weight: 700; letter-spacing: -0.01em; margin-top: 4px; color: #1f1a12">{{cKept}}</div>
+      <div style="font-size: 13px; color: #3b2f1a; margin-top: 6px">From <strong>{{cSales}}</strong> affiliate sales · {{cRev}} in hub revenue</div>
+      <div style="font-size: 12px; color: #4f5140; margin-top: 4px">After card fees (estimated), Kahana's 3% and commission</div>
+    </div>
+    <div style="border-left: 1px solid #efe7d6; padding-left: 28px">
+      <div style="display: flex; justify-content: space-between; align-items: baseline"><span style="font-size: 12px; color: #4f5140; text-transform: uppercase; letter-spacing: 0.05em">Commission to affiliates</span><span style="font-size: 13px; font-weight: 600; color: #3b2f1a">{{cComm}} total</span></div>
+      <div aria-hidden="true" style="display: flex; gap: 2px; height: 10px; border-radius: 999px; overflow: hidden; background: #efe7d6; margin: 10px 0 12px"><span data-seg="" style="width: {{cHoldW}}; background: #d8a36a; transition: width 600ms ease"></span><span data-seg="" style="width: {{cReadyW}}; background: #4f8a74; transition: width 600ms ease"></span></div>
+      <div style="display: grid; grid-template-columns: minmax(0, 1fr) 24px minmax(0, 1fr); gap: 4px">
+        <div style="border-radius: 10px; padding: 10px 12px; background: {{cHoldBg}}"><div style="font-size: 12px; color: #4f5140; text-transform: uppercase; letter-spacing: 0.05em; display: flex; align-items: center; gap: 6px"><span aria-hidden="true" style="width: 8px; height: 8px; border-radius: 50%; background: #d8a36a"></span>In hold</div><div style="font-size: 20px; font-weight: 700; margin-top: 4px; color: #1f1a12">{{cHold}}</div><div style="font-size: 12px; color: #4f5140; margin-top: 2px">{{cHoldSub}}</div></div>
+        <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#b9ab8c" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="align-self: center; justify-self: center"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
+        <div style="border-radius: 10px; padding: 10px 12px; background: {{cReadyBg}}"><div style="font-size: 12px; color: #4f5140; text-transform: uppercase; letter-spacing: 0.05em; display: flex; align-items: center; gap: 6px"><span aria-hidden="true" style="width: 8px; height: 8px; border-radius: 50%; background: #4f8a74"></span>Ready to pay</div><div style="font-size: 20px; font-weight: 700; margin-top: 4px; color: #1f1a12">{{cReady}}</div><div style="font-size: 12px; color: #4f5140; margin-top: 2px">{{cReadySub}}</div></div>
+      </div>
+    </div>
+  </section>
+  <section style="background: #fff; border: 1px solid #e4d9c4; border-radius: 12px; padding: 20px">
+    <h2 style="margin: 0 0 4px; font-family: 'Libre Baskerville', Georgia, serif; font-size: 18px; display: flex; align-items: center; gap: 8px"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8a6622" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="{{ic.book}}"></path></svg>Your paid hubs</h2>
+    <p style="margin: 0 0 8px; font-size: 13px; color: #4f5140">Affiliate terms are set per hub.</p>
+    <sc-for list="{{hubs}}" as="h" hint-placeholder-count="4">
+    <div style="display: grid; grid-template-columns: minmax(240px, 1fr) 140px 210px 130px; align-items: center; column-gap: 20px; padding: 12px 0; border-top: 1px solid #efe7d6; overflow-x: auto">
+      <div style="display: flex; align-items: center; gap: 12px; min-width: 0">
+        <span aria-hidden="true" style="width: 36px; height: 48px; border-radius: 4px; background: {{h.cover}}; color: {{h.ink}}; display: grid; place-items: center; font-family: 'Libre Baskerville', Georgia, serif; font-size: 13px; font-weight: 700; box-shadow: inset 3px 0 0 rgba(0,0,0,.18); flex: none">{{h.mono}}</span>
+        <span><span style="display: block; font-weight: 600">{{h.name}}</span><span style="display: block; font-size: 13px; color: #4f5140">{{h.price}}</span></span>
+      </div>
+      <div style="font-size: 14px; display: flex; align-items: center; gap: 8px"><span style="text-align: start"><span style="color: #4f5140; font-size: 12px">Commission</span><br>{{h.rate}}</span></div>
+      <div style="font-size: 14px; display: flex; align-items: center; gap: 8px"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8a6622" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="{{ic.users}}"></path></svg><span><span style="color: #4f5140; font-size: 12px">Who can recommend</span><br>{{h.join}}</span></div>
+      <button onClick="{{h.act}}" style="justify-self: start; border: 0; background: transparent; color: #8a6622; font-weight: 600; font-size: 14px; display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="{{h.icon}}"></path></svg>{{h.cta}}</button>
+    </div>
+    </sc-for>
+  </section>
+  <section style="background: #fff; border: 1px solid #e4d9c4; border-radius: 12px; padding: 20px">
+    <div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; margin-bottom: 8px">
+      <h2 style="margin: 0; font-family: 'Libre Baskerville', Georgia, serif; font-size: 18px; display: flex; align-items: center; gap: 8px"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8a6622" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="{{ic.users}}"></path></svg>People who recommend your hubs</h2>
+      <span style="font-size: 12px; color: #4f5140">Pause stops a link for a while. Remove ends it. Either way, money they already earned still pays.</span>
+    </div>
+    <div role="tablist" aria-label="Affiliates" style="display: flex; gap: 4px; border-bottom: 1px solid #e4d9c4; margin-bottom: 12px">
+      <sc-for list="{{subTabs}}" as="sb" hint-placeholder-count="2">
+        <button role="tab" aria-selected="{{sb.on}}" onClick="{{sb.pick}}" style="padding: 8px 14px; border: 0; border-bottom: 2px solid {{sb.line}}; background: transparent; font-size: 14px; font-weight: {{sb.weight}}; color: #1f1a12; display: inline-flex; align-items: center; gap: 8px; min-height: 44px">{{sb.label}}<span style="font-size: 12px; background: {{sb.badgeBg}}; color: {{sb.badgeFg}}; border-radius: 999px; padding: 1px 8px">{{sb.count}}</span></button>
+      </sc-for>
+    </div>
+    <div style="display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; margin-bottom: 4px">
+      <label for="hub-f" style="font-size: 13px; color: #4f5140; display: inline-flex; align-items: center; gap: 6px"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="{{ic.book}}"></path></svg>Hub</label>
+      <select id="hub-f" value="{{hubF}}" onChange="{{setHubF}}" style="height: 40px; border: 1px solid #e4d9c4; border-radius: 10px; background: #fff; padding: 0 10px; font: inherit; font-size: 14px; color: #1f1a12">
+        <sc-for list="{{hubOpts}}" as="ho" hint-placeholder-count="4"><option value="{{ho.id}}">{{ho.label}}</option></sc-for>
+      </select>
+      <sc-if value="{{listTab}}" hint-placeholder-val="{{ true }}">
+        <label for="status-f" style="font-size: 13px; color: #4f5140; display: inline-flex; align-items: center; gap: 6px"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="{{ic.filter}}"></path></svg>Status</label>
+        <select id="status-f" value="{{statusF}}" onChange="{{setStatusF}}" style="height: 40px; border: 1px solid #e4d9c4; border-radius: 10px; background: #fff; padding: 0 10px; font: inherit; font-size: 14px; color: #1f1a12">
+          <sc-for list="{{statusOpts}}" as="so" hint-placeholder-count="4"><option value="{{so.id}}">{{so.label}}</option></sc-for>
+        </select>
+      </sc-if>
+      <sc-if value="{{hasViewFilter}}" hint-placeholder-val="{{ false }}"><button onClick="{{clearAffF}}" style="border: 0; background: transparent; color: #8a6622; font-size: 13px; font-weight: 600; min-height: 40px">Clear</button></sc-if>
+      <span style="margin-left: auto; font-size: 13px; color: #4f5140">{{viewCount}}</span>
+    </div>
+    <sc-if value="{{noAffiliates}}" hint-placeholder-val="{{ false }}">
+      <p style="margin: 0; padding: 16px 0 4px; border-top: 1px solid #efe7d6; font-size: 14px; color: #4f5140">{{emptyText}}</p>
+    </sc-if>
+    <sc-if value="{{listTab}}" hint-placeholder-val="{{ true }}">
+    <sc-for list="{{affRows}}" as="a" hint-placeholder-count="4">
+    <div style="border-top: 1px solid #efe7d6; padding: 12px 0">
+      <div style="display: grid; grid-template-columns: minmax(220px, 1fr) 64px 56px 80px 100px 96px 190px; column-gap: 16px; align-items: center; font-size: 14px; opacity: {{a.dim}}; overflow-x: auto">
+        <div style="display: flex; align-items: center; gap: 10px; min-width: 0">
+          <span style="width: 32px; height: 32px; border-radius: 50%; background: {{a.color}}; color: #fff; display: grid; place-items: center; font-weight: 600; flex: none">{{a.initial}}</span>
+          <span><strong>{{a.name}}</strong><span style="display: flex; align-items: center; gap: 6px; font-size: 13px; color: #4f5140; margin-top: 2px"><span aria-hidden="true" style="width: 14px; height: 18px; border-radius: 2px; background: {{a.cover}}; flex: none"></span>{{a.hub}} · {{a.rate}}</span></span>
+        </div>
+        <div><span style="font-size: 12px; color: #4f5140; text-transform: uppercase; letter-spacing: 0.05em">Clicks</span><br>{{a.clicks}}</div>
+        <div><span style="font-size: 12px; color: #4f5140; text-transform: uppercase; letter-spacing: 0.05em">Sales</span><br>{{a.sales}}</div>
+        <div><span style="font-size: 12px; color: #4f5140; text-transform: uppercase; letter-spacing: 0.05em">In hold</span><br>{{a.hold}}</div>
+        <div><span style="font-size: 12px; color: #4f5140; text-transform: uppercase; letter-spacing: 0.05em">Ready</span><br>{{a.owed}}</div>
+        <span style="justify-self: start; font-size: 12px; font-weight: 600; padding: 3px 10px; border-radius: 999px; background: {{a.chipBg}}; color: {{a.chipFg}}">{{a.status}}</span>
+        <div style="display: flex; gap: 6px; justify-content: flex-end">
+          <sc-if value="{{a.canAct}}" hint-placeholder-val="{{ true }}">
+            <button onClick="{{a.pause}}" style="height: 36px; padding: 0 12px; border-radius: 10px; border: 1px solid #e4d9c4; background: #fff; color: #3b2f1a; font-size: 13px; display: inline-flex; align-items: center; gap: 6px"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="{{a.pauseIcon}}"></path></svg>{{a.pauseLabel}}</button>
+            <button onClick="{{a.askRemove}}" style="height: 36px; padding: 0 12px; border-radius: 10px; border: 1px solid #e9c7bc; background: #fff; color: #8a2f1e; font-size: 13px; display: inline-flex; align-items: center; gap: 6px"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="{{ic.x}}"></path></svg>Remove</button>
+          </sc-if>
+          <sc-if value="{{a.isRemoved}}" hint-placeholder-val="{{ false }}">
+            <span style="font-size: 12px; color: #4f5140">{{a.removedNote}}</span>
+          </sc-if>
+        </div>
+      </div>
+      <sc-if value="{{a.confirming}}" hint-placeholder-val="{{ false }}">
+      <div role="alertdialog" aria-label="Remove affiliate" style="margin-top: 12px; padding: 14px 16px; border-radius: 12px; background: #fbf1ed; border: 1px solid #e9c7bc">
+        <div style="font-weight: 600; font-size: 14px; display: flex; align-items: center; gap: 8px"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8a2f1e" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="{{ic.info}}"></path></svg>Remove {{a.first}} from {{a.hub}}?</div>
+        <ul style="margin: 8px 0 0; padding-left: 22px; font-size: 13px; color: #3b2f1a; line-height: 1.6">
+          <li>Their link stops earning today. Buyers who use it still get the hub at the normal price.</li>
+          <li>{{a.keepText}}</li>
+          <li>They get a notification. To stop them for a while instead, use Pause.</li>
+        </ul>
+        <div style="font-size: 13px; color: #4f5140; margin: 10px 0 6px">Reason (optional). Only you see it.</div>
+        <div style="display: flex; flex-wrap: wrap; gap: 6px">
+          <sc-for list="{{a.reasons}}" as="rs" hint-placeholder-count="3">
+            <button aria-pressed="{{rs.on}}" onClick="{{rs.pick}}" style="height: 34px; padding: 0 12px; border-radius: 999px; border: 1px solid {{rs.border}}; background: {{rs.bg}}; color: #3b2f1a; font-size: 13px">{{rs.label}}</button>
+          </sc-for>
+        </div>
+        <div style="display: flex; gap: 8px; margin-top: 12px">
+          <button onClick="{{a.doRemove}}" style="height: 40px; padding: 0 16px; border-radius: 12px; border: 1px solid transparent; background: #8a2f1e; color: #fff; font-weight: 600">Remove {{a.first}}</button>
+          <button onClick="{{a.cancel}}" style="height: 40px; padding: 0 16px; border-radius: 12px; border: 1px solid #e4d9c4; background: #fff; color: #3b2f1a">Keep {{a.first}}</button>
+        </div>
+      </div>
+      </sc-if>
+    </div>
+    </sc-for>
+    </sc-if>
+    <sc-if value="{{pendTab}}" hint-placeholder-val="{{ false }}">
+    <sc-for list="{{pendRows}}" as="pr" hint-placeholder-count="2">
+      <div style="display: grid; grid-template-columns: 36px minmax(0, 1fr) auto; column-gap: 14px; align-items: start; padding: 14px 0; border-top: 1px solid #efe7d6">
+        <span style="width: 36px; height: 36px; border-radius: 50%; background: {{pr.color}}; color: #fff; display: grid; place-items: center; font-weight: 600">{{pr.initial}}</span>
+        <div style="min-width: 0">
+          <div style="font-weight: 600">{{pr.name}} <span style="font-weight: 400; color: #4f5140; font-size: 13px">· wants to recommend</span></div>
+          <div style="display: flex; align-items: center; gap: 6px; font-size: 13px; color: #3b2f1a; margin-top: 2px"><span aria-hidden="true" style="width: 14px; height: 18px; border-radius: 2px; background: {{pr.cover}}; flex: none"></span>{{pr.hub}} · asked {{pr.when}}</div>
+          <div style="display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px">
+            <sc-for list="{{pr.chips}}" as="pc" hint-placeholder-count="2"><span style="font-size: 12px; padding: 3px 10px; border-radius: 999px; background: #f3ead3; color: #5c4520">{{pc}}</span></sc-for>
+          </div>
+          <sc-if value="{{pr.hasNote}}" hint-placeholder-val="{{ true }}"><div style="font-size: 14px; margin-top: 8px">"{{pr.note}}"</div></sc-if>
+          <sc-if value="{{pr.hasUrl}}" hint-placeholder-val="{{ false }}"><div style="font-size: 13px; margin-top: 4px; color: #8a6622">{{pr.url}}</div></sc-if>
+          <div style="font-size: 12px; color: #4f5140; margin-top: 6px">{{pr.history}}</div>
+        </div>
+        <div style="display: flex; gap: 8px">
+          <button onClick="{{pr.decline}}" style="height: 40px; padding: 0 14px; border-radius: 12px; border: 1px solid #e4d9c4; background: #fff; color: #3b2f1a; display: inline-flex; align-items: center; gap: 6px"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="{{ic.x}}"></path></svg>Decline</button>
+          <button onClick="{{pr.approve}}" style="height: 40px; padding: 0 14px; border-radius: 12px; border: 1px solid transparent; background: #8a6622; color: #fff; font-weight: 600; display: inline-flex; align-items: center; gap: 6px"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="{{ic.check}}"></path></svg>Approve</button>
+        </div>
+      </div>
+    </sc-for>
+    </sc-if>
+  </section>
+  <section style="border: 1px solid #e4d9c4; border-radius: 12px; padding: 14px 20px; background: #f2ecdd; font-size: 13px; color: #3b2f1a; display: flex; gap: 10px; align-items: flex-start">
+    <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8a6622" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="{{ic.info}}"></path></svg><span><strong style="font-weight: 600">How a sale counts</strong> The buyer has 30 days after clicking a link. The last affiliate link they clicked gets the sale, on any device they sign in on. Buying through your own link, or a link shared inside Kahana, doesn't count. Each commission waits 14 days in case of a refund. Your affiliates see these same rules.</span>
+  </section>
+  </div>
+  </sc-if>
+  <sc-if value="{{showAffMine}}" hint-placeholder-val="{{ false }}">
+  <section style="background: #fff; border: 1px solid #e4d9c4; border-radius: 12px; padding: 32px 24px; text-align: center">
+    <div style="width: 44px; height: 44px; border-radius: 12px; background: #f3ead3; color: #8a6622; display: grid; place-items: center; margin: 0 auto 12px"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="{{ic.users}}"></path></svg></div>
+    <h2 style="margin: 0 0 6px; font-family: 'Libre Baskerville', Georgia, serif; font-size: 18px">No one recommends your hubs yet</h2>
+    <p style="margin: 0 auto 16px; max-width: 460px; font-size: 14px; color: #3b2f1a">When you sell a paid hub, you can let readers recommend it. They'll show up here with what they've earned.</p>
+    <button onClick="{{toFindTab}}" style="height: 44px; padding: 0 18px; border-radius: 12px; border: 1px solid #8a6622; background: #fff; color: #5c4520; font-weight: 600; display: inline-flex; align-items: center; gap: 8px"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="{{ic.search}}"></path></svg>Find hubs to recommend</button>
+  </section>
+  </sc-if>
+  <sc-if value="{{findTab}}" hint-placeholder-val="{{ false }}">
+  <div style="display: flex; flex-direction: column; gap: 16px">
+    <div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center">
+      <label for="cat-q" style="position: absolute; left: -9999px">Search Hubs</label>
+      <div style="flex: 1 1 320px; display: flex; align-items: center; gap: 8px; height: 44px; padding: 0 12px; background: #fff; border: 1px solid #e4d9c4; border-radius: 12px; color: #4f5140"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="{{ic.search}}"></path></svg><input id="cat-q" type="search" value="{{catQ}}" onChange="{{setCatQ}}" placeholder="Search by title, topic or creator" style="flex: 1; border: 0; outline: none; background: transparent; font: inherit; font-size: 16px; color: #1f1a12; min-width: 0"></div>
+    </div>
+    <div role="group" aria-label="Topic" style="display: flex; flex-wrap: wrap; gap: 6px">
+      <sc-for list="{{topicChips}}" as="tc" hint-placeholder-count="6">
+        <button aria-pressed="{{tc.on}}" onClick="{{tc.pick}}" style="height: 36px; padding: 0 14px; border-radius: 999px; border: 1px solid {{tc.border}}; background: {{tc.bg}}; color: {{tc.fg}}; font-size: 13px; font-weight: 500">{{tc.label}}</button>
+      </sc-for>
+    </div>
+    <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center">
+      <span style="font-size: 13px; color: #4f5140; display: inline-flex; align-items: center; gap: 6px"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="{{ic.filter}}"></path></svg>Filter</span>
+      <sc-for list="{{filterChips}}" as="fc" hint-placeholder-count="5">
+        <button aria-pressed="{{fc.on}}" onClick="{{fc.pick}}" style="height: 34px; padding: 0 12px; border-radius: 10px; border: 1px solid {{fc.border}}; background: {{fc.bg}}; color: #3b2f1a; font-size: 13px; display: inline-flex; align-items: center; gap: 6px"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="{{fc.icon}}"></path></svg>{{fc.label}}</button>
+      </sc-for>
+      <sc-if value="{{anyFilter}}" hint-placeholder-val="{{ false }}"><button onClick="{{clearCat}}" style="border: 0; background: transparent; color: #8a6622; font-size: 13px; font-weight: 600; min-height: 34px">Clear filters</button></sc-if>
+    </div>
+    <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap">
+      <div style="font-size: 13px; color: #4f5140" role="status">{{catCount}}</div>
+      <div style="display: flex; align-items: center; gap: 8px">
+        <label for="cat-sort" style="font-size: 13px; color: #4f5140">Sort By</label>
+        <select id="cat-sort" value="{{catSort}}" onChange="{{setCatSort}}" style="appearance: none; -webkit-appearance: none; height: 36px; border: 1px solid #e4d9c4; border-radius: 10px; background-color: #fff; background-image: url('data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2212%22 height=%2212%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%235c4520%22 stroke-width=%222.2%22 stroke-linecap=%22round%22%3E%3Cpath d=%22M6 9l6 6 6-6%22/%3E%3C/svg%3E'); background-repeat: no-repeat; background-position: right 10px center; padding: 0 32px 0 12px; font: inherit; font-size: 13px; font-weight: 600; color: #3b2f1a; cursor: pointer">
+          <option value="aura">Most Aura</option><option value="bought">Most bought</option><option value="earn">Highest earnings per sale</option><option value="new">Newest</option>
+        </select>
+      </div>
+    </div>
+    <sc-if value="{{catEmpty}}" hint-placeholder-val="{{ false }}">
+      <section style="background: #fff; border: 1px solid #e4d9c4; border-radius: 12px; padding: 28px 24px; text-align: center">
+        <h2 style="margin: 0 0 6px; font-size: 16px; font-weight: 600">No hubs match these filters</h2>
+        <p style="margin: 0 0 14px; font-size: 14px; color: #3b2f1a">Try a different topic, or clear the filters to see every hub you can recommend.</p>
+        <button onClick="{{clearCat}}" style="height: 40px; padding: 0 16px; border-radius: 12px; border: 1px solid #e4d9c4; background: #fff; color: #3b2f1a; font-weight: 600">Clear filters</button>
+      </section>
+    </sc-if>
+    <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); grid-auto-flow: row dense; gap: 16px">
+      <sc-for list="{{catHubs}}" as="ch" hint-placeholder-count="6">
+        <article id="card-{{ch.id}}" data-card="" style="background: #fff; border: {{ch.bw}} solid {{ch.border}}; border-radius: 14px; padding: {{ch.pad}}; display: flex; flex-direction: column; gap: 14px; grid-column: {{ch.span}}">
+          <div style="display: flex; gap: 14px; align-items: center">
+            <span aria-hidden="true" style="width: 46px; height: 62px; border-radius: 3px 6px 6px 3px; background: {{ch.cover}}; color: {{ch.ink}}; display: grid; place-items: center; font-family: 'Libre Baskerville', Georgia, serif; font-size: 14px; font-weight: 700; box-shadow: inset 4px 0 0 rgba(0,0,0,.2), 0 6px 14px -8px rgba(43,36,24,.6); flex: none">{{ch.mono}}</span>
+            <div style="min-width: 0">
+              <h3 style="margin: 0; font-size: 15px; font-weight: 600; line-height: 1.3"><button onClick="{{ch.view}}" style="border: 0; background: none; padding: 0; font: inherit; color: #1f1a12; text-align: left; cursor: pointer">{{ch.name}}</button></h3>
+              <div style="font-size: 13px; color: #4f5140; margin-top: 2px">by {{ch.by}}</div>
+              <sc-if value="{{ch.hasNote}}" hint-placeholder-val="{{ false }}"><div style="font-size: 12px; font-weight: 600; color: #24493f; margin-top: 4px; display: inline-flex; align-items: center; gap: 4px"><svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="{{ic.check}}"></path></svg>{{ch.note}}</div></sc-if>
+            </div>
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 14px; flex: 1">
+          <div>
+            <div style="display: flex; align-items: baseline; gap: 6px"><span style="font-size: 24px; font-weight: 700; color: #24493f">{{ch.perSale}}</span><span style="font-size: 13px; color: #3b2f1a">per sale</span></div>
+            <div style="font-size: 12px; color: #4f5140; margin-top: 2px">{{ch.rateLine}}</div>
+          </div>
+          <div style="display: flex; align-items: center; gap: 14px; font-size: 12px; color: #4f5140; white-space: nowrap">
+            <span>{{ch.buyers}}</span>
+            <span style="display: inline-flex; align-items: center; gap: 4px"><svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" style="flex: none"><path d="M12 2.5C14.5 6.5 19 9 19 14A7 7 0 1 1 5 14C5 9.8 7.6 8 9 6.8C8.7 9 9.7 10.2 11 10.4C10 7 10.8 4.4 12 2.5Z" fill="#3B82F6"></path><path d="M12 10C13.2 11.6 15 12.6 15 15A3 3 0 1 1 9 15C9 13.2 10 12.4 10.8 11.8C10.9 12.7 11.4 13.1 12 13.2C11.6 12 11.7 11 12 10Z" fill="#BFDBFE"></path></svg>{{ch.aura}} Aura</span>
+          </div>
+          <sc-if value="{{ch.sent}}" hint-placeholder-val="{{ false }}">
+            <ol aria-label="Request progress" style="list-style: none; margin: 0; padding: 10px 12px; border-radius: 10px; background: #fbf6ea; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; font-size: 12px; color: #3b2f1a">
+              <li style="display: flex; flex-direction: column; gap: 6px"><span style="height: 4px; border-radius: 999px; background: #8a6622"></span>Sent</li>
+              <li style="display: flex; flex-direction: column; gap: 6px; font-weight: 600"><span data-pulse="" style="height: 4px; border-radius: 999px; background: #d8a36a"></span>In review</li>
+              <li style="display: flex; flex-direction: column; gap: 6px; color: #4f5140"><span style="height: 4px; border-radius: 999px; background: #e4d9c4"></span>Link ready</li>
+            </ol>
+          </sc-if>
+          <button onClick="{{ch.act}}" aria-disabled="{{ch.done}}" style="margin-top: auto; height: 42px; border-radius: 10px; border: 1px solid {{ch.ctaLine}}; background: {{ch.ctaBg}}; color: {{ch.ctaFg}}; font-size: 14px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; gap: 8px"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="{{ch.ctaIcon}}"></path></svg>{{ch.cta}}</button>
+          </div>
+        </article>
+      </sc-for>
+    </div>
+    <sc-if value="{{askPanel}}" hint-placeholder-val="{{ false }}">
+    <div style="position: fixed; inset: 0; z-index: 60; background: rgba(31, 26, 18, 0.5); display: flex; justify-content: center; align-items: flex-start; padding: 96px 24px 24px; overflow: auto">
+    <div role="dialog" aria-modal="true" aria-labelledby="ask-h-c" style="background: #fff; border-radius: 16px; padding: 24px; width: min(560px, 100%); box-shadow: 0 24px 60px -20px rgba(31, 26, 18, 0.55)">
+      <h2 id="ask-h-c" style="margin: 0 0 4px; font-size: 16px; font-weight: 600; display: flex; align-items: center; gap: 8px"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8a6622" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="{{ic.hand}}"></path></svg>{{askTitle}}</h2>
+      <p style="margin: 0; font-size: 13px; color: #4f5140">{{askIntro}}</p>
+
+      <div role="group" aria-labelledby="ch-l-c">
+        <span id="ch-l-c" style="display: block; font-size: 14px; font-weight: 600; margin: 16px 0 8px">Where You'll Share It <span style="font-weight: 400; color: #4f5140">(pick any)</span></span>
+        <div style="display: flex; flex-wrap: wrap; gap: 6px">
+          <sc-for list="{{chOpts}}" as="c" hint-placeholder-count="6">
+            <button aria-pressed="{{c.on}}" onClick="{{c.pick}}" style="height: 36px; padding: 0 12px; border-radius: 999px; border: 1px solid {{c.border}}; background: {{c.bg}}; color: #3b2f1a; font-size: 13px; display: inline-flex; align-items: center; gap: 6px"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="{{c.icon}}"></path></svg>{{c.label}}</button>
+          </sc-for>
+        </div>
+      </div>
+
+      <label for="ask-url-c" style="display: block; font-size: 14px; font-weight: 600; margin: 16px 0 8px">Link to Where You Post <span style="font-weight: 400; color: #4f5140">(optional)</span></label>
+      <input id="ask-url-c" type="url" value="{{askUrl}}" onChange="{{setUrl}}" placeholder="yourname.substack.com" style="width: 100%; box-sizing: border-box; height: 44px; border: 1px solid #e4d9c4; border-radius: 10px; padding: 0 12px; font: inherit; font-size: 16px">
+
+      <div role="group" aria-labelledby="aud-l-c">
+        <span id="aud-l-c" style="display: block; font-size: 14px; font-weight: 600; margin: 16px 0 8px">Audience Size</span>
+        <div style="display: flex; flex-wrap: wrap; gap: 6px">
+          <sc-for list="{{audOpts}}" as="o" hint-placeholder-count="4">
+            <button role="radio" aria-checked="{{o.on}}" onClick="{{o.pick}}" style="height: 36px; padding: 0 12px; border-radius: 999px; border: 1px solid {{o.border}}; background: {{o.bg}}; color: #3b2f1a; font-size: 13px">{{o.label}}</button>
+          </sc-for>
+        </div>
+      </div>
+
+      <label for="why-c" style="display: block; font-size: 14px; font-weight: 600; margin: 16px 0 8px">Note to {{askWho}} <span style="font-weight: 400; color: #4f5140">(optional)</span></label>
+      <textarea id="why-c" rows="3" value="{{askNote}}" onChange="{{setNote}}" style="width: 100%; box-sizing: border-box; border: 1px solid #e4d9c4; border-radius: 10px; padding: 10px; font: inherit; font-size: 16px"></textarea>
+
+      <label style="display: flex; gap: 10px; align-items: flex-start; margin-top: 14px; font-size: 14px; cursor: pointer">
+        <input type="checkbox" checked="{{agree}}" onChange="{{toggleAgree}}" style="width: 20px; height: 20px; margin: 0; accent-color: #8a6622; flex: none">
+        <span>I'll say I earn a commission wherever I share the link.</span>
+      </label>
+
+      <sc-if value="{{hasAskErr}}" hint-placeholder-val="{{ false }}">
+        <p role="alert" style="margin: 12px 0 0; padding: 8px 12px; border-radius: 10px; background: #f6e2dc; color: #6e2617; font-size: 13px">{{askErr}}</p>
+      </sc-if>
+        <div style="display: flex; gap: 8px; margin-top: 14px">
+        <button onClick="{{sendAsk}}" style="height: 44px; padding: 0 18px; border-radius: 12px; border: 1px solid transparent; background: {{sendBg}}; color: #fff; font-weight: 600; display: inline-flex; align-items: center; gap: 8px"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="{{ic.send}}"></path></svg>Send request</button>
+        <button onClick="{{cancelAsk}}" style="height: 44px; padding: 0 14px; border-radius: 12px; border: 1px solid #e4d9c4; background: #fff; color: #3b2f1a">Cancel</button>
+      </div>
+    </div>
+    </div>
+    </sc-if>
+    <sc-if value="{{linkDone}}" hint-placeholder-val="{{ false }}">
+    <div style="position: fixed; inset: 0; z-index: 60; background: rgba(31, 26, 18, 0.5); display: flex; justify-content: center; align-items: flex-start; padding: 96px 24px 24px; overflow: auto">
+    <div role="dialog" aria-modal="true" aria-labelledby="link-done-h" style="background: #fff; border-radius: 16px; padding: 24px; width: min(560px, 100%); box-shadow: 0 24px 60px -20px rgba(31, 26, 18, 0.55)">
+      <div style="display: flex; gap: 14px; align-items: flex-start">
+        <span aria-hidden="true" style="width: 44px; height: 44px; border-radius: 50%; background: #e1ece6; color: #24493f; display: grid; place-items: center; flex: none"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="{{ic.check}}"></path></svg></span>
+        <div>
+          <h2 id="link-done-h" style="margin: 0; font-family: 'Libre Baskerville', Georgia, serif; font-size: 20px; font-weight: 700; line-height: 1.3">You're recommending {{doneName}}</h2>
+          <p style="margin: 6px 0 0; font-size: 14px; color: #3b2f1a">You earn <strong>{{donePer}}</strong> each time someone buys through your link.</p>
+        </div>
+      </div>
+      <div style="font-size: 12px; color: #4f5140; text-transform: uppercase; letter-spacing: 0.05em; margin: 18px 0 6px">Your link</div>
+      <div style="display: flex; border: 1px solid #e4d9c4; border-radius: 12px; overflow: hidden; height: 46px">
+        <span style="flex: 1; min-width: 0; display: flex; align-items: center; padding: 0 14px; font-size: 14px; color: #1f1a12; background: #fbf8f1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">{{doneUrl}}</span>
+        <button onClick="{{copyDoneLink}}" style="border: 0; border-left: 1px solid #e4d9c4; background: #fff; padding: 0 16px; font-weight: 600; color: #3b2f1a; min-width: 104px; display: inline-flex; align-items: center; justify-content: center; gap: 6px"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="{{ic.copy}}"></path></svg>{{doneLinkLabel}}</button>
+      </div>
+      <div style="font-size: 12px; color: #4f5140; text-transform: uppercase; letter-spacing: 0.05em; margin: 18px 0 6px">Add this line where you share it</div>
+      <div style="display: flex; align-items: center; gap: 10px; border-radius: 12px; background: #fbf6ea; padding: 12px 14px">
+        <span style="flex: 1; font-size: 14px; color: #3b2f1a">I earn a commission if you buy through my link.</span>
+        <button onClick="{{copyDoneLine}}" style="border: 1px solid #e4d9c4; border-radius: 10px; background: #fff; height: 34px; padding: 0 12px; font-size: 13px; font-weight: 600; color: #3b2f1a; display: inline-flex; align-items: center; gap: 6px"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="{{ic.copy}}"></path></svg>{{doneLineLabel}}</button>
+      </div>
+      <div style="font-size: 12px; color: #4f5140; text-transform: uppercase; letter-spacing: 0.05em; margin: 18px 0 6px">What happens next</div>
+      <ol style="list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; font-size: 14px; color: #3b2f1a">
+        <li style="display: flex; gap: 10px"><span aria-hidden="true" style="width: 24px; height: 24px; border-radius: 50%; background: #f3ead3; color: #8a6622; font-size: 12px; font-weight: 700; display: grid; place-items: center; flex: none">1</span><span>Share it anywhere outside Kahana. Links shared in Kahana discussions and comments don't earn.</span></li>
+        <li style="display: flex; gap: 10px"><span aria-hidden="true" style="width: 24px; height: 24px; border-radius: 50%; background: #f3ead3; color: #8a6622; font-size: 12px; font-weight: 700; display: grid; place-items: center; flex: none">2</span><span>Each sale shows in Earn right away and waits 14 days in case of a refund.</span></li>
+        <li style="display: flex; gap: 10px"><span aria-hidden="true" style="width: 24px; height: 24px; border-radius: 50%; background: #f3ead3; color: #8a6622; font-size: 12px; font-weight: 700; display: grid; place-items: center; flex: none">3</span><span>You're paid on the first of the next month. Connect Stripe once you have money ready.</span></li>
+      </ol>
+      <div style="display: flex; gap: 8px; margin-top: 22px; flex-wrap: wrap">
+        <button onClick="{{doneToEarn}}" style="height: 44px; padding: 0 18px; border-radius: 12px; border: 1px solid transparent; background: #8a6622; color: #fff; font-weight: 600; display: inline-flex; align-items: center; gap: 8px">See it in Earn<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="{{ic.arrow}}"></path></svg></button>
+        <button onClick="{{closeDone}}" style="height: 44px; padding: 0 16px; border-radius: 12px; border: 1px solid #e4d9c4; background: #fff; color: #3b2f1a; font-weight: 600; display: inline-flex; align-items: center; gap: 8px">Keep browsing</button>
+      </div>
+    </div>
+    </div>
+    </sc-if>
+    <sc-if value="{{sentDone}}" hint-placeholder-val="{{ false }}">
+    <div style="position: fixed; inset: 0; z-index: 60; background: rgba(31, 26, 18, 0.5); display: flex; justify-content: center; align-items: flex-start; padding: 96px 24px 24px; overflow: auto">
+    <div role="dialog" aria-modal="true" aria-labelledby="sent-done-h" style="background: #fff; border-radius: 16px; padding: 24px; width: min(560px, 100%); box-shadow: 0 24px 60px -20px rgba(31, 26, 18, 0.55)">
+      <div style="display: flex; gap: 14px; align-items: flex-start">
+        <span aria-hidden="true" style="width: 44px; height: 44px; border-radius: 50%; background: #f3ead3; color: #8a6622; display: grid; place-items: center; flex: none"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="{{ic.send}}"></path></svg></span>
+        <div>
+          <h2 id="sent-done-h" style="margin: 0; font-family: 'Libre Baskerville', Georgia, serif; font-size: 20px; font-weight: 700; line-height: 1.3">Request sent to {{doneBy}}</h2>
+          <p style="margin: 6px 0 0; font-size: 14px; color: #3b2f1a">{{doneBy}} will see your Kahana profile and what you shared. You'll get a notification when they answer.</p>
+        </div>
+      </div>
+      <ol aria-label="Request progress" style="list-style: none; margin: 18px 0 0; padding: 12px 14px; border-radius: 12px; background: #fbf6ea; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; font-size: 13px; color: #3b2f1a">
+        <li style="display: flex; flex-direction: column; gap: 6px"><span style="height: 4px; border-radius: 999px; background: #8a6622"></span>Sent today</li>
+        <li style="display: flex; flex-direction: column; gap: 6px; font-weight: 600"><span data-pulse="" style="height: 4px; border-radius: 999px; background: #d8a36a"></span>In review</li>
+        <li style="display: flex; flex-direction: column; gap: 6px; color: #4f5140"><span style="height: 4px; border-radius: 999px; background: #e4d9c4"></span>Your link is ready</li>
+      </ol>
+      <div style="font-size: 12px; color: #4f5140; text-transform: uppercase; letter-spacing: 0.05em; margin: 18px 0 6px">What you sent</div>
+      <p style="margin: 0; font-size: 14px; color: #3b2f1a">{{doneSummary}}</p>
+      <p style="margin: 14px 0 0; font-size: 13px; color: #4f5140">You can withdraw it any time before {{doneBy}} answers.</p>
+      <div style="display: flex; gap: 8px; margin-top: 20px; flex-wrap: wrap">
+        <button onClick="{{closeDone}}" style="height: 44px; padding: 0 18px; border-radius: 12px; border: 1px solid transparent; background: #8a6622; color: #fff; font-weight: 600; display: inline-flex; align-items: center; gap: 8px">Keep browsing</button>
+        <button onClick="{{withdrawDone}}" style="height: 44px; padding: 0 16px; border-radius: 12px; border: 1px solid #e4d9c4; background: #fff; color: #3b2f1a; font-weight: 600; display: inline-flex; align-items: center; gap: 8px"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="{{ic.undo}}"></path></svg>Withdraw request</button>
+      </div>
+    </div>
+    </div>
+    </sc-if>
+    <p style="margin: 0; font-size: 12px; color: #4f5140">Only hubs with affiliates turned on are listed. Your own hubs and paused programs aren't shown.</p>
+  </div>
+  </sc-if>
+</div>
+</sc-if>
+
+<sc-if value="{{cPick}}" hint-placeholder-val="{{ false }}">
+<div style="padding: 24px 32px 48px; max-width: 820px; display: flex; flex-direction: column; gap: 20px">
+  <button onClick="{{toOverview}}" style="align-self: flex-start; border: 0; background: transparent; color: #8a6622; font-size: 14px; padding: 0; min-height: 32px; display: inline-flex; align-items: center; gap: 6px"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="{{ic.back}}"></path></svg>Affiliates</button>
+  <div>
+    <h1 style="margin: 0; font-family: 'Libre Baskerville', Georgia, serif; font-size: 26px; font-weight: 700">Choose a Hub for Affiliates</h1>
+    <p style="margin: 6px 0 0; font-size: 14px; color: #5c4520">Each hub has its own commission and its own rules for who can recommend it.</p>
+  </div>
+  <div role="radiogroup" aria-label="Hub" style="display: flex; flex-direction: column; gap: 8px">
+    <sc-for list="{{pickHubs}}" as="ph" hint-placeholder-count="5">
+      <button role="radio" aria-checked="{{ph.on}}" aria-disabled="{{ph.disabled}}" onClick="{{ph.pick}}" style="display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; align-items: center; column-gap: 14px; text-align: left; padding: 12px 16px; border-radius: 12px; border: 2px solid {{ph.border}}; background: {{ph.bg}}; color: #1f1a12; opacity: {{ph.dim}}">
+        <span aria-hidden="true" style="width: 36px; height: 48px; border-radius: 4px; background: {{ph.cover}}; color: {{ph.ink}}; display: grid; place-items: center; font-family: 'Libre Baskerville', Georgia, serif; font-size: 13px; font-weight: 700; box-shadow: inset 3px 0 0 rgba(0,0,0,.18)">{{ph.mono}}</span>
+        <span><span style="display: block; font-weight: 600; font-size: 15px">{{ph.name}}</span><span style="display: block; font-size: 13px; color: #4f5140">{{ph.price}}</span></span>
+        <span style="font-size: 12px; font-weight: 600; padding: 3px 10px; border-radius: 999px; background: {{ph.chipBg}}; color: {{ph.chipFg}}; white-space: nowrap">{{ph.status}}</span>
+      </button>
+    </sc-for>
+  </div>
+  <p style="margin: 0; font-size: 13px; color: #4f5140; display: flex; gap: 8px; align-items: flex-start"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8a6622" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="{{ic.info}}"></path></svg><span>Free hubs can't pay a commission. To include one, add a price in its settings. If a hub is already on, you'll edit its current terms.</span></p>
+  <div style="display: flex; gap: 8px">
+    <button onClick="{{pickContinue}}" style="height: 44px; padding: 0 20px; border-radius: 12px; border: 1px solid transparent; background: {{pickBtnBg}}; color: #fff; font-weight: 600; display: inline-flex; align-items: center; gap: 8px">Set terms<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="{{ic.arrow}}"></path></svg></button>
+    <button onClick="{{toOverview}}" style="height: 44px; padding: 0 16px; border-radius: 12px; border: 1px solid #e4d9c4; background: #fff; color: #3b2f1a">Cancel</button>
+  </div>
+</div>
+</sc-if>
+
+<sc-if value="{{cSetup}}" hint-placeholder-val="{{ false }}">
+<div style="padding: 24px 32px 48px; max-width: 1100px; display: flex; flex-direction: column; gap: 20px">
+  <button onClick="{{toOverview}}" style="align-self: flex-start; border: 0; background: transparent; color: #8a6622; font-size: 14px; padding: 0; min-height: 32px; display: inline-flex; align-items: center; gap: 6px"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="{{ic.back}}"></path></svg>Affiliates</button>
+  <div>
+    <h1 style="margin: 0; font-family: 'Libre Baskerville', Georgia, serif; font-size: 26px; font-weight: 700">Affiliate Terms for {{setupName}}</h1>
+    <p style="margin: 6px 0 0; font-size: 14px; color: #5c4520">Choose your commission and who can recommend this hub. Current affiliates get 30 days' notice before a rate goes down.</p>
+  </div>
+  <div style="display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start">
+    <div style="flex: 3 1 420px; display: flex; flex-direction: column; gap: 16px">
+      <section style="background: #fff; border: 1px solid #e4d9c4; border-radius: 12px; padding: 20px">
+        <h2 style="margin: 0 0 4px; font-size: 16px; font-weight: 600; display: flex; align-items: center; gap: 8px">Commission</h2>
+        <p style="margin: 0 0 14px; font-size: 13px; color: #4f5140">A percentage of what the buyer pays. {{setupPriceLine}}</p>
+        <div role="radiogroup" aria-label="Commission" style="display: flex; flex-wrap: wrap; gap: 8px">
+          <sc-for list="{{rates}}" as="r" hint-placeholder-count="4">
+            <button role="radio" aria-checked="{{r.on}}" onClick="{{r.pick}}" style="min-width: 88px; height: 44px; border-radius: 12px; border: 1px solid {{r.border}}; background: {{r.bg}}; color: {{r.fg}}; font-weight: 600">{{r.label}}</button>
+          </sc-for>
+        </div>
+      </section>
+      <section style="background: #fff; border: 1px solid #e4d9c4; border-radius: 12px; padding: 20px">
+        <h2 style="margin: 0 0 12px; font-size: 16px; font-weight: 600; display: flex; align-items: center; gap: 8px"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8a6622" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="{{ic.users}}"></path></svg>Who can recommend it</h2>
+        <div role="radiogroup" aria-label="Who can recommend" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
+          <sc-for list="{{joins}}" as="j" hint-placeholder-count="2">
+            <button role="radio" aria-checked="{{j.on}}" onClick="{{j.pick}}" style="text-align: left; padding: 14px; border-radius: 12px; border: 2px solid {{j.border}}; background: {{j.bg}}; color: #1f1a12">
+              <span style="display: flex; align-items: center; gap: 8px; font-weight: 600"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8a6622" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="{{j.icon}}"></path></svg>{{j.title}}</span>
+              <span style="display: block; font-size: 13px; color: #4f5140; margin-top: 4px">{{j.desc}}</span>
+            </button>
+          </sc-for>
+        </div>
+      </section>
+    </div>
+    <aside style="flex: 2 1 320px; display: flex; flex-direction: column; gap: 16px">
+      <section style="background: #fff; border: 1px solid #e4d9c4; border-radius: 12px; padding: 20px">
+        <h2 style="margin: 0 0 4px; font-size: 16px; font-weight: 600; display: flex; align-items: center; gap: 8px"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8a6622" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="{{ic.split}}"></path></svg>Where one sale goes</h2>
+        <p style="margin: 0 0 14px; font-size: 13px; color: #4f5140">The buyer pays {{sPaid}}.</p>
+        <div style="display: flex; height: 18px; border-radius: 999px; overflow: hidden; background: #ede6d2; gap: 2px" aria-hidden="true">
+          <span style="width: {{wKeep}}; background: #8a6622"></span><span style="width: {{wAff}}; background: #d8a36a"></span><span style="width: {{wKah}}; background: #b9ab8c"></span><span style="width: {{wStr}}; background: #d9d1bf"></span>
+        </div>
+        <dl style="margin: 14px 0 0; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 12px; font-size: 14px">
+          <dt style="font-weight: 600"><span aria-hidden="true" style="display: inline-block; width: 12px; height: 12px; border-radius: 3px; background: #8a6622; margin-right: 8px; vertical-align: -1px"></span>You keep ({{keepShare}})</dt><dd style="margin: 0; font-weight: 700; text-align: right">{{sKeep}}</dd>
+          <dt><span aria-hidden="true" style="display: inline-block; width: 12px; height: 12px; border-radius: 3px; background: #d8a36a; margin-right: 8px; vertical-align: -1px"></span>Affiliate ({{dRateLabel}})</dt><dd style="margin: 0; text-align: right">{{sAff}}</dd>
+          <dt><span aria-hidden="true" style="display: inline-block; width: 12px; height: 12px; border-radius: 3px; background: #b9ab8c; margin-right: 8px; vertical-align: -1px"></span>Kahana fee (3% on Growth)</dt><dd style="margin: 0; text-align: right">{{sKah}}</dd>
+          <dt><span aria-hidden="true" style="display: inline-block; width: 12px; height: 12px; border-radius: 3px; background: #d9d1bf; margin-right: 8px; vertical-align: -1px"></span>Card fee (estimate)</dt><dd style="margin: 0; text-align: right">{{sStr}}</dd>
+        </dl>
+        <div style="border-top: 1px solid #efe7d6; margin-top: 14px; padding-top: 12px; display: flex; align-items: center; justify-content: space-between; gap: 12px">
+          <label for="disc" style="font-size: 13px">Also running a 20% discount code</label>
+          <input id="disc" type="checkbox" checked="{{disc}}" onChange="{{toggleDisc}}" style="width: 20px; height: 20px; accent-color: #8a6622">
+        </div>
+        <sc-if value="{{warn}}" hint-placeholder-val="{{ false }}">
+          <p role="status" style="margin: 12px 0 0; padding: 10px 12px; border-radius: 10px; background: #f6e2dc; color: #6e2617; font-size: 13px">You'd keep {{keepPct}} of the list price. Commission is taken after discounts, so the two stack.</p>
+        </sc-if>
+      </section>
+      <section style="background: #fff; border: 1px solid #e4d9c4; border-radius: 12px; padding: 20px">
+        <p style="margin: 0 0 12px; font-size: 13px; color: #3b2f1a">Affiliate links are part of Growth: $29.99 a month after 14 days free, and your Kahana fee drops from 5% to 3%.</p>
+        <button onClick="{{turnOn}}" style="width: 100%; height: 44px; border-radius: 12px; border: 1px solid transparent; background: #8a6622; color: #fff; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; gap: 8px"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="{{ic.check}}"></path></svg>{{turnOnCta}}</button>
+      </section>
+    </aside>
+  </div>
+</div>
+</sc-if>
+
+<sc-if value="{{hubPage}}" hint-placeholder-val="{{ false }}">
+<div>
+  <div style="display: flex; align-items: center; gap: 12px; padding: 10px 24px; border-bottom: 1px solid #e4d9c4">
+    <span style="font-size: 14px; color: #3b2f1a; display: inline-flex; align-items: center; gap: 4px"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="{{ic.back}}"></path></svg>Back</span>
+    <span aria-hidden="true" style="width: 28px; height: 36px; border-radius: 3px; background: #2f3a4a; color: #f7f3ea; display: grid; place-items: center; font-family: 'Libre Baskerville', Georgia, serif; font-size: 12px; font-weight: 700; box-shadow: inset 3px 0 0 rgba(0,0,0,.25)">WF</span>
+    <span style="font-family: 'Libre Baskerville', Georgia, serif; font-size: 18px; font-weight: 700">Writing Your First Novel</span>
+  </div>
+  <div style="display: flex; flex-wrap: wrap; gap: 24px; padding: 24px 32px 48px; max-width: 1140px; align-items: flex-start">
+    <article style="flex: 3 1 420px; display: flex; flex-direction: column; gap: 16px">
+      <div style="height: 220px; border-radius: 12px; background: #2f3a4a; display: flex; align-items: flex-end; padding: 20px; box-sizing: border-box">
+        <span style="font-family: 'Libre Baskerville', Georgia, serif; color: #f7f3ea; font-size: 30px; line-height: 1.15">Writing Your<br>First Novel</span>
+      </div>
+      <div style="font-size: 14px; color: #5c4520; display: flex; flex-wrap: wrap; gap: 6px 16px"><span style="display: inline-flex; align-items: center; gap: 6px"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="{{ic.pen}}"></path></svg>By Amy Laurent</span><span style="display: inline-flex; align-items: center; gap: 6px"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="{{ic.users}}"></path></svg>40 readers bought this</span><span style="display: inline-flex; align-items: center; gap: 6px"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" style="flex: none"><defs><linearGradient id="kaura-o" x1="12" y1="2" x2="12" y2="21" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#60A5FA"></stop><stop offset="0.5" stop-color="#3B82F6"></stop><stop offset="1" stop-color="#2563EB"></stop></linearGradient><linearGradient id="kaura-i" x1="12" y1="10" x2="12" y2="18" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#DBEAFE"></stop><stop offset="1" stop-color="#93C5FD"></stop></linearGradient></defs><path d="M12 2.5C14.5 6.5 19 9 19 14A7 7 0 1 1 5 14C5 9.8 7.6 8 9 6.8C8.7 9 9.7 10.2 11 10.4C10 7 10.8 4.4 12 2.5Z" fill="url(#kaura-o)"></path><path d="M12 10C13.2 11.6 15 12.6 15 15A3 3 0 1 1 9 15C9 13.2 10 12.4 10.8 11.8C10.9 12.7 11.4 13.1 12 13.2C11.6 12 11.7 11 12 10Z" fill="url(#kaura-i)"></path></svg>128 Aura</span></div>
+      <p style="margin: 0; font-size: 16px; line-height: 1.6">Twelve lessons, a planning workbook and recorded critiques that take you from an idea to a finished first draft.</p>
+    </article>
+    <aside style="flex: 2 1 320px; display: flex; flex-direction: column; gap: 14px">
+
+      <sc-if value="{{buyerView}}" hint-placeholder-val="{{ false }}">
+      <div style="background: #fff; border: 1px solid #e4d9c4; border-radius: 12px; padding: 20px">
+        <sc-if value="{{showRecBy}}" hint-placeholder-val="{{ true }}">
+        <div style="display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 10px; background: #fbf6ea; border: 1px solid #efe1c4; margin-bottom: 16px">
+          <span style="width: 32px; height: 32px; border-radius: 50%; background: #5b3fa8; color: #fff; display: grid; place-items: center; font-weight: 600; flex: none">P</span>
+          <span style="font-size: 13px; line-height: 1.45"><strong>Recommended by Priya D.</strong><br><span style="color: #4f5140">Priya earns a commission if you buy. Your price stays the same.</span></span>
+        </div>
+        </sc-if>
+        <sc-if value="{{bBrowse}}" hint-placeholder-val="{{ true }}">
+          <div style="font-size: 24px; font-weight: 700">$30</div>
+          <div style="font-size: 13px; color: #4f5140">One-time · lifetime access · 14-day refund</div>
+          <button onClick="{{toCheckout}}" style="margin-top: 14px; width: 100%; height: 44px; border-radius: 12px; border: 1px solid transparent; background: #8a6622; color: #fff; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; gap: 8px"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="{{ic.unlock}}"></path></svg>Get access for $30</button>
+        </sc-if>
+        <sc-if value="{{bCheckout}}" hint-placeholder-val="{{ false }}">
+          <h2 style="margin: 0 0 12px; font-size: 16px; font-weight: 600; display: flex; align-items: center; gap: 8px"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8a6622" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="{{ic.lock}}"></path></svg>Checkout</h2>
+          <div style="display: flex; justify-content: space-between; font-size: 14px; padding: 8px 0; border-top: 1px solid #efe7d6"><span>Writing Your First Novel</span><span>$30.00</span></div>
+          <div style="display: flex; justify-content: space-between; font-size: 14px; padding: 8px 0; border-top: 1px solid #efe7d6; font-weight: 700"><span>Total</span><span>$30.00</span></div>
+          <div style="border: 1px solid #e4d9c4; border-radius: 10px; padding: 11px 12px; font-size: 14px; color: #3b2f1a; margin-top: 8px; display: flex; align-items: center; gap: 8px"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="{{ic.card}}"></path></svg>Test card ···· 4242</div>
+          <button onClick="{{pay}}" style="margin-top: 12px; width: 100%; height: 44px; border-radius: 12px; border: 1px solid transparent; background: #8a6622; color: #fff; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; gap: 8px"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="{{ic.lock}}"></path></svg>Pay $30.00</button>
+          <p style="margin: 8px 0 0; font-size: 12px; color: #4f5140; text-align: center">Secure checkout with Stripe</p>
+        </sc-if>
+        <sc-if value="{{bDone}}" hint-placeholder-val="{{ false }}">
+          <h2 style="margin: 0 0 6px; font-size: 18px; font-family: 'Libre Baskerville', Georgia, serif; display: flex; align-items: center; gap: 8px"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#24493f" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="{{ic.checkc}}"></path></svg>You're In</h2>
+          <p style="margin: 0 0 14px; font-size: 14px; color: #3b2f1a">All twelve lessons are open. A receipt is on its way to your email.</p>
+          <button style="width: 100%; height: 44px; border-radius: 12px; border: 1px solid transparent; background: #8a6622; color: #fff; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; gap: 8px"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="{{ic.book}}"></path></svg>Open the hub</button>
+          <button onClick="{{refund}}" style="margin-top: 10px; width: 100%; height: 40px; border-radius: 12px; border: 1px solid #e4d9c4; background: #fff; color: #3b2f1a; font-size: 13px; display: inline-flex; align-items: center; justify-content: center; gap: 6px"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="{{ic.undo}}"></path></svg>{{refundCta}}</button>
+          <button onClick="{{newBuyer}}" style="margin-top: 10px; width: 100%; border: 0; background: transparent; color: #8a6622; font-size: 13px; text-decoration: underline">Prototype: another reader opens the link</button>
+        </sc-if>
+      </div>
+      </sc-if>
+
+      <sc-if value="{{affView}}" hint-placeholder-val="{{ false }}">
+      <div style="background: #fff; border: 1px solid #e4d9c4; border-radius: 12px; padding: 20px">
+        <div style="font-size: 24px; font-weight: 700">$30</div>
+        <div style="font-size: 13px; color: #4f5140">One-time · lifetime access</div>
+        <button onClick="{{selfBuy}}" style="margin-top: 14px; width: 100%; height: 44px; border-radius: 12px; border: 1px solid transparent; background: #8a6622; color: #fff; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; gap: 8px"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="{{ic.unlock}}"></path></svg>Get access for $30</button>
+      </div>
+      <sc-if value="{{aOffer}}" hint-placeholder-val="{{ true }}">
+      <section style="background: #fbf6ea; border: 1px solid #d8a36a; border-radius: 12px; padding: 18px 20px">
+        <h2 style="margin: 0; font-size: 16px; font-weight: 600; display: flex; align-items: center; gap: 8px"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8a6622" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="{{ic.link}}"></path></svg>Recommend this hub and earn {{rateLabel}}</h2>
+        <p style="margin: 6px 0 14px; font-size: 14px; color: #3b2f1a">{{perSale}} for each sale your link brings in. {{offerSub}}</p>
+        <button onClick="{{join}}" style="height: 44px; padding: 0 18px; border-radius: 12px; border: 1px solid #8a6622; background: #fff; color: #5c4520; font-weight: 600; display: inline-flex; align-items: center; gap: 8px"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="{{joinIcon}}"></path></svg>{{joinCta}}</button>
+      </section>
+      </sc-if>
+      <sc-if value="{{aAsk}}" hint-placeholder-val="{{ false }}">
+      <section aria-labelledby="ask-h" style="background: #fff; border: 1px solid #e4d9c4; border-radius: 12px; padding: 18px 20px">
+        <h2 id="ask-h" style="margin: 0 0 4px; font-size: 16px; font-weight: 600; display: flex; align-items: center; gap: 8px"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8a6622" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="{{ic.hand}}"></path></svg>Ask Amy to recommend her hub</h2>
+        <p style="margin: 0; font-size: 13px; color: #4f5140">Amy approves each affiliate. She'll see your Kahana profile and what you add here.</p>
+
+        <div role="group" aria-labelledby="ch-l">
+          <span id="ch-l" style="display: block; font-size: 14px; font-weight: 600; margin: 16px 0 8px">Where You'll Share It <span style="font-weight: 400; color: #4f5140">(pick any)</span></span>
+          <div style="display: flex; flex-wrap: wrap; gap: 6px">
+            <sc-for list="{{chOpts}}" as="c" hint-placeholder-count="6">
+              <button aria-pressed="{{c.on}}" onClick="{{c.pick}}" style="height: 36px; padding: 0 12px; border-radius: 999px; border: 1px solid {{c.border}}; background: {{c.bg}}; color: #3b2f1a; font-size: 13px; display: inline-flex; align-items: center; gap: 6px"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="{{c.icon}}"></path></svg>{{c.label}}</button>
+            </sc-for>
+          </div>
+        </div>
+
+        <label for="ask-url" style="display: block; font-size: 14px; font-weight: 600; margin: 16px 0 8px">Link to Where You Post <span style="font-weight: 400; color: #4f5140">(optional)</span></label>
+        <input id="ask-url" type="url" value="{{askUrl}}" onChange="{{setUrl}}" placeholder="yourname.substack.com" style="width: 100%; box-sizing: border-box; height: 44px; border: 1px solid #e4d9c4; border-radius: 10px; padding: 0 12px; font: inherit; font-size: 16px">
+
+        <div role="group" aria-labelledby="aud-l">
+          <span id="aud-l" style="display: block; font-size: 14px; font-weight: 600; margin: 16px 0 8px">Audience Size</span>
+          <div style="display: flex; flex-wrap: wrap; gap: 6px">
+            <sc-for list="{{audOpts}}" as="o" hint-placeholder-count="4">
+              <button role="radio" aria-checked="{{o.on}}" onClick="{{o.pick}}" style="height: 36px; padding: 0 12px; border-radius: 999px; border: 1px solid {{o.border}}; background: {{o.bg}}; color: #3b2f1a; font-size: 13px">{{o.label}}</button>
+            </sc-for>
+          </div>
+        </div>
+
+        <label for="why" style="display: block; font-size: 14px; font-weight: 600; margin: 16px 0 8px">Note to Amy <span style="font-weight: 400; color: #4f5140">(optional)</span></label>
+        <textarea id="why" rows="3" value="{{askNote}}" onChange="{{setNote}}" style="width: 100%; box-sizing: border-box; border: 1px solid #e4d9c4; border-radius: 10px; padding: 10px; font: inherit; font-size: 16px"></textarea>
+
+        <label style="display: flex; gap: 10px; align-items: flex-start; margin-top: 14px; font-size: 14px; cursor: pointer">
+          <input type="checkbox" checked="{{agree}}" onChange="{{toggleAgree}}" style="width: 20px; height: 20px; margin: 0; accent-color: #8a6622; flex: none">
+          <span>I'll say I earn a commission wherever I share the link.</span>
+        </label>
+
+        <sc-if value="{{hasAskErr}}" hint-placeholder-val="{{ false }}">
+          <p role="alert" style="margin: 12px 0 0; padding: 8px 12px; border-radius: 10px; background: #f6e2dc; color: #6e2617; font-size: 13px">{{askErr}}</p>
+        </sc-if>
+        <div style="display: flex; gap: 8px; margin-top: 14px">
+          <button onClick="{{sendAsk}}" style="height: 44px; padding: 0 18px; border-radius: 12px; border: 1px solid transparent; background: {{sendBg}}; color: #fff; font-weight: 600; display: inline-flex; align-items: center; gap: 8px"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="{{ic.send}}"></path></svg>Send request</button>
+          <button onClick="{{cancelAsk}}" style="height: 44px; padding: 0 14px; border-radius: 12px; border: 1px solid #e4d9c4; background: #fff; color: #3b2f1a">Cancel</button>
+        </div>
+      </section>
+      </sc-if>
+
+      <sc-if value="{{aRequested}}" hint-placeholder-val="{{ false }}">
+      <section role="status" aria-labelledby="req-h2" style="background: #fff; border: 1px solid #e4d9c4; border-radius: 12px; padding: 18px 20px">
+        <h2 id="req-h2" style="margin: 0 0 14px; font-size: 16px; font-weight: 600; display: flex; align-items: center; gap: 8px"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8a6622" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="{{ic.clock}}"></path></svg>Request sent to Amy</h2>
+        <ol style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0">
+          <sc-for list="{{reqSteps}}" as="st" hint-placeholder-count="3">
+          <li style="display: flex; gap: 12px; align-items: flex-start">
+            <span style="display: flex; flex-direction: column; align-items: center; flex: none">
+              <span style="width: 24px; height: 24px; border-radius: 50%; background: {{st.bg}}; color: {{st.fg}}; border: 2px solid {{st.ring}}; display: grid; place-items: center; box-sizing: border-box"><svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="{{st.icon}}"></path></svg></span>
+              <span style="width: 2px; height: 22px; background: {{st.line}}"></span>
+            </span>
+            <span style="font-size: 14px; padding-top: 2px"><strong style="font-weight: {{st.weight}}">{{st.title}}</strong><span style="display: block; font-size: 12px; color: #4f5140">{{st.sub}}</span></span>
+          </li>
+          </sc-for>
+        </ol>
+        <div style="margin-top: 4px; padding: 10px 12px; border-radius: 10px; background: #fbf8f1; border: 1px solid #efe7d6; font-size: 13px; color: #3b2f1a">
+          <div style="color: #4f5140; font-size: 12px; margin-bottom: 4px">What Amy sees</div>
+          {{reqSummary}}
+        </div>
+        <button onClick="{{withdraw}}" style="margin-top: 12px; border: 0; background: transparent; color: #8a2f1e; font-size: 13px; padding: 0; min-height: 32px; display: inline-flex; align-items: center; gap: 6px"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="{{ic.x}}"></path></svg>Withdraw request</button>
+      </section>
+      </sc-if>
+      <sc-if value="{{aWaiting}}" hint-placeholder-val="{{ false }}">
+      <section role="status" style="background: #fff; border: 1px solid #e4d9c4; border-radius: 12px; padding: 18px 20px">
+        <h2 style="margin: 0 0 6px; font-size: 16px; font-weight: 600; display: flex; align-items: center; gap: 8px"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8a6622" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="{{ic.clock}}"></path></svg>{{waitTitle}}</h2>
+        <p style="margin: 0; font-size: 14px; color: #3b2f1a">{{waitBody}}</p>
+      </section>
+      </sc-if>
+      <sc-if value="{{aLink}}" hint-placeholder-val="{{ false }}">
+      <section style="background: #fff; border: 1px solid #e4d9c4; border-radius: 12px; padding: 18px 20px; display: flex; flex-direction: column; gap: 12px">
+        <h2 style="margin: 0; font-size: 16px; font-weight: 600; display: flex; align-items: center; gap: 8px"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8a6622" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="{{ic.link}}"></path></svg>{{linkTitle}}</h2>
+        <div style="display: flex; border: 1px solid #e4d9c4; border-radius: 12px; overflow: hidden">
+          <span style="flex: 1; padding: 11px 12px; font-size: 14px; overflow-wrap: anywhere">kahana.io/h/first-novel?via=priya</span>
+          <button onClick="{{copy}}" style="border: 0; border-left: 1px solid #e4d9c4; background: #fbf8f1; padding: 0 14px; font-weight: 600; color: #3b2f1a; min-width: 96px; display: inline-flex; align-items: center; justify-content: center; gap: 6px"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="{{copyIcon}}"></path></svg>{{copyLabel}}</button>
+        </div>
+        <div>
+          <div style="font-size: 13px; color: #4f5140; margin-bottom: 6px; display: flex; align-items: center; gap: 6px"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="{{ic.info}}"></path></svg>Add this line wherever you share the link</div>
+          <div style="border: 1px dashed #d8a36a; border-radius: 10px; padding: 10px 12px; font-size: 14px; background: #fbf8f1">I earn a commission if you buy through my link.</div>
+        </div>
+        <p style="margin: 0; font-size: 13px; color: #4f5140; line-height: 1.5">No payout setup needed yet. We'll ask you to connect Stripe when you have money to collect. Links shared in Kahana discussions and comments don't earn.</p>
+        <button onClick="{{toEarn}}" style="align-self: flex-start; border: 0; background: transparent; color: #8a6622; font-weight: 600; padding: 0; min-height: 32px; display: inline-flex; align-items: center; gap: 6px"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="{{ic.coin}}"></path></svg>See your links and earnings in Earn<svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="{{ic.arrow}}"></path></svg></button>
+      </section>
+      </sc-if>
+      </sc-if>
+
+    </aside>
+  </div>
+</div>
+</sc-if>
+
+<sc-if value="{{aEarn}}" hint-placeholder-val="{{ false }}">
+<div style="padding: 24px 32px 48px; max-width: 1100px; display: flex; flex-direction: column; gap: 20px">
+  <div>
+    <h1 style="margin: 0; font-family: 'Libre Baskerville', Georgia, serif; font-size: 26px; font-weight: 700">Earn</h1>
+    <p style="margin: 6px 0 0; font-size: 14px; color: #5c4520">What you earn by recommending hubs and creators.</p>
+  </div>
+  <div style="display: flex; gap: 4px; border-bottom: 1px solid #e4d9c4">
+    <span style="padding: 10px 16px; border-bottom: 2px solid #8a6622; font-size: 14px; font-weight: 600; display: inline-flex; align-items: center; gap: 6px"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="{{ic.link}}"></path></svg>Hub Links</span>
+    <span style="padding: 10px 16px; font-size: 14px; color: #4f5140; display: inline-flex; align-items: center; gap: 6px"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="{{ic.users}}"></path></svg>Refer Creators to Kahana</span>
+  </div>
+  <section aria-label="Your earnings" style="background: #fff; border: 1px solid #e4d9c4; border-radius: 12px; padding: 20px 24px; display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 2fr); gap: 28px; align-items: center">
+    <div>
+      <div style="font-size: 12px; color: #4f5140; text-transform: uppercase; letter-spacing: 0.05em">Total earned</div>
+      <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 4px"><span style="font-size: 32px; font-weight: 700; letter-spacing: -0.01em; color: #1f1a12">{{eTotal}}</span><sc-if value="{{eHasNew}}" hint-placeholder-val="{{ false }}"><span style="font-size: 12px; font-weight: 600; padding: 3px 10px; border-radius: 999px; background: #f3ead3; color: #6e4a12">{{eNew}}</span></sc-if></div>
+      <div style="font-size: 13px; color: #3b2f1a; margin-top: 6px; display: flex; gap: 6px; align-items: flex-start"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8a6622" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex: none; margin-top: 1px"><path d="M5 12h14M13 6l6 6-6 6"></path></svg><span>{{eNext}}</span></div>
+      <sc-if value="{{eHasRev}}" hint-placeholder-val="{{ false }}"><div style="font-size: 12px; color: #6e2617; margin-top: 6px">{{eRev}} reversed by refunds</div></sc-if>
+    </div>
+    <div style="border-left: 1px solid #efe7d6; padding-left: 28px">
+      <div aria-hidden="true" style="display: flex; gap: 2px; height: 10px; border-radius: 999px; overflow: hidden; background: #efe7d6; margin: 2px 0 12px"><span data-seg="" style="width: {{eHoldW}}; background: #d8a36a; transition: width 600ms ease"></span><span data-seg="" style="width: {{eReadyW}}; background: #4f8a74; transition: width 600ms ease"></span><span data-seg="" style="width: {{ePaidW}}; background: #8a6622; transition: width 600ms ease"></span></div>
+      <div style="display: grid; grid-template-columns: minmax(0, 1fr) 20px minmax(0, 1fr) 20px minmax(0, 1fr); gap: 4px">
+        <div style="border-radius: 10px; padding: 10px 12px; background: {{eHoldBg}}"><div style="font-size: 12px; color: #4f5140; text-transform: uppercase; letter-spacing: 0.05em; display: flex; align-items: center; gap: 6px"><span aria-hidden="true" style="width: 8px; height: 8px; border-radius: 50%; background: #d8a36a"></span>In hold</div><div style="font-size: 20px; font-weight: 700; margin-top: 4px; color: #1f1a12">{{eHold}}</div><div style="font-size: 12px; color: #4f5140; margin-top: 2px">{{eHoldSub}}</div></div>
+        <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#b9ab8c" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="align-self: center; justify-self: center"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
+        <div style="border-radius: 10px; padding: 10px 12px; background: {{eReadyBg}}"><div style="font-size: 12px; color: #4f5140; text-transform: uppercase; letter-spacing: 0.05em; display: flex; align-items: center; gap: 6px"><span aria-hidden="true" style="width: 8px; height: 8px; border-radius: 50%; background: #4f8a74"></span>Ready to pay</div><div style="font-size: 20px; font-weight: 700; margin-top: 4px; color: #1f1a12">{{eReady}}</div><div style="font-size: 12px; color: #4f5140; margin-top: 2px">{{eReadySub}}</div></div>
+        <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#b9ab8c" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="align-self: center; justify-self: center"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
+        <div style="border-radius: 10px; padding: 10px 12px; background: {{ePaidBg}}"><div style="font-size: 12px; color: #4f5140; text-transform: uppercase; letter-spacing: 0.05em; display: flex; align-items: center; gap: 6px"><span aria-hidden="true" style="width: 8px; height: 8px; border-radius: 50%; background: #8a6622"></span>Paid to you</div><div style="font-size: 20px; font-weight: 700; margin-top: 4px; color: #1f1a12">{{ePaid}}</div><div style="font-size: 12px; color: #4f5140; margin-top: 2px">{{ePaidSub}}</div></div>
+      </div>
+    </div>
+  </section>
+  <sc-if value="{{needStripe}}" hint-placeholder-val="{{ false }}">
+  <div role="status" style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; background: #fbf6ea; border: 1px solid #d8a36a; border-radius: 12px; padding: 16px 20px">
+    <div style="flex: 1 1 420px">
+      <div style="font-weight: 600; display: flex; align-items: center; gap: 8px"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#24493f" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="{{ic.checkc}}"></path></svg>{{readyTotal}} is ready for you</div>
+      <div style="font-size: 13px; color: #3b2f1a; margin-top: 2px">Connect Stripe to get it on January 1. You'll verify your identity on Stripe's site, and Kahana never asks for your SSN. Until then, your money stays here.</div>
+    </div>
+    <button onClick="{{connect}}" style="height: 44px; padding: 0 18px; border-radius: 12px; border: 1px solid transparent; background: #8a6622; color: #fff; font-weight: 600; display: inline-flex; align-items: center; gap: 8px"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="{{ic.bank}}"></path></svg>Connect Stripe</button>
+  </div>
+  </sc-if>
+  <section style="background: #fff; border: 1px solid #e4d9c4; border-radius: 12px; padding: 20px">
+    <h2 style="margin: 0 0 8px; font-family: 'Libre Baskerville', Georgia, serif; font-size: 18px; display: flex; align-items: center; gap: 8px"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8a6622" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="{{ic.link}}"></path></svg>Your hub links</h2>
+    <sc-if value="{{noLink}}" hint-placeholder-val="{{ false }}">
+      <p style="margin: 0; padding-top: 12px; border-top: 1px solid #efe7d6; font-size: 14px; color: #4f5140">You aren't recommending any hubs yet. Find one you'd vouch for.</p>
+      <button onClick="{{toFindTab2}}" style="margin-top: 10px; border: 0; background: transparent; color: #8a6622; font-weight: 600; padding: 0; min-height: 32px; display: inline-flex; align-items: center; gap: 6px">Find hubs to recommend<svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="{{ic.arrow}}"></path></svg></button>
+    </sc-if>
+    <sc-if value="{{hasLinkRow}}" hint-placeholder-val="{{ true }}">
+      <div style="display: flex; flex-wrap: wrap; gap: 10px 20px; align-items: center; padding-top: 12px; border-top: 1px solid #efe7d6">
+        <div style="flex: 1 1 280px; display: flex; gap: 12px; align-items: center">
+          <span aria-hidden="true" style="width: 30px; height: 40px; border-radius: 3px; background: #2f3a4a; color: #f7f3ea; display: grid; place-items: center; font-family: 'Libre Baskerville', Georgia, serif; font-size: 12px; font-weight: 700; box-shadow: inset 3px 0 0 rgba(0,0,0,.25); flex: none">WF</span><div>
+          <div style="font-weight: 600">Writing Your First Novel <span style="font-weight: 400; color: #4f5140; font-size: 13px">· by Amy Laurent · {{rateLabel}}</span></div>
+          <div style="font-size: 13px; color: #4f5140; margin-top: 2px">{{linkNote}}</div>
+        </div></div>
+        <div style="flex: 0 0 150px; font-size: 13px; color: #4f5140">{{clicks}} clicks · {{saleCount}} sales</div>
+        <span style="font-size: 12px; font-weight: 600; padding: 3px 10px; border-radius: 999px; background: {{affChipBg}}; color: {{affChipFg}}">{{affStatusLabel}}</span>
+        <button onClick="{{copy}}" style="height: 36px; padding: 0 12px; border-radius: 10px; border: 1px solid #e4d9c4; background: #fff; font-size: 13px; color: #3b2f1a; display: inline-flex; align-items: center; gap: 6px"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="{{copyIcon}}"></path></svg>{{copyLabel}}</button>
+      </div>
+    </sc-if>
+    <sc-for list="{{extraLinks}}" as="xl" hint-placeholder-count="1">
+      <div style="display: flex; flex-wrap: wrap; gap: 10px 20px; align-items: center; padding: 12px 0 0; margin-top: 12px; border-top: 1px solid #efe7d6">
+        <div style="flex: 1 1 280px; display: flex; gap: 12px; align-items: center">
+          <span aria-hidden="true" style="width: 30px; height: 40px; border-radius: 3px; background: {{xl.cover}}; color: {{xl.ink}}; display: grid; place-items: center; font-family: 'Libre Baskerville', Georgia, serif; font-size: 12px; font-weight: 700; box-shadow: inset 3px 0 0 rgba(0,0,0,.25); flex: none">{{xl.mono}}</span><div>
+          <div style="font-weight: 600">{{xl.name}} <span style="font-weight: 400; color: #4f5140; font-size: 13px">· by {{xl.by}} · {{xl.rate}}%</span></div>
+          <div style="font-size: 13px; color: #4f5140; margin-top: 2px">{{xl.note}}</div>
+        </div></div>
+        <div style="flex: 0 0 150px; font-size: 13px; color: #4f5140">0 clicks · 0 sales</div>
+        <span style="font-size: 12px; font-weight: 600; padding: 3px 10px; border-radius: 999px; background: {{xl.chipBg}}; color: {{xl.chipFg}}">{{xl.status}}</span>
+        <button onClick="{{copy}}" style="height: 36px; padding: 0 12px; border-radius: 10px; border: 1px solid #e4d9c4; background: #fff; font-size: 13px; color: #3b2f1a; display: inline-flex; align-items: center; gap: 6px"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="{{copyIcon}}"></path></svg>{{copyLabel}}</button>
+      </div>
+    </sc-for>
+  </section>
+  <section style="background: #fff; border: 1px solid #e4d9c4; border-radius: 12px; padding: 20px">
+    <h2 style="margin: 0 0 8px; font-family: 'Libre Baskerville', Georgia, serif; font-size: 18px; display: flex; align-items: center; gap: 8px"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8a6622" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="{{ic.receipt}}"></path></svg>Every sale, and when it pays</h2>
+    <sc-if value="{{noSales}}" hint-placeholder-val="{{ false }}">
+      <p style="margin: 0; padding-top: 12px; border-top: 1px solid #efe7d6; font-size: 14px; color: #4f5140">No sales yet. Each sale shows here the moment it happens, with the date it clears.</p>
+    </sc-if>
+    <sc-for list="{{saleRows}}" as="s" hint-placeholder-count="2">
+      <div style="display: flex; flex-wrap: wrap; gap: 8px 20px; align-items: center; padding: 12px 0; border-top: 1px solid #efe7d6">
+        <div style="flex: 0 0 70px; font-size: 13px; color: #4f5140">{{s.date}}</div>
+        <div style="flex: 1 1 240px; font-size: 14px">Writing Your First Novel<br><span style="font-size: 12px; color: #4f5140">{{s.buyer}} paid {{s.paid}}</span></div>
+        <div style="flex: 0 0 80px; font-size: 15px; font-weight: 700; text-align: right; text-decoration: {{s.strike}}">{{s.amount}}</div>
+        <div style="flex: 0 1 280px; min-width: 200px">
+          <span style="font-size: 12px; font-weight: 600; padding: 3px 10px 3px 8px; border-radius: 999px; background: {{s.chipBg}}; color: {{s.chipFg}}; display: inline-flex; align-items: center; gap: 4px"><svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="{{s.icon}}"></path></svg>{{s.status}}</span>
+          <span style="font-size: 12px; color: #3b2f1a; margin-left: 6px">{{s.when}}</span>
+        </div>
+      </div>
+    </sc-for>
+    <p style="margin: 12px 0 0; font-size: 13px; color: #4f5140">Each sale waits 14 days in case the buyer asks for a refund, then pays on the first of the next month. A refund in that window removes the commission and says why.</p>
+  </section>
+</div>
+</sc-if>
+
+</main>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1200}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = this.fresh(); }
+  fresh() {
+    return { persona: "creator", cScreen: "overview", aScreen: "hub", bStep: "browse",
+      on: false, rate: 20, join: "approve", disc: false,
+      aff: "none", paused: false, clicks: 0, sales: [], stripe: false, copied: false,
+      buyerN: 0, toast: "", removed: false, others: { maya: "active", jordan: "paused", leo: "active", nia: "active", ravi: "removed" }, confirming: "", reason: "", affFilter: "all", prq: {}, askHub: "", affSub: "list", hubF: "all", statusF: "all", declined: {}, affTab: "mine", catQ: "", catSort: "aura", catTopic: "All", fOpen: false, fEarn5: false, fSub: false, fSelling: false, fKnown: false, growth: false, fieldOn: false, fieldRate: 20, fieldJoin: "approve", pickId: "", setupHub: "novel", dRate: 20, dJoin: "approve", ch: [], aud: "", askNote: "I run a monthly workshop for new novelists.", askUrl: "", agree: false, askErr: "" };
+  }
+  money(n) { return "$" + n.toFixed(2); }
+  renderVals() {
+    const s = this.state;
+    const ic = {
+      plus: "M12 5v14M5 12h14", check: "M5 12l5 5L20 7", x: "M6 6l12 12M18 6L6 18",
+      pause: "M9 5v14M15 5v14", play: "M8 5l11 7-11 7z",
+      copy: "M9 9h11v11H9zM5 15V4h11", link: "M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1",
+      lock: "M6 11h12v9H6zM9 11V8a3 3 0 0 1 6 0v3", unlock: "M6 11h12v9H6zM9 11V8a3 3 0 0 1 5.8-1",
+      undo: "M9 14L4 9l5-5M4 9h11a5 5 0 0 1 0 10h-3", bank: "M3 10l9-6 9 6M5 10v8M10 10v8M14 10v8M19 10v8M3 20h18",
+      cart: "M3 5h2l2.5 11h10.5l2-8H7M9 20h.01M17 20h.01", clock: "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 7v5l3 2",
+      wallet: "M4 7h15v12H4zM4 7l11-3v3M16 13h2", coin: "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 7v10M15 9.5c-.5-1-1.6-1.5-3-1.5-1.7 0-3 .8-3 2s1.3 1.6 3 2 3 .8 3 2-1.3 2-3 2c-1.4 0-2.5-.5-3-1.5",
+      users: "M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM3 19c0-3 3-5 6-5s6 2 6 5M16 5a3 3 0 0 1 0 6M18 14c2 1 3 3 3 5",
+      book: "M4 5h6a2 2 0 0 1 2 2v12a2 2 0 0 0-2-2H4zM20 5h-6a2 2 0 0 0-2 2v12a2 2 0 0 1 2-2h6z",
+      info: "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 11v5M12 8h.01", send: "M4 12l16-8-6 16-2-7z",
+      bell: "M6 16v-5a6 6 0 0 1 12 0v5l2 2H4zM10 20h4", checkc: "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM8 12l3 3 5-6",
+      percent: "M19 5L5 19M7 7h.01M17 17h.01", pen: "M15 5l4 4L8 20H4v-4z", spark: "M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5L18 18M6 18l2.5-2.5M15.5 8.5L18 6",
+      back: "M15 6l-6 6 6 6", arrow: "M5 12h14M13 6l6 6-6 6", card: "M3 6h18v12H3zM3 10h18M7 15h3",
+      split: "M4 12h6M14 12h6M10 12a2 2 0 1 0 4 0 2 2 0 1 0-4 0M17 9l3 3-3 3", hand: "M8 13V6a1.5 1.5 0 0 1 3 0v5M11 11V4.5a1.5 1.5 0 0 1 3 0V11M14 11V6a1.5 1.5 0 0 1 3 0v8a6 6 0 0 1-6 6h-1a5 5 0 0 1-4-2l-3-4a1.5 1.5 0 0 1 2.3-2L8 14",
+      receipt: "M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6M9 16h3", search: "M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4-4", filter: "M4 6h16M7 12h10M10 18h4", compass: "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM15.5 8.5l-2 5-5 2 2-5z", rev: "M9 14L4 9l5-5M4 9h11a5 5 0 0 1 0 10h-3"
+    };
+    const set = (o) => { this.setState({ toast: "", undo: null, ...o }); if (o.cScreen || o.aScreen || o.persona || o.bStep || o.affTab) { try { window.scrollTo(0, 0); } catch (e) {} } };
+    const f = (n) => this.money(n);
+    const linkLive = s.aff === "approved" && !s.removed;
+    const buyers = ["Dana K.", "Theo M.", "Ines R.", "Kofi A."];
+    const sum = (k) => s.sales.filter(x => x.k === k).reduce((a, x) => a + x.amount, 0);
+    const hold = sum("hold"), ready = sum("ready"), paid = sum("paid"), rev = sum("rev");
+    const live = s.sales.filter(x => x.k !== "rev");
+    const revenue = live.reduce((a, x) => a + x.paid, 0);
+    const commission = live.reduce((a, x) => a + x.amount, 0);
+    const pcx = (v, tot) => (tot > 0 ? Math.round(v / tot * 1000) / 10 : 0) + "%";
+    const kept = live.reduce((a, x) => a + x.paid - (x.paid * 0.029 + 0.30) - x.paid * 0.03 - x.amount, 0);
+
+    // setup split
+    const isField = s.setupHub === "field";
+    const listP = isField ? 18 : 30;
+    const paidN = s.disc ? listP * 0.8 : listP;
+    const strN = paidN * 0.029 + 0.30, kahN = paidN * 0.03, affN = paidN * s.dRate / 100;
+    const keepN = paidN - strN - kahN - affN;
+    const pct = (n) => (n / paidN * 100).toFixed(1) + "%";
+
+    // guide
+    let hint = "Explore any role.", go = null;
+    const reqMeta = { poetry: ["Poetry, Line by Line", "Amy"], slow: ["The Slow Reading Club", "Amy"], field: ["Field Notes on Grief", "Amy"], stoic: ["Stoic Mornings", "Theo"], sketch: ["Sketching for Non-Artists", "Lina"], revise: ["The Novel Revision Workshop", "Grace"], budget: ["Budget Basics for Freelancers", "Omar"] };
+    const otherReq = Object.keys(s.prq).find(k => s.prq[k] === "requested" && reqMeta[k]);
+    if (otherReq) {
+      const [rn, rc] = reqMeta[otherReq];
+      if (rc === "Amy") { hint = "Amy approves Priya's request for " + rn + " in Requests."; go = () => set({ persona: "creator", cScreen: "overview", affTab: "mine", affSub: "pending", hubF: "all" }); }
+      else { hint = rc + " reviews Priya's request for " + rn + "."; go = () => set({ prq: { ...s.prq, [otherReq]: "approved" }, persona: "affiliate", aScreen: "aff", affTab: "find", doneHub: otherReq, doneKind: "link", doneCopied: "", toast: rc + " approved your request." }); }
+    }
+    else if (!s.on) { hint = "Amy (creator) turns on affiliates for Writing Your First Novel."; go = () => set({ persona: "creator", cScreen: "pick", pickId: "" }); }
+    else if (s.aff === "none") { hint = "Priya (reader) opens Affiliates › Find Hubs to Recommend and picks Amy's hub."; go = () => set({ persona: "affiliate", aScreen: "aff", affTab: "find" }); }
+    else if (s.aff === "asking") { hint = "Priya fills in her request: where she will share it, then Send."; go = () => set({ persona: "affiliate", aScreen: "hub" }); }
+    else if (s.aff === "requested") { hint = "Amy approves Priya's request in Requests."; go = () => set({ persona: "creator", cScreen: "overview", affTab: "mine", affSub: "pending", hubF: "all" }); }
+    else if (s.removed) { hint = "Priya was removed. Check her side, or Restart to replay."; go = () => set({ persona: "affiliate", aScreen: "earn" }); }
+    else if (s.aff === "declined") { hint = "Amy declined. Restart to try the open program."; }
+    else if (s.sales.length === 0) { hint = "Dana opens Priya's link and buys."; go = () => set({ persona: "buyer", bStep: "browse", clicks: s.clicks + (s.persona === "buyer" ? 0 : 1) }); }
+    else if (hold > 0) { hint = "See the sale on Priya's Earn page. It sits in the 14-day refund hold."; go = () => set({ persona: "affiliate", aScreen: "earn" }); }
+    else if (ready > 0 && !s.stripe) { hint = "Priya connects Stripe to collect what's ready."; go = () => set({ persona: "affiliate", aScreen: "earn" }); }
+    else if (ready > 0) { hint = "Run the Jan 1 payout."; }
+    else { hint = "Done. Try a refund, a pause, another buyer or a discount code."; }
+
+    const personas = [["creator", "Amy · creator"], ["affiliate", "Priya · affiliate"], ["buyer", "Dana · buyer"]].map(([id, label]) => {
+      const on = s.persona === id;
+      return { label, on: on ? "true" : "false", bg: on ? "#f7f3ea" : "transparent", fg: on ? "#2b2418" : "#f7f3ea",
+        pick: () => set({ persona: id, affTab: id === "affiliate" ? "find" : "mine", clicks: s.clicks + (id === "buyer" && linkLive && s.persona !== "buyer" ? 1 : 0) }) };
+    });
+
+    const rates = [10, 20, 30, 40].map(r => { const on = r === s.dRate; return { label: r + "%", on: on ? "true" : "false", bg: on ? "#8a6622" : "#fff", fg: on ? "#fff" : "#3b2f1a", border: on ? "#8a6622" : "#e4d9c4", pick: () => set({ dRate: r }) }; });
+    const joins = [
+      { id: "approve", icon: ic.check, title: "Only people I approve", desc: "They ask from your hub page. You review each request before they can earn." },
+      { id: "open", icon: ic.users, title: "Anyone with a Kahana account", desc: "Faster to grow. You can still pause or remove anyone." }
+    ].map(j => { const on = j.id === s.dJoin; return { ...j, on: on ? "true" : "false", border: on ? "#8a6622" : "#e4d9c4", bg: on ? "#fbf6ea" : "#fff", pick: () => set({ dJoin: j.id }) }; });
+
+    const chip = { hold: ["#f3ead3", "#6e4a12", "In hold"], ready: ["#e1ece6", "#24493f", "Ready"], paid: ["#ede6d2", "#3b2f1a", "Paid"], rev: ["#f6e2dc", "#6e2617", "Reversed"] };
+    const saleRows = s.sales.slice().reverse().map(x => ({ ...x, paid: f(x.paid), amount: f(x.amount), chipBg: chip[x.k][0], chipFg: chip[x.k][1], status: chip[x.k][2],
+      when: x.k === "hold" ? "Clears Dec. 18" : x.k === "ready" ? (s.stripe ? "Pays Jan. 1" : "Pays Jan. 1 once Stripe is connected") : x.k === "paid" ? "Paid to your bank Jan. 1" : "Buyer refunded within 14 days",
+      strike: x.k === "rev" ? "line-through" : "none", icon: { hold: ic.clock, ready: ic.checkc, paid: ic.bank, rev: ic.undo }[x.k] }));
+
+    const openSetup = (id) => set({ cScreen: "setup", setupHub: id, disc: false, dRate: id === "field" ? s.fieldRate : s.rate, dJoin: id === "field" ? s.fieldJoin : s.join });
+    const pickDefs = [
+      { id: "novel", name: "Writing Your First Novel", price: "$30 one-time · 40 buyers", mono: "WF", cover: "#2f3a4a", ink: "#f7f3ea", state: s.on ? "on" : "off", rate: s.rate },
+      { id: "field", name: "Field Notes on Grief", price: "$18 one-time · 22 buyers", mono: "FN", cover: "#b85c3c", ink: "#ffffff", state: s.fieldOn ? "on" : "off", rate: s.fieldRate },
+      { id: "slow", name: "The Slow Reading Club", price: "$12 a month · 86 members", mono: "SR", cover: "#7a8f6a", ink: "#ffffff", state: "on", rate: 15 },
+      { id: "poetry", name: "Poetry, Line by Line", price: "$15 one-time · 31 buyers", mono: "PL", cover: "#d8a36a", ink: "#2b2418", state: "on", rate: 20 },
+      { id: "pages", name: "Morning Pages Prompts", price: "Free · 210 readers", mono: "MP", cover: "#c9c1ae", ink: "#3b2f1a", state: "free", rate: 0 }
+    ];
+    const pickHubs = pickDefs.map(h => {
+      const on = s.pickId === h.id, free = h.state === "free";
+      return { ...h, on: on ? "true" : "false", disabled: free ? "true" : "false", dim: free ? ".6" : "1",
+        border: on ? "#8a6622" : "#e4d9c4", bg: on ? "#fbf6ea" : "#fff",
+        status: free ? "Add a price first" : h.state === "on" ? "On · " + h.rate + "%" : "Off",
+        chipBg: free ? "#ede6d2" : h.state === "on" ? "#e1ece6" : "#f3ead3", chipFg: free ? "#5c4520" : h.state === "on" ? "#24493f" : "#6e4a12",
+        pick: () => free ? set({ toast: "Morning Pages Prompts is free. Add a price in its settings first." }) : set({ pickId: h.id }) };
+    });
+    const notThis = () => set({ toast: "Prototype: this flow follows Writing Your First Novel. Other hubs work the same way." });
+    const hubs = [
+      { name: "Writing Your First Novel", price: "$30 one-time · 40 buyers", mono: "WF", cover: "#2f3a4a", ink: "#f7f3ea",
+        rate: s.on ? s.rate + "%" : "Off", join: s.on ? (s.join === "open" ? "Open to anyone" : "Approval needed") : "Not on yet",
+        cta: s.on ? "Edit terms" : "Turn on", icon: s.on ? ic.pen : ic.plus, act: () => openSetup("novel") },
+      { name: "The Slow Reading Club", price: "$12 a month · 86 members", mono: "SR", cover: "#7a8f6a", ink: "#ffffff", rate: "15%", join: "Open to anyone", cta: "Edit terms", icon: ic.pen, act: notThis },
+      { name: "Field Notes on Grief", price: "$18 one-time · 22 buyers", mono: "FN", cover: "#b85c3c", ink: "#ffffff", rate: s.fieldOn ? s.fieldRate + "%" : "Off", join: s.fieldOn ? (s.fieldJoin === "open" ? "Open to anyone" : "Approval needed") : "Not on yet", cta: s.fieldOn ? "Edit terms" : "Turn on", icon: s.fieldOn ? ic.pen : ic.plus, act: () => openSetup("field") },
+      { name: "Poetry, Line by Line", price: "$15 one-time · 31 buyers", mono: "PL", cover: "#d8a36a", ink: "#2b2418", rate: "20%", join: "Approval needed", cta: "Edit terms", icon: ic.pen, act: notThis }
+    ];
+    const reasonList = ["Spam or misleading posts", "No longer a fit", "Program ending", "Other"];
+    const mkRow = (o) => {
+      const st = o.state;
+      const confirming = s.confirming === o.id;
+      return { ...o, first: o.name.split(" ")[0],
+        status: st === "removed" ? "Removed" : st === "paused" ? "Paused" : "Active",
+        chipBg: st === "removed" ? "#f6e2dc" : st === "paused" ? "#ede6d2" : "#e1ece6",
+        chipFg: st === "removed" ? "#6e2617" : st === "paused" ? "#5c4520" : "#24493f",
+        dim: st === "removed" ? ".7" : "1", canAct: st !== "removed" && !confirming, isRemoved: st === "removed",
+        removedNote: "Removed Dec. 4" + (o.owedN > 0 ? " · " + o.owed + " still pays" : ""),
+        pauseLabel: st === "paused" ? "Resume" : "Pause", pauseIcon: st === "paused" ? ic.play : ic.pause,
+        pause: o.onPause, askRemove: () => set({ confirming: o.id, reason: "" }),
+        confirming, cancel: () => set({ confirming: "" }), doRemove: o.onRemove,
+        keepText: (o.holdN + o.owedN) > 0 ? "The " + f(o.holdN + o.owedN) + " they already earned still pays on schedule, unless a buyer refunds." : "They have no earnings yet, so nothing is owed.",
+        reasons: reasonList.map(r => ({ label: r, on: s.reason === r ? "true" : "false", bg: s.reason === r ? "#f3ead3" : "#fff", border: s.reason === r ? "#8a6622" : "#e4d9c4", pick: () => this.setState({ reason: r }) })) };
+    };
+    const otherDefs = [
+      { id: "maya", name: "Maya Chen", initial: "M", color: "#2f5d50", hub: "The Slow Reading Club", cover: "#7a8f6a", rate: "15%", clicks: 188, sales: 6, holdN: 1.80, owedN: 9.00 },
+      { id: "jordan", name: "Jordan Ellis", initial: "J", color: "#7a5a8c", hub: "Poetry, Line by Line", cover: "#d8a36a", rate: "20%", clicks: 61, sales: 1, holdN: 0, owedN: 3.00 },
+      { id: "leo", name: "Leo Marsh", initial: "L", color: "#9a5b2e", hub: "Poetry, Line by Line", cover: "#d8a36a", rate: "20%", clicks: 12, sales: 0, holdN: 0, owedN: 0 },
+      { id: "nia", name: "Nia Brooks", initial: "N", color: "#3e5c76", hub: "The Slow Reading Club", cover: "#7a8f6a", rate: "15%", clicks: 74, sales: 3, holdN: 0, owedN: 5.40 },
+      { id: "ravi", name: "Ravi Shah", initial: "R", color: "#6b6b6b", hub: "The Slow Reading Club", cover: "#7a8f6a", rate: "15%", clicks: 40, sales: 1, holdN: 0, owedN: 1.80 },
+      { id: "mei", name: "Mei Tan", initial: "M", color: "#b85c3c", hub: "Poetry, Line by Line", cover: "#d8a36a", rate: "20%", clicks: 0, sales: 0, holdN: 0, owedN: 0 },
+      { id: "kwame", name: "Kwame Asante", initial: "K", color: "#2f5d50", hub: "The Slow Reading Club", cover: "#7a8f6a", rate: "15%", clicks: 0, sales: 0, holdN: 0, owedN: 0 }
+    ];
+    const rowsAll = [];
+    if (s.aff === "approved") {
+      rowsAll.push(mkRow({ id: "priya", name: "Priya D.", initial: "P", color: "#5b3fa8", hub: "Writing Your First Novel", cover: "#2f3a4a", rate: s.rate + "%",
+        clicks: s.clicks, sales: live.length, holdN: hold, owedN: ready + paid, hold: f(hold), owed: f(ready + paid),
+        state: s.removed ? "removed" : s.paused ? "paused" : "active",
+        onPause: () => this.setState({ paused: !s.paused, toast: s.paused ? "Priya's link earns again." : "Paused. Priya's link won't earn on new sales. What she already earned still pays." }),
+        onRemove: () => this.setState({ removed: true, confirming: "", toast: "Priya removed from Writing Your First Novel" + (s.reason ? " (" + s.reason.toLowerCase() + ")" : "") + ". She was notified; her earned money still pays." }) }));
+    }
+    Object.keys({ poetry: 1, slow: 1, field: 1 }).filter(id => s.prq[id] === "approved").forEach(id => {
+      const meta = { poetry: ["Poetry, Line by Line", "#d8a36a", "20%"], slow: ["The Slow Reading Club", "#7a8f6a", "15%"], field: ["Field Notes on Grief", "#b85c3c", s.fieldRate + "%"] }[id];
+      const key = "priya-" + id;
+      const st0 = (s.others[key] || "active");
+      rowsAll.push(mkRow({ id: key, name: "Priya D.", initial: "P", color: "#5b3fa8", hub: meta[0], cover: meta[1], rate: meta[2], clicks: 0, sales: 0, holdN: 0, owedN: 0, hold: f(0), owed: f(0), state: st0,
+        onPause: () => set({ others: { ...s.others, [key]: st0 === "paused" ? "active" : "paused" } }),
+        onRemove: () => this.setState({ others: { ...s.others, [key]: "removed" }, confirming: "", toast: "Priya removed from " + meta[0] + ". She was notified." }) }));
+    });
+    otherDefs.filter(o => s.others[o.id]).forEach(o => rowsAll.push(mkRow({ ...o, hold: f(o.holdN), owed: f(o.owedN), state: s.others[o.id],
+      onPause: () => set({ others: { ...s.others, [o.id]: s.others[o.id] === "paused" ? "active" : "paused" } }),
+      onRemove: () => this.setState({ others: { ...s.others, [o.id]: "removed" }, confirming: "", toast: o.name + " removed from " + o.hub + ". They were notified; earned money still pays." }) })));
+    const hubNames = ["Writing Your First Novel", "Poetry, Line by Line", "The Slow Reading Club", "Field Notes on Grief"];
+    const pendDefs = [
+      { id: "mei", name: "Mei Tan", initial: "M", color: "#b85c3c", hub: "Poetry, Line by Line", cover: "#d8a36a", when: "Dec. 3", chips: ["Instagram", "Reaches 5k to 50k"], note: "I post a poem a day and my readers ask where to learn the craft.", url: "instagram.com/meiwrites", history: "On Kahana since 2024 · recommends 1 other hub · no reversed sales" },
+      { id: "kwame", name: "Kwame Asante", initial: "K", color: "#2f5d50", hub: "The Slow Reading Club", cover: "#7a8f6a", when: "Dec. 2", chips: ["Newsletter", "A class or workshop", "Reaches 500 to 5k"], note: "", url: "", history: "Joined in November · gave this hub Aura" }
+    ];
+    const pendAll = [];
+    if (s.aff === "requested") pendAll.push({ id: "priya", name: "Priya D.", initial: "P", color: "#5b3fa8", hub: "Writing Your First Novel", cover: "#2f3a4a", when: "today",
+      chips: s.ch.concat(s.aud ? ["Reaches " + s.aud.toLowerCase()] : []), note: s.askNote, url: s.askUrl, history: "On Kahana since 2025 · gave this hub Aura · no reversed sales",
+      approve: () => this.setState({ aff: "approved", toast: "Priya approved. She'll get a notification." }),
+      decline: () => this.setState({ aff: "declined", undo: { aff: "requested" }, toast: "Request declined. Priya will get a notification." }) });
+    const amyMeta = { poetry: ["Poetry, Line by Line", "#d8a36a", 20], slow: ["The Slow Reading Club", "#7a8f6a", 15], field: ["Field Notes on Grief", "#b85c3c", s.fieldRate] };
+    Object.keys(amyMeta).filter(id => s.prq[id] === "requested").forEach(id => pendAll.push({ id: "priya-" + id, name: "Priya D.", initial: "P", color: "#5b3fa8", hub: amyMeta[id][0], cover: amyMeta[id][1], when: "today",
+      chips: s.ch.concat(s.aud ? ["Reaches " + s.aud.toLowerCase()] : []), note: s.askNote, url: s.askUrl, history: "On Kahana since 2025 · no reversed sales",
+      approve: () => this.setState({ prq: { ...s.prq, [id]: "approved" }, toast: "Priya can now recommend " + amyMeta[id][0] + ". She gets a notification." }),
+      decline: () => this.setState({ prq: { ...s.prq, [id]: "declined" }, undo: { prq: { ...s.prq } }, toast: "Request declined. Priya will get a notification." }) }));
+    pendDefs.filter(p => !s.others[p.id] && !(s.declined || {})[p.id]).forEach(p => pendAll.push({ ...p,
+      approve: () => this.setState({ others: { ...s.others, [p.id]: "active" }, toast: p.name + " can now recommend " + p.hub + ". They get a notification." }),
+      decline: () => this.setState({ declined: { ...(s.declined || {}), [p.id]: true }, undo: { declined: { ...(s.declined || {}) } }, toast: "Request declined. " + p.name.split(" ")[0] + " will get a notification." }) }));
+    const byHub = (r) => s.hubF === "all" || r.hub === s.hubF;
+    const pendRows = pendAll.filter(byHub).map(p => ({ ...p, hasNote: !!p.note, hasUrl: !!p.url }));
+    const listByHub = rowsAll.filter(byHub);
+    const affRows = listByHub.filter(r => s.statusF === "all" || r.status.toLowerCase() === s.statusF);
+    const listTab = s.affSub !== "pending";
+    const hubOpts = [{ id: "all", label: "All hubs (" + (listTab ? rowsAll.length : pendAll.length) + ")" }].concat(hubNames.map(n => ({ id: n, label: n + " (" + (listTab ? rowsAll : pendAll).filter(r => r.hub === n).length + ")" })));
+    const scount = (k) => listByHub.filter(r => k === "all" || r.status.toLowerCase() === k).length;
+    const statusOpts = [["all", "All statuses"], ["active", "Active"], ["paused", "Paused"], ["removed", "Removed"]].map(([id, label]) => ({ id, label: label + " (" + scount(id) + ")" }));
+    const isCreator = s.persona === "creator";
+    const catDefs = [
+      { id: "novel", name: "Writing Your First Novel", by: "Amy Laurent", own: true, topic: "Writing", mono: "WF", cover: "#2f3a4a", ink: "#f7f3ea", price: 30, sub: false, rate: s.rate, join: s.join, buyers: 40, month: 9, aura: 128, known: true, age: 3, live: s.on },
+      { id: "poetry", name: "Poetry, Line by Line", by: "Amy Laurent", own: true, topic: "Poetry", mono: "PL", cover: "#d8a36a", ink: "#2b2418", price: 15, sub: false, rate: 20, join: "approve", buyers: 31, month: 4, aura: 74, known: false, age: 5, live: true },
+      { id: "slow", name: "The Slow Reading Club", by: "Amy Laurent", own: true, topic: "Reading", mono: "SR", cover: "#7a8f6a", ink: "#ffffff", price: 12, sub: true, rate: 15, join: "open", buyers: 86, month: 11, aura: 96, known: false, age: 4, live: true },
+      { id: "field", name: "Field Notes on Grief", by: "Amy Laurent", own: true, topic: "Wellbeing", mono: "FN", cover: "#b85c3c", ink: "#ffffff", price: 18, sub: false, rate: s.fieldRate, join: s.fieldJoin, buyers: 22, month: 2, aura: 61, known: false, age: 1, live: s.fieldOn },
+      { id: "stoic", name: "Stoic Mornings", by: "Theo Grant", own: false, topic: "Wellbeing", mono: "SM", cover: "#3e5c76", ink: "#ffffff", price: 9, sub: true, rate: 25, join: "open", buyers: 120, month: 18, aura: 210, known: true, age: 6, live: true },
+      { id: "sketch", name: "Sketching for Non-Artists", by: "Lina Park", own: false, topic: "Learning", mono: "SK", cover: "#e2b4a0", ink: "#2b2418", price: 24, sub: false, rate: 30, join: "open", buyers: 18, month: 3, aura: 52, known: false, age: 2, live: true },
+      { id: "revise", name: "The Novel Revision Workshop", by: "Grace Obi", own: false, topic: "Writing", mono: "NR", cover: "#5b3f2a", ink: "#f7f3ea", price: 45, sub: false, rate: 10, join: "open", buyers: 62, month: 7, aura: 190, known: false, age: 8, live: true },
+      { id: "budget", name: "Budget Basics for Freelancers", by: "Omar Haddad", own: false, topic: "Learning", mono: "BB", cover: "#9aa58f", ink: "#1f1a12", price: 19, sub: false, rate: 15, join: "approve", buyers: 7, month: 0, aura: 9, known: false, age: 0, live: true }
+    ];
+    const per = (h) => h.price * h.rate / 100;
+    const q = s.catQ.trim().toLowerCase();
+    let cat = catDefs.filter(h => h.live && !(isCreator && h.own))
+      .filter(h => !q || (h.name + " " + h.by + " " + h.topic).toLowerCase().includes(q))
+      .filter(h => s.catTopic === "All" || h.topic === s.catTopic)
+      .filter(h => !s.fOpen || h.join === "open")
+      .filter(h => !s.fEarn5 || per(h) >= 5)
+      .filter(h => !s.fSub || h.sub)
+      .filter(h => !s.fSelling || h.month > 0)
+      .filter(h => !s.fKnown || h.known);
+    const sorters = { aura: (a, b) => b.aura - a.aura, bought: (a, b) => b.buyers - a.buyers, earn: (a, b) => per(b) - per(a), new: (a, b) => a.age - b.age };
+    cat = cat.slice().sort(sorters[s.catSort] || sorters.aura);
+    const proto = (msg) => set({ toast: msg });
+    const creatorOf = (h) => h.by.split(" ")[0];
+    const stateOf = (id) => id === "novel" ? (s.aff === "asking" ? "none" : s.aff) : (s.prq[id] || "none");
+    const reveal = (id) => { try { setTimeout(() => { const el = document.getElementById("card-" + id); window.scrollTo({ top: 0, behavior: "smooth" }); }, 60); } catch (e) {} };
+    const catHubs = cat.map(h => {
+      const isNovel = h.id === "novel";
+      const state = stateOf(h.id);
+      const asking = s.askHub === h.id;
+      const sent = state === "requested";
+      const gone = isNovel && s.removed;
+      const done = state === "approved" && !gone;
+      const url = isNovel ? "kahana.io/h/first-novel?via=priya" : "kahana.io/h/" + h.id + "?via=priya";
+      const cta = state === "approved" ? (gone ? "Removed" : s.copiedHub === h.id ? "Copied" : "Copy link") : state === "requested" ? "Withdraw request" : state === "declined" ? "Request declined" : asking ? "Ask to recommend" : h.join === "open" ? "Get link" : "Ask to recommend";
+      const isAsk = s.askHub === h.id && !isCreator;
+      const isDone = s.doneHub === h.id && s.persona === "affiliate";
+      const open = isAsk || isDone;
+      return { ...h, perSale: f(per(h)),
+        closed: !open, showAsk: isAsk, showLink: isDone && s.doneKind === "link", showSent: isDone && s.doneKind === "sent",
+        span: "auto", bw: "1px", pad: "16px",
+        priceLine: h.sub ? f(h.price) + " a month" : f(h.price) + " one-time",
+        rateLine: h.rate + "% of $" + h.price + (h.sub ? " a month, first 3 payments" : " one-time"), sent, by1: creatorOf(h),
+        buyers: h.buyers + (h.sub ? " members" : " buyers"),
+        joinLabel: h.join === "open" ? "Open to anyone" : "Approval needed", joinIcon: h.join === "open" ? ic.link : ic.hand,
+        hasNote: done || (h.known && !isCreator && !sent), note: done ? "Recommending" : "You gave Aura",
+        border: done ? "#c9dcd2" : sent ? "#e8cf9f" : asking ? "#d8a36a" : "#e4d9c4",
+        cta, done: (gone || state === "declined") ? "true" : "false", ctaBg: done ? "#24493f" : sent ? "#fff" : (gone || state === "declined") ? "#ede6d2" : "#8a6622", ctaFg: done ? "#fff" : sent ? "#5c4520" : (gone || state === "declined") ? "#5c4520" : "#fff", ctaLine: sent ? "#e4d9c4" : "transparent", ctaIcon: done ? ic.copy : sent ? ic.undo : (gone || state === "declined") ? ic.info : h.join === "open" ? ic.link : ic.send,
+        view: () => isNovel ? set({ persona: "affiliate", aScreen: "hub" }) : proto("Prototype: the full hub page is shown for Writing Your First Novel. Use the buttons here for this hub."),
+        act: () => {
+          if (isCreator) this.setState({ persona: "affiliate", aScreen: "aff", affTab: "find" });
+          if (gone) return proto(creatorOf(h) + " ended your link for this hub. What you earned before still pays.");
+          if (state === "approved") return set({ copiedHub: h.id, toast: "Link copied: " + url + ". It's also in Earn." });
+          if (state === "requested") return this.setState(isNovel ? { aff: "none", toast: "Request withdrawn. " + creatorOf(h) + " won't see it anymore." } : { prq: { ...s.prq, [h.id]: "none" }, toast: "Request withdrawn. " + creatorOf(h) + " won't see it anymore." });
+          if (state === "declined") return proto(creatorOf(h) + " isn't adding affiliates for this hub right now.");
+          if (h.join === "open") return this.setState({ ...(isNovel ? { aff: "approved" } : { prq: { ...s.prq, [h.id]: "approved" } }), doneHub: h.id, doneKind: "link", doneCopied: "", toast: "" }), reveal(h.id);
+          this.setState({ askHub: h.id, doneHub: "", doneKind: "", askErr: "", toast: "", askNote: "", ch: [], aud: "", agree: false }); reveal(h.id);
+        } };
+    });
+    const anyFilter = s.fOpen || s.fEarn5 || s.fSub || s.fSelling || s.fKnown || s.catTopic !== "All" || !!q;
+    const fchip = (key, label, icon) => ({ label, icon, on: s[key] ? "true" : "false", bg: s[key] ? "#f3ead3" : "#fff", border: s[key] ? "#8a6622" : "#e4d9c4", pick: () => set({ [key]: !s[key] }) });
+    const myCount = rowsAll.filter(r => r.status !== "Removed").length;
+    const lastSale = s.sales[s.sales.length - 1];
+    const navMap = { creator: ["affiliates", "studio", "Amy"], affiliate: [s.aScreen === "earn" ? "earn" : s.aScreen === "aff" ? "affiliates" : "library", "library", "Priya"], buyer: ["library", "library", buyers[s.buyerN % 4].split(" ")[0]] };
+
+    return {
+      ic, hubs, affRows, pendRows, hubOpts, statusOpts, listTab, pendTab: !listTab,
+      subTabs: [["pending", "Requests", pendAll.length], ["list", "Affiliates", rowsAll.filter(r => r.status !== "Removed").length]].map(([id, label, n]) => {
+        const on = (id === "pending") === !listTab;
+        return { label, count: String(n), on: on ? "true" : "false", line: on ? "#8a6622" : "transparent", weight: on ? "600" : "400",
+          badgeBg: id === "pending" && n > 0 ? "#d8a36a" : "#ede6d2", badgeFg: id === "pending" && n > 0 ? "#2b2418" : "#3b2f1a", pick: () => set({ affSub: id, statusF: "all" }) };
+      }),
+      hubF: s.hubF, setHubF: (e) => this.setState({ hubF: e.target.value }),
+      statusF: s.statusF, setStatusF: (e) => this.setState({ statusF: e.target.value }),
+      hasViewFilter: s.hubF !== "all" || (listTab && s.statusF !== "all"), clearAffF: () => set({ hubF: "all", statusF: "all" }),
+      viewCount: listTab ? (affRows.length === 1 ? "1 affiliate" : affRows.length + " affiliates") : (pendRows.length === 1 ? "1 request" : pendRows.length + " requests"),
+      emptyText: listTab ? "No affiliates match this hub and status." : "No requests" + (s.hubF !== "all" ? " for " + s.hubF : "") + ". New requests show up here, and you get a notification.", pauseIcon: s.paused ? ic.play : ic.pause, joinIcon: s.join === "open" ? ic.link : ic.hand, copyIcon: s.copied ? ic.check : ic.copy,
+      personas, hint, hasGo: !!go, go: go || (() => {}),
+      hasToast: !!s.toast, toast: s.toast,
+      skip: () => {
+        if (hold === 0) return set({ toast: "Nothing is in the refund hold right now." });
+        this.setState({ toast: "14 days later: sales still in hold have cleared and are ready to pay.", sales: s.sales.map(x => x.k === "hold" ? { ...x, k: "ready" } : x) });
+      },
+      payout: () => {
+        if (ready === 0) return set({ toast: "Nothing is ready to pay yet." });
+        if (!s.stripe) return set({ toast: "Jan 1: Priya's money waits because Stripe isn't connected. Amy's payout still goes out." });
+        this.setState({ toast: "Jan 1 payout sent: " + f(ready) + " to Priya. The same amount was taken from Amy's hub sales.", sales: s.sales.map(x => x.k === "ready" ? { ...x, k: "paid" } : x) });
+      },
+      reset: () => this.setState(this.fresh()),
+      navActive: navMap[s.persona][0], navMode: navMap[s.persona][1], navUser: navMap[s.persona][2],
+
+      cOverview: s.persona === "creator" && s.cScreen === "overview",
+      affPage: (s.persona === "creator" && s.cScreen === "overview") || (s.persona === "affiliate" && s.aScreen === "aff"),
+      affSub: s.affTab === "find" ? "Recommend hubs you'd vouch for. When someone buys through your link, you earn a commission." : (isCreator ? "Let readers recommend your paid hubs for a commission. Kahana pays them for you from each sale." : "Add a price to a hub to start your own affiliate program."),
+      showTurnOn: isCreator && s.affTab === "mine",
+      affTabs: [["mine", "Your Program", ic.users, isCreator ? String(myCount) : ""], ["find", "Find Hubs to Recommend", ic.search, ""]].map(([id, label, icon, count]) => {
+        const on = s.affTab === id;
+        return { label, icon, count, hasCount: !!count, on: on ? "true" : "false", line: on ? "#8a6622" : "transparent", weight: on ? "600" : "400", pick: () => set({ affTab: id }) };
+      }),
+      showCreatorMine: isCreator && s.affTab === "mine",
+      showAffMine: !isCreator && s.affTab === "mine",
+      findTab: s.affTab === "find",
+      toFindTab: () => set({ affTab: "find" }),
+      catQ: s.catQ, setCatQ: (e) => this.setState({ catQ: e.target.value }),
+      catSort: s.catSort, setCatSort: (e) => this.setState({ catSort: e.target.value }),
+      topicChips: ["All", "Writing", "Reading", "Poetry", "Wellbeing", "Learning"].map(t => { const on = s.catTopic === t; return { label: t, on: on ? "true" : "false", bg: on ? "#8a6622" : "#fff", fg: on ? "#fff" : "#3b2f1a", border: on ? "#8a6622" : "#e4d9c4", pick: () => set({ catTopic: t }) }; }),
+      filterChips: [fchip("fOpen", "Open to anyone", ic.link), fchip("fEarn5", "$5+ per sale", ic.coin), fchip("fSub", "Subscriptions", ic.clock), fchip("fSelling", "Sold this month", ic.cart), fchip("fKnown", "Hubs I've given Aura", ic.checkc)],
+      anyFilter, clearCat: () => set({ catQ: "", catTopic: "All", fOpen: false, fEarn5: false, fSub: false, fSelling: false, fKnown: false }),
+      catHubs, catEmpty: cat.length === 0, catCount: cat.length === 1 ? "1 hub" : cat.length + " hubs",
+      cSetup: s.persona === "creator" && s.cScreen === "setup",
+      cPick: s.persona === "creator" && s.cScreen === "pick",
+      toPick: () => set({ cScreen: "pick", pickId: "" }), pickHubs,
+      pickBtnBg: s.pickId ? "#8a6622" : "#b9ab8c",
+      pickContinue: () => {
+        if (!s.pickId) return set({ toast: "Pick a hub to continue." });
+        if (s.pickId === "novel" || s.pickId === "field") return openSetup(s.pickId);
+        notThis();
+      },
+      setupName: isField ? "Field Notes on Grief" : "Writing Your First Novel",
+      setupPriceLine: "This hub is " + f(listP) + ", one-time.",
+      dRateLabel: s.dRate + "%",
+      toSetup: () => set({ cScreen: "setup" }), toOverview: () => set({ cScreen: "overview" }),
+      setupCta: s.on ? "Edit terms" : "Turn on for a hub",
+      cKept: f(kept + 102.74), cSales: String(live.length + 11), cRev: f(revenue + 135),
+      cComm: f(hold + 1.80 + ready + paid + 19.20),
+      cHold: f(hold + 1.80), cHoldSub: "Can still be reversed by refunds", cHoldW: pcx(hold + 1.80, hold + 1.80 + ready + paid + 19.20), cHoldBg: hold > 0 ? "#fbf6ea" : "transparent",
+      cReady: f(ready + paid + 19.20), cReadySub: "Comes out of your payout. You're never billed for it.", cReadyW: pcx(ready + paid + 19.20, hold + 1.80 + ready + paid + 19.20), cReadyBg: hold > 0 ? "transparent" : "#eef5f1",
+      hasUndo: !!s.undo, undoIt: () => this.setState({ ...s.undo, undo: null, toast: "Decline undone. The request is back in Requests." }),
+      cTiles: [
+        { icon: ic.cart, label: "Affiliate sales", value: String(live.length + 11), sub: f(revenue + 135) + " in hub revenue, all hubs" },
+        { icon: ic.clock, label: "In hold", value: f(hold + 1.80), sub: "Can still be reversed by refunds" },
+        { icon: ic.wallet, label: "Ready to pay", value: f(ready + paid + 19.20), sub: "Comes out of your payout. You're never billed for it." },
+        { icon: ic.coin, label: "You kept", value: f(kept + 102.74), sub: "After card fees (estimated), Kahana's 3% and commission" }
+      ],
+      hubRate: s.on ? s.rate + "%" : "Off", hubJoin: s.on ? (s.join === "open" ? "Open to anyone" : "Approval needed") : "",
+      hubCta: s.on ? "Edit terms" : "Turn on",
+      showRequest: s.aff === "requested",
+      requestNote: s.askNote,
+      approve: () => this.setState({ aff: "approved", toast: "Priya approved. She'll get a notification." }),
+      decline: () => this.setState({ aff: "declined", undo: { aff: "requested" }, toast: "Request declined. Priya will get a notification." }),
+      noAffiliates: listTab ? affRows.length === 0 : pendRows.length === 0, hasAffiliate: linkLive,
+      clicks: s.clicks, saleCount: live.length, holdTotal: f(hold), clearedTotal: f(ready + paid),
+      affStatusLabel: s.removed ? "Removed" : s.paused ? "Paused" : "Active", affChipBg: s.removed ? "#f6e2dc" : s.paused ? "#ede6d2" : "#e1ece6", affChipFg: s.removed ? "#6e2617" : s.paused ? "#5c4520" : "#24493f",
+      pauseCta: s.paused ? "Resume" : "Pause",
+      togglePause: () => this.setState({ paused: !s.paused, toast: s.paused ? "Priya's link earns again." : "Paused. Priya's link won't earn on new sales. What she already earned still pays." }),
+
+      rates, joins, rateLabel: s.rate + "%",
+      sPaid: f(paidN) + (s.disc ? " (after 20% off " + f(listP) + ")" : ""), sKeep: f(keepN), sAff: f(affN), sKah: f(kahN), sStr: f(strN),
+      wKeep: pct(keepN), keepShare: Math.round(keepN / paidN * 100) + "%", wAff: pct(affN), wKah: pct(kahN), wStr: pct(strN),
+      disc: s.disc, toggleDisc: () => set({ disc: !s.disc }), warn: keepN / listP < 0.6, keepPct: Math.round(keepN / listP * 100) + "%",
+      turnOnCta: (isField ? s.fieldOn : s.on) ? "Save terms" : s.growth ? "Turn on" : "Start free trial and turn on",
+      turnOn: () => {
+        const was = isField ? s.fieldOn : s.on;
+        const name = isField ? "Field Notes on Grief" : "Writing Your First Novel";
+        const msg = was ? "Terms saved for " + name + ". Current affiliates get 30 days' notice of any lower rate." : "Affiliates are on for " + name + ". Readers now see an offer on the hub page.";
+        this.setState(isField ? { fieldOn: true, fieldRate: s.dRate, fieldJoin: s.dJoin, growth: true, cScreen: "overview", toast: msg }
+                              : { on: true, rate: s.dRate, join: s.dJoin, growth: true, cScreen: "overview", toast: msg });
+      },
+
+      hubPage: (s.persona === "affiliate" && s.aScreen === "hub") || s.persona === "buyer",
+      buyerView: s.persona === "buyer", affView: s.persona === "affiliate",
+      showRecBy: linkLive && !s.paused,
+      bBrowse: s.bStep === "browse", bCheckout: s.bStep === "checkout", bDone: s.bStep === "done",
+      toCheckout: () => set({ bStep: "checkout" }),
+      pay: () => {
+        const counts = linkLive && !s.paused;
+        const sale = { id: Date.now(), date: "Dec 4", buyer: buyers[s.buyerN % 4], paid: 30, amount: 30 * s.rate / 100, k: "hold" };
+        this.setState({ bStep: "done", sales: counts ? s.sales.concat([sale]) : s.sales,
+          toast: counts ? "Sale recorded for Priya: " + f(sale.amount) + ", in hold until December 18." : (s.removed ? "Bought. Priya was removed, so her link earns no commission." : linkLive ? "Bought, but Priya's link is paused, so no commission." : "Bought with no affiliate link, so no commission.") });
+      },
+      refundCta: lastSale && lastSale.k === "rev" ? "Refunded" : "Request a refund",
+      refund: () => {
+        if (!lastSale || lastSale.k !== "hold") return set({ toast: lastSale && lastSale.k === "rev" ? "Already refunded." : "No commission to reverse on this purchase." });
+        this.setState({ sales: s.sales.map(x => x.id === lastSale.id ? { ...x, k: "rev" } : x), toast: "Refunded. Priya's commission on this sale shows Reversed, with the reason." });
+      },
+      newBuyer: () => this.setState({ buyerN: s.buyerN + 1, bStep: "browse", clicks: s.clicks + 1, toast: buyers[(s.buyerN + 1) % 4] + " opened Priya's link." }),
+
+      aOffer: s.on && s.aff === "none",
+      perSale: f(30 * s.rate / 100),
+      offerSub: s.join === "open" ? "Get your link now, no forms." : "Amy approves each request.",
+      joinCta: s.join === "open" ? "Get link" : "Ask to recommend",
+      join: () => this.setState(s.join === "open" ? { aff: "approved", toast: "Your link is ready. No payout setup needed until you earn." } : { aff: "asking", toast: "" }),
+      aAsk: s.aff === "asking",
+      chOpts: [["Newsletter", ic.send], ["Instagram", ic.spark], ["YouTube", ic.play], ["Blog", ic.pen], ["A class or workshop", ic.users], ["Friends and family", ic.bell]].map(([label, icon]) => {
+        const on = s.ch.includes(label);
+        return { label, icon, on: on ? "true" : "false", bg: on ? "#f3ead3" : "#fff", border: on ? "#8a6622" : "#e4d9c4",
+          pick: () => this.setState({ ch: on ? s.ch.filter(x => x !== label) : s.ch.concat([label]), askErr: "" }) };
+      }),
+      audOpts: ["Under 500", "500 to 5k", "5k to 50k", "Over 50k"].map(label => {
+        const on = s.aud === label;
+        return { label, on: on ? "true" : "false", bg: on ? "#f3ead3" : "#fff", border: on ? "#8a6622" : "#e4d9c4", pick: () => this.setState({ aud: label, askErr: "" }) };
+      }),
+      askNote: s.askNote, askUrl: s.askUrl,
+      setNote: (e) => this.setState({ askNote: e.target.value }),
+      setUrl: (e) => this.setState({ askUrl: e.target.value }),
+      agree: s.agree, toggleAgree: () => this.setState({ agree: !s.agree, askErr: "" }),
+      hasAskErr: !!s.askErr, askErr: s.askErr,
+      sendBg: (s.ch.length && s.agree) ? "#8a6622" : "#b9ab8c",
+      sendAsk: () => {
+        if (!s.ch.length) return this.setState({ askErr: "Choose where you'll share it so Amy knows where it'll appear." });
+        if (!s.agree) return this.setState({ askErr: "Confirm you'll mention the commission so buyers know." });
+        const target = s.askHub || "novel";
+        const th = catDefs.find(x => x.id === target);
+        const who = th ? creatorOf(th) : "Amy";
+        const msg = "Request sent to " + who + ". You'll get a notification when " + (who === "Amy" ? "she" : "they") + " answer" + (who === "Amy" ? "s" : "") + ".";
+        const sentAs = { askHub: "", askErr: "", doneHub: target, doneKind: "sent", toast: "" };
+        if (target === "novel") return this.setState({ aff: "requested", ...sentAs });
+        this.setState({ prq: { ...s.prq, [target]: "requested" }, ...sentAs });
+      },
+      cancelAsk: () => set({ aff: s.aff === "asking" ? "none" : s.aff, askHub: "", askErr: "" }),
+      askPanel: !!s.askHub && s.affTab === "find",
+      ...(() => {
+        const dh = catDefs.find(x => x.id === s.doneHub);
+        const on = !!dh && s.persona === "affiliate";
+        const url = dh ? (dh.id === "novel" ? "kahana.io/h/first-novel?via=priya" : "kahana.io/h/" + dh.id + "?via=priya") : "";
+        const withdraw = () => set(dh.id === "novel" ? { aff: "none", doneHub: "", toast: "Request withdrawn. " + creatorOf(dh) + " won't see it anymore." } : { prq: { ...s.prq, [dh.id]: "none" }, doneHub: "", toast: "Request withdrawn. " + creatorOf(dh) + " won't see it anymore." });
+        return {
+          linkDone: on && s.doneKind === "link", sentDone: on && s.doneKind === "sent",
+          doneName: dh ? dh.name : "", doneBy: dh ? creatorOf(dh) : "", donePer: dh ? f(per(dh)) : "", doneUrl: url,
+          doneSummary: "Shares on " + (s.ch.join(", ") || "not given") + (s.aud ? " · reaches " + s.aud.toLowerCase() + " people" : "") + (s.askNote ? " · \u201c" + s.askNote + "\u201d" : ""),
+          doneLinkLabel: s.doneCopied === "link" ? "Copied" : "Copy", doneLineLabel: s.doneCopied === "line" ? "Copied" : "Copy",
+          copyDoneLink: () => this.setState({ doneCopied: "link", copiedHub: s.doneHub }), copyDoneLine: () => this.setState({ doneCopied: "line" }),
+          closeDone: () => this.setState({ doneHub: "", doneKind: "", doneCopied: "" }),
+          doneToEarn: () => set({ doneHub: "", doneKind: "", doneCopied: "", aScreen: "earn" }),
+          withdrawDone: dh ? withdraw : () => {}
+        };
+      })(),
+      askWho: (() => { const h = catDefs.find(x => x.id === s.askHub); return h ? creatorOf(h) : "Amy"; })(),
+      askTitle: (() => { const h = catDefs.find(x => x.id === s.askHub); return h ? "Ask " + creatorOf(h) + " to recommend " + h.name : ""; })(),
+      askIntro: (() => { const h = catDefs.find(x => x.id === s.askHub); return h ? creatorOf(h) + " approves each affiliate. They'll see your Kahana profile and what you add here." : ""; })(),
+      extraLinks: catDefs.filter(h => h.id !== "novel" && s.prq[h.id] === "approved").map(h => ({ ...h, note: "kahana.io/h/" + h.id + "?via=priya", status: "Active", chipBg: "#e1ece6", chipFg: "#24493f" })),
+      aRequested: s.aff === "requested",
+      reqSteps: [
+        { title: "Request sent", sub: "Today", icon: ic.check, bg: "#24493f", fg: "#fff", ring: "#24493f", line: "#24493f", weight: "600" },
+        { title: "Amy reviews it", sub: "You'll get a notification either way", icon: ic.clock, bg: "#fff", fg: "#8a6622", ring: "#8a6622", line: "#e4d9c4", weight: "600" },
+        { title: "Your link is ready", sub: "Then share it anywhere outside Kahana", icon: ic.link, bg: "#fff", fg: "#b9ab8c", ring: "#e4d9c4", line: "transparent", weight: "400" }
+      ],
+      reqSummary: "Shares on " + (s.ch.join(", ") || "not given") + (s.aud ? " · reaches " + s.aud.toLowerCase() + " people" : "") + (s.askNote ? " · \"" + s.askNote + "\"" : ""),
+      withdraw: () => this.setState({ aff: "none", toast: "Request withdrawn. Amy won't see it anymore." }),
+      reqChips: s.ch.concat(s.aud ? ["Reaches " + s.aud.toLowerCase()] : []),
+      hasReqNote: !!s.askNote, hasReqUrl: !!s.askUrl,
+      aWaiting: s.aff === "declined" || (!s.on) || s.removed,
+      waitTitle: s.removed ? "You no longer recommend this hub" : !s.on ? "This hub doesn't have affiliates turned on" : s.aff === "declined" ? "Amy isn't adding affiliates right now" : "Waiting for Amy",
+      waitBody: s.removed ? "Amy ended your affiliate link on December 4. What you already earned still pays on schedule." : !s.on ? "Nothing to show yet. Switch to Amy to turn affiliates on." : s.aff === "declined" ? "You can still share the hub; it just won't earn a commission." : "You'll get a notification when she answers. Your link appears in Earn once you're approved.",
+      aLink: linkLive,
+      linkTitle: s.paused ? "Amy paused your link" : "Your link is ready",
+      copy: () => set({ copied: true }), copyLabel: s.copied ? "Copied" : "Copy",
+      toEarn: () => set({ aScreen: "earn" }), toFindTab2: () => set({ aScreen: "aff", affTab: "find" }), toHub: () => set({ aScreen: "hub" }),
+      selfBuy: () => set({ toast: linkLive ? "Buying through your own link doesn't earn a commission." : "Prototype: buying as Priya isn't part of this flow." }),
+
+      aEarn: s.persona === "affiliate" && s.aScreen === "earn",
+      eTotal: f(hold + ready + paid), eHasNew: !!lastSale && lastSale.k === "hold", eNew: lastSale ? "+" + f(lastSale.amount) + " new" : "",
+      eNext: hold ? "Next: " + f(hold) + " clears Dec. 18" : ready && !s.stripe ? "Next: connect Stripe to collect " + f(ready) : ready ? "Next: " + f(ready) + " pays Jan. 1" : paid ? "All caught up. Last payout Jan. 1." : "Share a link to start earning.",
+      eHasRev: rev > 0, eRev: f(rev),
+      eHold: f(hold), eHoldSub: hold ? "Clears Dec. 18" : "Nothing waiting", eHoldW: pcx(hold, hold + ready + paid), eHoldBg: hold ? "#fbf6ea" : "transparent",
+      eReady: f(ready), eReadySub: ready ? (s.stripe ? "Pays Jan. 1" : "Waiting for Stripe") : "Nothing ready", eReadyW: pcx(ready, hold + ready + paid), eReadyBg: !hold && ready ? "#eef5f1" : "transparent",
+      ePaid: f(paid), ePaidSub: paid ? "Last paid Jan. 1" : "No payouts yet", ePaidW: pcx(paid, hold + ready + paid), ePaidBg: !hold && !ready && paid ? "#f5efe0" : "transparent",
+      aTiles: [
+        { icon: ic.clock, label: "In hold", value: f(hold), sub: hold ? "Clears Dec. 18" : "Nothing waiting", dot: "#8a6622", tint: "#f3ead3" },
+        { icon: ic.checkc, label: "Ready to pay", value: f(ready), sub: ready ? (s.stripe ? "Pays Jan. 1" : "Waiting for Stripe") : "Nothing ready", dot: "#24493f", tint: "#e1ece6" },
+        { icon: ic.bank, label: "Paid to you", value: f(paid), sub: paid ? "Last paid Jan. 1" : "No payouts yet", dot: "#3b2f1a", tint: "#ede6d2" },
+        { icon: ic.undo, label: "Reversed", value: f(rev), sub: rev ? "Refunded within 14 days" : "None", dot: "#6e2617", tint: "#f6e2dc" }
+      ],
+      needStripe: ready > 0 && !s.stripe, readyTotal: f(ready),
+      connect: () => this.setState({ stripe: true, toast: "Stripe connected (simulated). Your ready money pays out January 1." }),
+      noLink: s.aff !== "approved" && !Object.values(s.prq).includes("approved"), hasLinkRow: s.aff === "approved",
+      linkNote: s.removed ? "Removed by Amy on December 4. What you earned before still pays." : s.paused ? "Paused by Amy. What you earned before still pays." : "kahana.io/h/first-novel?via=priya",
+      noSales: s.sales.length === 0, saleRows
+    };
+  }
+}
+</script>
+</body>
+</html>
