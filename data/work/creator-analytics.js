@@ -16,7 +16,7 @@ module.exports = {
   liveLabel: 'Open creator analytics',
   heroDemo: 'CreatorAnalyticsStudioDemo',
   overviewLead:
-    'Creators get features and charts before they know what to measure, and most never move from zero to a first dollar. We designed Kahana analytics around four plain questions, separate personal earnings from library-wide pricing, and wired Ask Kahana so creators can ask in language, not dashboards. Period charts ship in Highcharts on React.',
+    'Creators get features and charts before they know what to measure, and most never move from zero to a first dollar. We designed Kahana analytics around four plain questions, separate personal earnings from library-wide pricing, and wired Ask Kahana so creators can ask in language, not dashboards. Period charts ship in Highcharts on React. The same job on a streaming platform is turning plays, audience demographics, and monetization into clear next steps for artists.',
   challenge:
     'Marketplace creators stall when analytics assume they already know what to chart. Having a hub is not the same as earning from it. We needed surfaces that answer “is anyone seeing this?”, “is it earning?”, “what should I charge?”, and “what do I do next?”, without forcing a first-time creator into Mixpanel.',
   toc: [

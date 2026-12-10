@@ -8,9 +8,9 @@ module.exports = {
   seoTitle: 'Recommendation engine | Adam Kershner | Kahana',
   seoDescription:
     'For You is a ranking you can inspect and tune. We measured where it falls short, and say clearly what has not shipped yet.',
-  role: 'Founder',
+  role: 'Lead Product Designer',
   years: '2025–2026',
-  scope: 'Product, discovery, research',
+  scope: 'Strategy, design, discovery, research',
   portfolioBackHref: '/portfolio/adam-kershner',
   liveHref: 'https://kahana.io/library?tab=for-you',
   liveLabel: 'Open For You on Kahana',

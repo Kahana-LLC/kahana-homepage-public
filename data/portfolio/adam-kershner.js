@@ -71,8 +71,8 @@ module.exports = {
       blurb:
         'Page reactions, spoiler covers, and clubs people can start and run, from one reader’s gasp to a product surface.',
       years: '2025–2026',
-      role: 'Founder',
-      scope: 'Product, community, 0→1',
+      role: 'Lead Product Designer',
+      scope: 'Strategy, design, community, 0→1',
       readMinutes: 12,
     },
     {
@@ -86,8 +86,8 @@ module.exports = {
       blurb:
         'Connect, seat licenses, and the trust layer around paid hubs, from a publisher’s leak worry to shipping fast.',
       years: '2025–2026',
-      role: 'Founder',
-      scope: 'Product, security, monetization',
+      role: 'Lead Product Designer',
+      scope: 'Strategy, design, security, monetization',
       readMinutes: 12,
     },
     {
@@ -101,8 +101,8 @@ module.exports = {
       blurb:
         'How For You and Library discovery evolved from real reader taste: ranking you can inspect, not a black box.',
       years: '2025–2026',
-      role: 'Founder',
-      scope: 'Product, discovery, research',
+      role: 'Lead Product Designer',
+      scope: 'Strategy, design, discovery, research',
       readMinutes: 14,
     },
   ],

@@ -8,9 +8,9 @@ module.exports = {
   seoTitle: 'Book clubs built to last forever | Adam Kershner | Kahana',
   seoDescription:
     'Page reactions, spoiler covers, and clubs people can start and run, from one reader’s gasp to a product surface.',
-  role: 'Founder',
+  role: 'Lead Product Designer',
   years: '2025–2026',
-  scope: 'Product, community, 0→1',
+  scope: 'Strategy, design, community, 0→1',
   portfolioBackHref: '/portfolio/adam-kershner',
   liveHref: 'https://kahana.io/clubs',
   liveLabel: 'Open clubs on Kahana',

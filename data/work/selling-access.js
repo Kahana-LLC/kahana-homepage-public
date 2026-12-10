@@ -8,9 +8,9 @@ module.exports = {
   seoTitle: 'Selling access securely | Adam Kershner | Kahana',
   seoDescription:
     'From a publisher’s leak worry to seat licenses and Connect paywalls: access-based delivery tested before release.',
-  role: 'Founder',
+  role: 'Lead Product Designer',
   years: '2025–2026',
-  scope: 'Product, security, monetization',
+  scope: 'Strategy, design, security, monetization',
   portfolioBackHref: '/portfolio/adam-kershner',
   liveHref: 'https://kahana.io',
   liveLabel: 'Explore Kahana',
