@@ -102,6 +102,8 @@ function pathPreservePrefixes(origins) {
     { prefix: '/use-cases', origin: origins.about },
     { prefix: '/features', origin: origins.about },
     { prefix: '/for', origin: origins.about },
+    { prefix: '/portfolio', origin: origins.about },
+    { prefix: '/work', origin: origins.about },
     // /contact stays on apex — do not send to about
     { prefix: '/support', origin: origins.help },
     { prefix: '/community', origin: origins.help },

@@ -1,4 +1,5 @@
 import Image from 'next/image';
+import Link from 'next/link';
 import { FaLinkedin } from 'react-icons/fa';
 
 // Default avatar placeholder
@@ -22,9 +23,18 @@ export function AuthorHeader({ author, imageClassName, index }) {
         />
       </div>
       <div className="flex items-center gap-1.5">
-        <span className="text-sm font-medium text-oasis-green-800">
-          {author.name}
-        </span>
+        {author.portfolioHref ? (
+          <Link
+            href={author.portfolioHref}
+            className="text-sm font-medium text-oasis-green-800 hover:underline"
+          >
+            {author.name}
+          </Link>
+        ) : (
+          <span className="text-sm font-medium text-oasis-green-800">
+            {author.name}
+          </span>
+        )}
         {author.linkedinProfile && (
           <a 
             href={author.linkedinProfile}
@@ -105,9 +115,18 @@ export function AuthorBioCard({ author, imageClassName, index }) {
         </div>
         <div className="flex-1">
           <div className="flex items-center gap-2 mb-2">
-            <span className="font-bold text-lg text-oasis-green-800">
-              {author.name}
-            </span>
+            {author.portfolioHref ? (
+              <Link
+                href={author.portfolioHref}
+                className="font-bold text-lg text-oasis-green-800 hover:underline"
+              >
+                {author.name}
+              </Link>
+            ) : (
+              <span className="font-bold text-lg text-oasis-green-800">
+                {author.name}
+              </span>
+            )}
             {author.linkedinProfile && (
               <a 
                 href={author.linkedinProfile}
@@ -130,6 +149,16 @@ export function AuthorBioCard({ author, imageClassName, index }) {
               {author.bio}
             </p>
           )}
+          {author.portfolioHref ? (
+            <p className="mt-3">
+              <Link
+                href={author.portfolioHref}
+                className="text-sm font-semibold text-oasis-green-700 hover:underline"
+              >
+                View portfolio →
+              </Link>
+            </p>
+          ) : null}
         </div>
       </div>
     </div>

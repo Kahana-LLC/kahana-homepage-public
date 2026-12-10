@@ -322,9 +322,12 @@ function AppContent({ Component, pageProps }) {
 
   const isBuyerGuide = router.pathname === '/buyers-guide' || router.pathname === '/enterprise-buyer-guide';
   const isLinktreePage = router.pathname === '/adam-kershner';
+  const isPortfolioPage = router.pathname.startsWith('/portfolio/');
+  const hideSiteNav = isLinktreePage || isPortfolioPage;
   const showProductHuntBanner =
     SHOW_PRODUCT_HUNT_BANNER &&
     !isLinktreePage &&
+    !isPortfolioPage &&
     isProductHuntCelebrationActive() &&
     isProductHuntGlobalBannerRoute(router.pathname);
   const needsDocsStyles =
@@ -346,8 +349,8 @@ function AppContent({ Component, pageProps }) {
           type={router.pathname === "/" ? "website" : "article"}
           skipCanonical
         />
-        <div style={{ zIndex: "100" }} className={`site-nav-wrapper h-16${isBuyerGuide ? ' buyer-guide-layout' : ''}${isLinktreePage ? ' hidden' : ''}`}>
-          {!isLinktreePage ? <NavbarDup /> : null}
+        <div style={{ zIndex: "100" }} className={`site-nav-wrapper h-16${isBuyerGuide ? ' buyer-guide-layout' : ''}${hideSiteNav ? ' hidden' : ''}`}>
+          {!hideSiteNav ? <NavbarDup /> : null}
         </div>
         <main
           className={`flex-grow${
@@ -358,8 +361,8 @@ function AppContent({ Component, pageProps }) {
         >
           <Component key={(router.asPath || "/").split("?")[0].split("#")[0]} {...pageProps} />
         </main>
-        {!isLinktreePage ? <Footer /> : null}
-        {!isLinktreePage ? <AffiliateNudge /> : null}
+        {!isLinktreePage && !isPortfolioPage ? <Footer /> : null}
+        {!isLinktreePage && !isPortfolioPage ? <AffiliateNudge /> : null}
         {showProductHuntBanner ? <GlobalBanner /> : null}
       </div>
       <ConsentErrorBoundary>

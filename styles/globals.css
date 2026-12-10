@@ -169,11 +169,33 @@ h6 {
 }
 
 /* High-contrast links (oasis green — matches secondary / outlined CTA label) */
-a:not(.no-underline):not(.mobile-link):not(.nav-link):not(.btn-primary):not(.btn-secondary):not(.btn-tertiary):not(.dropdown-link):not(.blog-card-link):not(.doc-card-link):not(.shared-cta-pill):not(.category-marquee__chip) {
+a:not(.no-underline):not(.mobile-link):not(.nav-link):not(.btn-primary):not(.btn-secondary):not(.btn-tertiary):not(.dropdown-link):not(.blog-card-link):not(.doc-card-link):not(.shared-cta-pill):not(.category-marquee__chip):not(.portfolio-cta) {
   color: var(--link-color) !important;
   text-decoration: underline !important;
   font-weight: bold !important;
   transition: color 0.2s;
+}
+
+/* Portfolio filled CTAs — keep light text on dark pills */
+a.portfolio-cta,
+a.portfolio-cta:hover,
+a.portfolio-cta:focus,
+a.portfolio-cta:visited {
+  color: #f7f3ea !important;
+  text-decoration: none !important;
+  font-weight: 600 !important;
+}
+button.portfolio-cta {
+  background-color: #3b2f1a !important;
+  color: #f7f3ea !important;
+  font-weight: 600 !important;
+  border: none !important;
+  border-radius: 9999px !important;
+  padding: 0.625rem 1rem !important;
+}
+button.portfolio-cta:hover {
+  background-color: #5a4630 !important;
+  color: #f7f3ea !important;
 }
 a:hover:not(.shared-cta-pill),
 a:focus:not(.shared-cta-pill) {
@@ -306,6 +328,383 @@ input[type="button"] {
   padding: 0.5rem 1.25rem;
   cursor: pointer;
   transition: background 0.2s;
+}
+
+/* Portfolio page chrome — beat the global olive button fill */
+button.portfolio-chrome-btn {
+  background-color: transparent !important;
+  color: inherit !important;
+  font-weight: 500 !important;
+  border: none !important;
+  border-radius: 0 !important;
+  padding: 0 !important;
+  box-shadow: none !important;
+}
+button.portfolio-chrome-btn:hover {
+  background-color: transparent !important;
+}
+
+button.portfolio-ghost-btn {
+  background-color: transparent !important;
+  color: #3b2f1a !important;
+  font-weight: 500 !important;
+  border: 1px solid rgba(59, 47, 26, 0.25) !important;
+  border-radius: 9999px !important;
+  padding: 0 !important;
+  box-shadow: none !important;
+}
+button.portfolio-ghost-btn:hover:not(:disabled) {
+  background-color: #ffffff !important;
+  border-color: #3b2f1a !important;
+}
+button.portfolio-icon-btn {
+  background-color: transparent !important;
+  color: #6b5c45 !important;
+  font-weight: 500 !important;
+  border: none !important;
+  border-radius: 0.375rem !important;
+  padding: 0.375rem !important;
+  box-shadow: none !important;
+}
+button.portfolio-icon-btn:hover {
+  background-color: #f7f3ea !important;
+  color: #3b2f1a !important;
+}
+
+/*
+ * Portfolio full-page snap.
+ * Site html uses overflow-x:hidden which breaks document-level scroll-snap,
+ * so portfolio owns a fixed full-viewport scroller instead.
+ */
+@media (min-width: 1024px) {
+  html.portfolio-doc-snap,
+  html.portfolio-doc-snap body {
+    overflow: hidden !important;
+  }
+
+  html.portfolio-doc-snap main.portfolio-snap-root {
+    position: fixed;
+    inset: 0;
+    z-index: 20;
+    display: block;
+    height: 100% !important;
+    min-height: 0 !important;
+    overflow-x: clip !important;
+    overflow-y: auto !important;
+    scroll-snap-type: y mandatory;
+    scroll-padding-top: 4.75rem;
+    overscroll-behavior-y: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  html.portfolio-doc-snap .portfolio-snap-panel {
+    box-sizing: border-box;
+    min-height: 100%;
+    overflow: visible;
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+  }
+
+  /*
+   * Work case studies: exactly one scrollport tall.
+   * Use 100dvh (not height:100% of #work) so each panel matches the
+   * fixed snap root and never leaves a sliver of the next study visible.
+   */
+  html.portfolio-doc-snap .portfolio-snap-panel-work {
+    box-sizing: border-box;
+    height: 100dvh;
+    min-height: 100dvh;
+    max-height: 100dvh;
+    overflow: hidden;
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+  }
+
+  /*
+   * Writings: fill the visible area under the fixed nav (scroll-padding-top)
+   * so justify-center lands on the true optical middle of the viewport.
+   */
+  html.portfolio-doc-snap .portfolio-writings-panel {
+    box-sizing: border-box;
+    height: calc(100dvh - 4.75rem);
+    min-height: calc(100dvh - 4.75rem);
+    max-height: calc(100dvh - 4.75rem);
+    overflow: hidden;
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+  }
+}
+
+/* Charles-style portfolio hero bento wall */
+.portfolio-hero-wall {
+  container-type: inline-size;
+  --u: calc(100cqw / 1272);
+  gap: calc(24 * var(--u));
+  /* Visible so phoenix linger glow / lift aren’t hard-cropped */
+  overflow: visible;
+}
+
+@media (max-width: 1023px) {
+  .portfolio-hero-wall {
+    --u: calc((100cqw - 28px) / 3 / 192);
+    aspect-ratio: auto !important;
+    grid-template-columns: repeat(3, 1fr) !important;
+    grid-template-rows: repeat(3, calc(33.3333cqw - 9.33333px)) !important;
+    gap: 14px !important;
+  }
+}
+
+/* Photo-backed Work wells + dense page mocks */
+.portfolio-ui-well-wash {
+  background:
+    linear-gradient(145deg, rgba(26, 24, 20, 0.55) 0%, rgba(26, 24, 20, 0.2) 45%, rgba(60, 88, 74, 0.45) 100%);
+}
+.portfolio-ui-well-wash[data-accent='analytics'] {
+  background:
+    linear-gradient(145deg, rgba(90, 40, 20, 0.55) 0%, rgba(26, 24, 20, 0.25) 40%, rgba(140, 70, 30, 0.5) 100%);
+}
+.portfolio-ui-well-wash[data-accent='clubs'] {
+  background:
+    linear-gradient(145deg, rgba(30, 50, 40, 0.55) 0%, rgba(26, 24, 20, 0.2) 40%, rgba(60, 88, 74, 0.55) 100%);
+}
+.portfolio-ui-well-wash[data-accent='monetization'] {
+  background:
+    linear-gradient(145deg, rgba(90, 70, 25, 0.55) 0%, rgba(26, 24, 20, 0.22) 40%, rgba(138, 102, 34, 0.5) 100%);
+}
+.portfolio-ui-well-wash[data-accent='discovery'] {
+  background:
+    linear-gradient(145deg, rgba(25, 55, 70, 0.5) 0%, rgba(26, 24, 20, 0.22) 40%, rgba(60, 88, 74, 0.48) 100%);
+}
+
+.portfolio-page-chrome-wash {
+  background: linear-gradient(90deg, rgba(26, 24, 20, 0.82), rgba(60, 88, 74, 0.72));
+}
+.portfolio-page-chrome-wash[data-accent='analytics'] {
+  background: linear-gradient(90deg, rgba(70, 32, 18, 0.88), rgba(120, 60, 28, 0.75));
+}
+.portfolio-page-chrome-wash[data-accent='clubs'] {
+  background: linear-gradient(90deg, rgba(28, 48, 40, 0.88), rgba(60, 88, 74, 0.78));
+}
+.portfolio-page-chrome-wash[data-accent='monetization'] {
+  background: linear-gradient(90deg, rgba(70, 55, 22, 0.88), rgba(138, 102, 34, 0.75));
+}
+.portfolio-page-chrome-wash[data-accent='discovery'] {
+  background: linear-gradient(90deg, rgba(22, 48, 58, 0.88), rgba(45, 90, 100, 0.72));
+}
+
+.portfolio-page-mock {
+  box-shadow: inset 0 0 0 1px rgba(59, 47, 26, 0.06);
+}
+
+@keyframes portfolio-flight-plane {
+  0% {
+    left: 0%;
+    top: 60%;
+    opacity: 0;
+    transform: translate(-50%, -50%) rotate(10deg);
+  }
+  10% {
+    opacity: 1;
+  }
+  50% {
+    top: 15%;
+  }
+  90% {
+    opacity: 1;
+  }
+  100% {
+    left: 100%;
+    top: 60%;
+    opacity: 0;
+    transform: translate(-50%, -50%) rotate(22deg);
+  }
+}
+
+.portfolio-flight-plane {
+  animation: portfolio-flight-plane 5s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .portfolio-flight-plane {
+    animation: none !important;
+    left: 68%;
+    top: 28%;
+    opacity: 1;
+    transform: translate(-50%, -50%) rotate(16deg);
+  }
+}
+
+@keyframes portfolio-live-pulse {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+    box-shadow: 0 0 0 0 rgba(139, 165, 0, 0.55);
+  }
+  50% {
+    opacity: 0.75;
+    transform: scale(1.15);
+    box-shadow: 0 0 0 4px rgba(139, 165, 0, 0);
+  }
+}
+
+.portfolio-live-pulse {
+  animation: portfolio-live-pulse 1.8s ease-in-out infinite;
+}
+
+@keyframes portfolio-cta-shimmer {
+  0% {
+    background-position: 120% 0;
+  }
+  100% {
+    background-position: -120% 0;
+  }
+}
+
+.portfolio-cta-shimmer:not(.portfolio-cta-shimmer--off)::after {
+  content: '';
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    105deg,
+    transparent 35%,
+    rgba(252, 221, 159, 0.28) 50%,
+    transparent 65%
+  );
+  background-size: 220% 100%;
+  animation: portfolio-cta-shimmer 2.8s ease-in-out infinite;
+}
+
+@keyframes portfolio-bar-shimmer {
+  0%,
+  100% {
+    filter: brightness(1);
+  }
+  50% {
+    filter: brightness(1.18);
+  }
+}
+
+.portfolio-bar-shimmer {
+  animation: portfolio-bar-shimmer 2.4s ease-in-out infinite;
+}
+
+@keyframes portfolio-btn-glow {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgba(138, 102, 34, 0.28);
+  }
+  50% {
+    box-shadow: 0 0 0 4px rgba(138, 102, 34, 0.12), 0 0 14px rgba(252, 221, 159, 0.35);
+  }
+}
+
+.portfolio-btn-glow {
+  animation: portfolio-btn-glow 2.2s ease-in-out infinite;
+}
+
+@keyframes portfolio-ambient-breathe {
+  0%,
+  100% {
+    transform: translateY(0);
+    box-shadow: 0 0 0 rgba(59, 47, 26, 0);
+  }
+  50% {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 16px rgba(59, 47, 26, 0.06);
+  }
+}
+
+.portfolio-ambient-breathe {
+  animation: portfolio-ambient-breathe 3.4s ease-in-out infinite;
+}
+
+@keyframes portfolio-stat-tick {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  45% {
+    opacity: 0.72;
+  }
+  55% {
+    opacity: 1;
+  }
+}
+
+.portfolio-stat-tick {
+  animation: portfolio-stat-tick 2.4s ease-in-out infinite;
+}
+
+@keyframes portfolio-kpi-crown {
+  0% {
+    opacity: 0;
+    transform: translateY(4px) scale(0.72);
+  }
+  55% {
+    opacity: 1;
+    transform: translateY(0) scale(1.08);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.portfolio-kpi-crown {
+  animation: portfolio-kpi-crown 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes portfolio-typing-caret {
+  0%,
+  45% {
+    opacity: 1;
+  }
+  50%,
+  100% {
+    opacity: 0;
+  }
+}
+
+.portfolio-typing-caret {
+  display: inline-block;
+  width: 0.45em;
+  margin-left: 1px;
+  border-right: 1.5px solid currentColor;
+  animation: portfolio-typing-caret 0.9s steps(1) infinite;
+  vertical-align: -0.05em;
+}
+
+@keyframes portfolio-reaction-pulse {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.18);
+  }
+}
+
+/* Scale the glyph only — parent wells use overflow:hidden and clip button transforms */
+.portfolio-reaction-pulse {
+  display: inline-block;
+  transform-origin: center;
+  animation: portfolio-reaction-pulse 1.2s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .portfolio-live-pulse,
+  .portfolio-cta-shimmer:not(.portfolio-cta-shimmer--off)::after,
+  .portfolio-bar-shimmer,
+  .portfolio-btn-glow,
+  .portfolio-ambient-breathe,
+  .portfolio-stat-tick,
+  .portfolio-kpi-crown,
+  .portfolio-typing-caret,
+  .portfolio-reaction-pulse {
+    animation: none !important;
+  }
 }
 
 /* AI indexing mock on /ai-content-safety — beat global olive fill */

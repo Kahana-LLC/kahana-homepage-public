@@ -72,6 +72,8 @@ function absoluteCorporateUrl(path = '/') {
     '/use-cases',
     '/features',
     '/for',
+    '/portfolio',
+    '/work',
     '/testimonials',
     '/privacy-policy',
     '/terms-and-conditions',

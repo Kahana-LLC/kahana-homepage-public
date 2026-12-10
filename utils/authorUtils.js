@@ -45,6 +45,29 @@ function getAuthorHeadshot(authorName) {
   }
 }
 
+function withPortfolioFields(author, fallbackName) {
+  const portfolioSlug = author?.portfolioSlug || null;
+  return {
+    ...author,
+    portfolioSlug,
+    portfolioHref: portfolioSlug ? `/portfolio/${portfolioSlug}` : null,
+    avatar:
+      typeof author?.avatar === "string"
+        ? author.avatar
+        : author?.avatar?.default || getAuthorHeadshot(fallbackName || author?.name),
+  };
+}
+
+const unknownAuthor = (name, extras = {}) => ({
+  name,
+  role: extras.role || "Unknown",
+  bio: extras.bio || "",
+  linkedinProfile: extras.linkedinProfile || null,
+  portfolioSlug: null,
+  portfolioHref: null,
+  avatar: DEFAULT_AVATAR,
+});
+
 const getAuthorDetails = (authorNames) => {
   if (!authorNames) return [];
 
@@ -58,49 +81,17 @@ const getAuthorDetails = (authorNames) => {
     ) {
       const author = authors[authorNames.name];
       if (!author) {
-        return [
-          {
-            name: authorNames.name,
-            role: authorNames.role || "Unknown",
-            bio: authorNames.bio || "",
-            linkedinProfile: authorNames.linkedinProfile || null,
-            avatar: DEFAULT_AVATAR,
-          },
-        ];
+        return [unknownAuthor(authorNames.name, authorNames)];
       }
-      return [
-        {
-          ...author,
-          avatar:
-            typeof author.avatar === "string"
-              ? author.avatar
-              : author.avatar?.default || getAuthorHeadshot(authorNames.name),
-        },
-      ];
+      return [withPortfolioFields(author, authorNames.name)];
     }
     // If it's a string, treat it as a single author name
     if (typeof authorNames === "string") {
       const author = authors[authorNames];
       if (!author) {
-        return [
-          {
-            name: authorNames,
-            role: "Unknown",
-            bio: "",
-            linkedinProfile: null,
-            avatar: DEFAULT_AVATAR,
-          },
-        ];
+        return [unknownAuthor(authorNames)];
       }
-      return [
-        {
-          ...author,
-          avatar:
-            typeof author.avatar === "string"
-              ? author.avatar
-              : author.avatar?.default || getAuthorHeadshot(authorNames),
-        },
-      ];
+      return [withPortfolioFields(author, authorNames)];
     }
     return [];
   }
@@ -113,43 +104,18 @@ const getAuthorDetails = (authorNames) => {
         if (nameOrObject.name) {
           const author = authors[nameOrObject.name];
           if (!author) {
-            return {
-              name: nameOrObject.name,
-              role: nameOrObject.role || "Unknown",
-              bio: nameOrObject.bio || "",
-              linkedinProfile: nameOrObject.linkedinProfile || null,
-              avatar: DEFAULT_AVATAR,
-            };
+            return unknownAuthor(nameOrObject.name, nameOrObject);
           }
-          return {
-            ...author,
-            avatar:
-              typeof author.avatar === "string"
-                ? author.avatar
-                : author.avatar?.default ||
-                  getAuthorHeadshot(nameOrObject.name),
-          };
+          return withPortfolioFields(author, nameOrObject.name);
         }
         // If no name property, try to use the object itself as a name
         const name = Object.values(nameOrObject)[0];
         if (typeof name === "string") {
           const author = authors[name];
           if (!author) {
-            return {
-              name,
-              role: "Unknown",
-              bio: "",
-              linkedinProfile: null,
-              avatar: DEFAULT_AVATAR,
-            };
+            return unknownAuthor(name);
           }
-          return {
-            ...author,
-            avatar:
-              typeof author.avatar === "string"
-                ? author.avatar
-                : author.avatar?.default || getAuthorHeadshot(name),
-          };
+          return withPortfolioFields(author, name);
         }
         return null;
       }
@@ -158,21 +124,9 @@ const getAuthorDetails = (authorNames) => {
       const name = nameOrObject;
       const author = authors[name];
       if (!author) {
-        return {
-          name,
-          role: "Unknown",
-          bio: "",
-          linkedinProfile: null,
-          avatar: DEFAULT_AVATAR,
-        };
+        return unknownAuthor(name);
       }
-      return {
-        ...author,
-        avatar:
-          typeof author.avatar === "string"
-            ? author.avatar
-            : author.avatar?.default || getAuthorHeadshot(name),
-      };
+      return withPortfolioFields(author, name);
     })
     .filter(Boolean); // Remove any null entries
 };
