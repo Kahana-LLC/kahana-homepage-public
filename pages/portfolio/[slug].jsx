@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
+import { AnimatePresence, LayoutGroup, motion, useReducedMotion } from 'framer-motion';
 import SEO from '../../components/SEO';
 import KahanaIcon from '../../components/KahanaIcon';
 import CaseStudyBubbleStage from '../../components/portfolio/CaseStudyBubbleStage';
@@ -167,13 +168,13 @@ function PortfolioContactMenu({ portfolio, open, onClose, onCopyEmail, copied, r
   );
 }
 
-/** Play strip: one expanded focus slot; neighbors stay condensed. */
+/** Play strip: focus photo sizes to its natural aspect; neighbors fill leftover width. */
 const PLAY_CARD_HEIGHT = 420;
-const PLAY_WINDOW = 5;
-const PLAY_ACTIVE_GROW = 4.6;
-const PLAY_CONDENSED_GROW = 1;
+const PLAY_GAP_PX = 12;
+const PLAY_MIN_CONDENSED = 72;
+const PLAY_DEFAULT_ASPECT = 0.72;
 
-function playWindowIndices(activeIndex, total, windowSize = PLAY_WINDOW) {
+function playWindowIndices(activeIndex, total, windowSize) {
   if (total <= 0) return [];
   const size = Math.min(windowSize, total);
   const half = Math.floor(size / 2);
@@ -183,7 +184,11 @@ function playWindowIndices(activeIndex, total, windowSize = PLAY_WINDOW) {
 }
 
 function PlayGalleryCarousel({ photos, intro }) {
+  const reduceMotion = useReducedMotion();
   const [activeIndex, setActiveIndex] = useState(0);
+  const [aspects, setAspects] = useState({});
+  const [stripSize, setStripSize] = useState({ width: 0, height: PLAY_CARD_HEIGHT });
+  const stripRef = useRef(null);
   const total = photos?.length || 0;
 
   useEffect(() => {
@@ -191,13 +196,79 @@ function PlayGalleryCarousel({ photos, intro }) {
     setActiveIndex((current) => ((current % total) + total) % total);
   }, [total]);
 
+  useEffect(() => {
+    const el = stripRef.current;
+    if (!el || typeof ResizeObserver === 'undefined') return undefined;
+    const measure = () => {
+      setStripSize({ width: el.clientWidth, height: el.clientHeight || PLAY_CARD_HEIGHT });
+    };
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+
   if (!photos?.length) return null;
 
   const step = (delta) => {
     setActiveIndex((current) => (current + delta + total) % total);
   };
 
-  const windowIndices = playWindowIndices(activeIndex, total);
+  const rememberAspect = (index, img) => {
+    if (!img?.naturalWidth || !img?.naturalHeight) return;
+    const next = img.naturalWidth / img.naturalHeight;
+    setAspects((prev) => (prev[index] === next ? prev : { ...prev, [index]: next }));
+  };
+
+  const stripWidth = stripSize.width;
+  const stripHeight = stripSize.height || PLAY_CARD_HEIGHT;
+  const activeAspect = aspects[activeIndex] || PLAY_DEFAULT_ASPECT;
+  const idealActiveWidth = stripHeight * activeAspect;
+
+  let condensedCount = Math.min(4, Math.max(2, total - 1));
+  let activeWidth = idealActiveWidth;
+  let condensedWidth = PLAY_MIN_CONDENSED;
+
+  if (stripWidth > 0) {
+    const gapsFor = (count) => Math.max(0, count) * PLAY_GAP_PX;
+    let placed = false;
+    // Prefer natural focus width; pull in as many neighbors as leftover allows.
+    for (let n = Math.min(total - 1, 8); n >= 2; n -= 1) {
+      const gaps = gapsFor(n);
+      const leftover = stripWidth - idealActiveWidth - gaps;
+      if (leftover >= n * PLAY_MIN_CONDENSED) {
+        condensedCount = n;
+        activeWidth = idealActiveWidth;
+        condensedWidth = leftover / n;
+        placed = true;
+        break;
+      }
+    }
+    if (!placed) {
+      condensedCount = Math.min(total - 1, 2);
+      const gaps = gapsFor(condensedCount);
+      activeWidth = Math.max(
+        stripHeight * 0.5,
+        stripWidth - condensedCount * PLAY_MIN_CONDENSED - gaps,
+      );
+      condensedWidth =
+        condensedCount > 0
+          ? Math.max(PLAY_MIN_CONDENSED, (stripWidth - activeWidth - gaps) / condensedCount)
+          : PLAY_MIN_CONDENSED;
+    }
+  }
+
+  const windowSize = Math.min(total, condensedCount + 1);
+  const windowIndices = playWindowIndices(activeIndex, total, windowSize);
+
+  const shiftTransition = reduceMotion
+    ? { duration: 0 }
+    : {
+        layout: { type: 'spring', stiffness: 240, damping: 30, mass: 0.85 },
+        width: { type: 'spring', stiffness: 240, damping: 30, mass: 0.85 },
+        opacity: { duration: 0.35, ease: [0.22, 1, 0.36, 1] },
+        scale: { type: 'spring', stiffness: 260, damping: 28 },
+      };
 
   return (
     <>
@@ -213,87 +284,95 @@ function PlayGalleryCarousel({ photos, intro }) {
             <p className="mt-2 text-base leading-relaxed text-[#6B5C45]">{intro}</p>
           ) : null}
         </div>
-        <div className="flex shrink-0 items-center gap-3 self-end sm:self-start sm:pt-1">
-          <span className="hidden text-xs tabular-nums text-[#8A6622] sm:inline">
-            {activeIndex + 1} / {total}
-          </span>
-          <div className="flex gap-2">
-            <button
-              type="button"
-              aria-label="Previous photo"
-              onClick={() => step(-1)}
-              className="portfolio-ghost-btn inline-flex h-10 w-10 items-center justify-center rounded-full border border-[#3B2F1A]/25 text-[#3B2F1A] transition hover:border-[#3B2F1A] hover:bg-white"
-            >
-              <span aria-hidden className="text-lg leading-none">
-                ←
-              </span>
-            </button>
-            <button
-              type="button"
-              aria-label="Next photo"
-              onClick={() => step(1)}
-              className="portfolio-ghost-btn inline-flex h-10 w-10 items-center justify-center rounded-full border border-[#3B2F1A]/25 text-[#3B2F1A] transition hover:border-[#3B2F1A] hover:bg-white"
-            >
-              <span aria-hidden className="text-lg leading-none">
-                →
-              </span>
-            </button>
-          </div>
+        <div className="flex shrink-0 items-center gap-2 self-end sm:self-start sm:pt-1">
+          <button
+            type="button"
+            aria-label="Previous photo"
+            onClick={() => step(-1)}
+            className="portfolio-ghost-btn inline-flex h-10 w-10 items-center justify-center rounded-full border border-[#3B2F1A]/25 text-[#3B2F1A] transition hover:border-[#3B2F1A] hover:bg-white"
+          >
+            <span aria-hidden className="text-lg leading-none">
+              ←
+            </span>
+          </button>
+          <button
+            type="button"
+            aria-label="Next photo"
+            onClick={() => step(1)}
+            className="portfolio-ghost-btn inline-flex h-10 w-10 items-center justify-center rounded-full border border-[#3B2F1A]/25 text-[#3B2F1A] transition hover:border-[#3B2F1A] hover:bg-white"
+          >
+            <span aria-hidden className="text-lg leading-none">
+              →
+            </span>
+          </button>
         </div>
       </div>
 
-      <div
-        className="mt-8 flex w-full items-stretch gap-2 sm:gap-3"
-        style={{ height: `min(70vw, ${PLAY_CARD_HEIGHT}px)` }}
-        role="list"
-        aria-label="Play photos"
-      >
-        {windowIndices.map((photoIndex) => {
-          const photo = photos[photoIndex];
-          const isActive = photoIndex === activeIndex;
-          return (
-            <button
-              key={photoIndex}
-              type="button"
-              role="listitem"
-              aria-current={isActive ? 'true' : undefined}
-              aria-label={
-                isActive
-                  ? photo.alt || `Photo ${photoIndex + 1}`
-                  : `Show ${photo.alt || `photo ${photoIndex + 1}`}`
-              }
-              onClick={() => setActiveIndex(photoIndex)}
-              className={`group relative h-full min-w-0 overflow-hidden rounded-[1.35rem] border border-[#E8DFC6] bg-[#EFE8D8] text-left shadow-sm transition-[flex-grow,box-shadow,transform] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#8A6622] ${
-                isActive
-                  ? 'shadow-[0_18px_44px_rgba(59,47,26,0.14)]'
-                  : 'hover:-translate-y-0.5 hover:shadow-[0_14px_32px_rgba(59,47,26,0.12)]'
-              }`}
-              style={{
-                flexGrow: isActive ? PLAY_ACTIVE_GROW : PLAY_CONDENSED_GROW,
-                flexShrink: 1,
-                flexBasis: 0,
-              }}
-            >
-              <Image
-                src={photo.src}
-                alt={photo.alt || ''}
-                fill
-                className={`transition duration-500 ${
-                  isActive
-                    ? 'object-contain object-center'
-                    : 'object-cover object-center group-hover:scale-[1.03]'
-                }`}
-                sizes={
-                  isActive
-                    ? '(max-width: 640px) 70vw, 55vw'
-                    : '(max-width: 640px) 18vw, 12vw'
-                }
-                priority={isActive}
-              />
-            </button>
-          );
-        })}
-      </div>
+      <LayoutGroup id="portfolio-play-strip">
+        <motion.div
+          ref={stripRef}
+          layout
+          className="mt-8 flex w-full items-stretch overflow-hidden"
+          style={{ height: `min(70vw, ${PLAY_CARD_HEIGHT}px)`, gap: PLAY_GAP_PX }}
+          role="list"
+          aria-label="Play photos"
+        >
+          <AnimatePresence initial={false} mode="popLayout">
+            {windowIndices.map((photoIndex) => {
+              const photo = photos[photoIndex];
+              const isActive = photoIndex === activeIndex;
+              const width = Math.max(
+                PLAY_MIN_CONDENSED,
+                (isActive ? activeWidth : condensedWidth) || PLAY_MIN_CONDENSED,
+              );
+              return (
+                <motion.button
+                  key={photoIndex}
+                  type="button"
+                  role="listitem"
+                  layout
+                  initial={reduceMotion ? false : { opacity: 0, scale: 0.94 }}
+                  animate={{
+                    opacity: 1,
+                    scale: 1,
+                    width,
+                    boxShadow: isActive
+                      ? '0 18px 44px rgba(59,47,26,0.14)'
+                      : '0 1px 2px rgba(59,47,26,0.04)',
+                  }}
+                  exit={reduceMotion ? undefined : { opacity: 0, scale: 0.94 }}
+                  transition={shiftTransition}
+                  aria-current={isActive ? 'true' : undefined}
+                  aria-label={
+                    isActive
+                      ? photo.alt || `Photo ${photoIndex + 1}`
+                      : `Show ${photo.alt || `photo ${photoIndex + 1}`}`
+                  }
+                  onClick={() => setActiveIndex(photoIndex)}
+                  className="group relative h-full shrink-0 overflow-hidden rounded-[1.35rem] border border-[#E8DFC6] bg-[#E4DFD4] text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#8A6622]"
+                  whileHover={
+                    reduceMotion || isActive
+                      ? undefined
+                      : { y: -2, boxShadow: '0 14px 32px rgba(59,47,26,0.12)' }
+                  }
+                >
+                  <Image
+                    src={photo.src}
+                    alt={photo.alt || ''}
+                    fill
+                    className="object-cover object-center transition duration-500 group-hover:scale-[1.03]"
+                    sizes={
+                      isActive ? '(max-width: 640px) 55vw, 40vw' : '(max-width: 640px) 20vw, 12vw'
+                    }
+                    priority={isActive}
+                    onLoadingComplete={(img) => rememberAspect(photoIndex, img)}
+                  />
+                </motion.button>
+              );
+            })}
+          </AnimatePresence>
+        </motion.div>
+      </LayoutGroup>
     </>
   );
 }
