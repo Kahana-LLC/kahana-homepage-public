@@ -148,7 +148,7 @@ module.exports = {
       years: '2019 – Present',
       location: 'New York City',
       summary:
-        'End-to-end product for creators: strategy, design, research, and frontend. Design system, creator analytics (Highcharts), monetization, recommendations, and content security; customer tickets through to production.',
+        'End-to-end product for creators: strategy, design, research, and frontend. Creator analytics (Highcharts), Ask Kahana / in-product AI agents, For You recommendations, Advantage security for paid hubs, and a scalable design system; customer tickets through to production.',
       shipped: [
         {
           period: 'Dec 2026',
