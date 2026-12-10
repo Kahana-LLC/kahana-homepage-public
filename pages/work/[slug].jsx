@@ -8,6 +8,7 @@ import FeatureMapBoard from '../../components/work/FeatureMapBoard';
 import ExperienceTabs from '../../components/work/ExperienceTabs';
 import AiWorkflowMap from '../../components/work/AiWorkflowMap';
 import WorkHero from '../../components/work/WorkHero';
+import BeforeAfterCompare from '../../components/work/BeforeAfterCompare';
 import { ABOUT_ORIGIN } from '../../config/site';
 import { getWorkCaseStudy, listWorkSlugs } from '../../data/work';
 
@@ -196,6 +197,20 @@ export default function WorkCaseStudyPage({ slug, post }) {
                   {work.challenge}
                 </p>
               </section>
+
+              {work.beforeAfter ? (
+                <section id="before-after" className="scroll-mt-8 border-t border-[#E8DFC6] pt-10">
+                  <SectionHeading>Before / After</SectionHeading>
+                  <div className="mt-5">
+                    <BeforeAfterCompare
+                      title={work.beforeAfter.title}
+                      before={work.beforeAfter.before}
+                      after={work.beforeAfter.after}
+                      craftNote={work.beforeAfter.craftNote}
+                    />
+                  </div>
+                </section>
+              ) : null}
 
               <section id="impact" className="scroll-mt-8 border-t border-[#E8DFC6] pt-10">
                 <SectionHeading>Impact</SectionHeading>

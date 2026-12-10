@@ -24,7 +24,9 @@ function useCountUp(target, enabled, durationMs = 900) {
 }
 
 function StatCell({ value, label, suffix, active }) {
-  const display = useCountUp(value, active);
+  const isNumeric = typeof value === 'number';
+  const counted = useCountUp(isNumeric ? value : 0, active && isNumeric);
+  const display = isNumeric ? counted : value;
   return (
     <div className="rounded-2xl border border-[#E8DFC6] bg-white/80 px-4 py-5 sm:px-5">
       <p className="font-bricolage text-4xl font-semibold tracking-tight text-[#3B2F1A] tabular-nums sm:text-5xl">

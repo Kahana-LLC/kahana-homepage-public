@@ -8,29 +8,6 @@ import { suggestNatureImageQuery, normalizeBlogCategories } from '../../utils/bl
 import { blogIndex } from '../../data/blog-index';
 import Breadcrumbs from '../../components/Breadcrumbs';
 import BlogBrowserComparison from '../../components/BlogBrowserComparison';
-import YtcReviewerCallout from '../../components/blog/YtcReviewerCallout';
-import CreatorAnalyticsDemo from '../../components/blog/case-studies/CreatorAnalyticsDemo';
-import CreatorPlatformDemo from '../../components/blog/case-studies/CreatorPlatformDemo';
-import MonetizationSecurityDemo from '../../components/blog/case-studies/MonetizationSecurityDemo';
-import CaseStudyToc from '../../components/blog/case-studies/CaseStudyToc';
-import AffiliateStudioDemo from '../../components/blog/case-studies/AffiliateStudioDemo';
-import AffiliateProgramDemo from '../../components/blog/case-studies/AffiliateProgramDemo';
-import HubSeatsDemo from '../../components/blog/case-studies/HubSeatsDemo';
-import ForYouDemo from '../../components/blog/case-studies/ForYouDemo';
-import LibraryPricingDemo from '../../components/blog/case-studies/LibraryPricingDemo';
-import CreatorAnalyticsStudioDemo from '../../components/blog/case-studies/CreatorAnalyticsStudioDemo';
-import CreatorThresholdPie from '../../components/blog/case-studies/CreatorThresholdPie';
-import KnowledgeGraphDemo from '../../components/blog/case-studies/KnowledgeGraphDemo';
-import SecurityGate from '../../components/blog/case-studies/SecurityGate';
-import StageFlow from '../../components/blog/case-studies/StageFlow';
-import SlackThankYou from '../../components/blog/case-studies/SlackThankYou';
-import CycleClock from '../../components/blog/case-studies/CycleClock';
-import ProcessBoard from '../../components/blog/case-studies/ProcessBoard';
-import CardBoard from '../../components/blog/case-studies/CardBoard';
-import ContributorTime from '../../components/blog/case-studies/ContributorTime';
-import { AssistantLauncherPreview, AssistantChatPreview } from '../../components/marketing/AssistantPreview';
-import AssistantGuideChat from '../../components/marketing/AssistantGuideChat';
-import AssistantTrainPreview from '../../components/marketing/AssistantTrainPreview';
 import ComparisonTable from '../../components/ComparisonTable';
 import BlogCard from '../../components/BlogCard';
 import KahanaCoverageChart from '../../components/KahanaCoverageChart';
@@ -41,6 +18,8 @@ import SocialShare from '../../components/SocialShare';
 import { trackBlogPageViewDirect } from '../../utils/directMixpanel';
 import { getBlogPostSeo, getBlogKeywords } from '../../utils/blogSeo';
 import { getBlogImageUrl } from '../../utils/blog-image-url';
+import { ABOUT_ORIGIN } from '../../config/site';
+import { parseHtmlWithComponents } from '../../utils/renderBlogContent';
 const { getAuthorDetails } = require('../../utils/authorUtils');
 
 const ARTICLE_LEAD_IMAGES = {
@@ -65,145 +44,6 @@ const ARTICLE_LEAD_IMAGES = {
     alt: 'A spiral of bright light',
   },
 };
-
-// Function to parse HTML content and convert component tags to React components
-function parseHtmlWithComponents(htmlContent) {
-  if (!htmlContent) return null;
-  
-  // Split content by component tags
-  const componentRegex = /<component name="([^"]+)"(?:\s+([^>]*))?\/>/g;
-  const parts = htmlContent.split(componentRegex);
-  
-  const elements = [];
-  let key = 0;
-  
-  for (let i = 0; i < parts.length; i += 3) {
-    // Add HTML content before component
-    if (parts[i]) {
-      elements.push(
-        <div 
-          key={key++} 
-          dangerouslySetInnerHTML={{ __html: parts[i] }} 
-        />
-      );
-    }
-    
-    // Add component if it exists
-    if (parts[i + 1]) {
-      const componentName = parts[i + 1];
-      const props = parts[i + 2] ? parseProps(parts[i + 2]) : {};
-      
-      switch (componentName) {
-        case 'BlogBrowserComparison':
-          elements.push(<BlogBrowserComparison key={key++} {...props} />);
-          break;
-        case 'ComparisonTable':
-        case 'MaterialComparisonTable':
-          elements.push(<ComparisonTable key={key++} {...props} />);
-          break;
-        case 'YtcReviewerCallout':
-          elements.push(<YtcReviewerCallout key={key++} {...props} />);
-          break;
-        case 'AssistantLauncherPreview':
-          elements.push(<AssistantLauncherPreview key={key++} />);
-          break;
-        case 'AssistantChatPreview':
-          elements.push(<AssistantChatPreview key={key++} />);
-          break;
-        case 'AssistantGuideChat':
-          elements.push(<AssistantGuideChat key={key++} />);
-          break;
-        case 'AssistantTrainPreview':
-          elements.push(<AssistantTrainPreview key={key++} />);
-          break;
-        case 'CreatorAnalyticsDemo':
-          elements.push(<CreatorAnalyticsDemo key={key++} />);
-          break;
-        case 'CreatorPlatformDemo':
-          elements.push(<CreatorPlatformDemo key={key++} />);
-          break;
-        case 'MonetizationSecurityDemo':
-          elements.push(<MonetizationSecurityDemo key={key++} />);
-          break;
-        case 'CaseStudyToc':
-          elements.push(<CaseStudyToc key={key++} />);
-          break;
-        case 'AffiliateStudioDemo':
-          elements.push(<AffiliateStudioDemo key={key++} />);
-          break;
-        case 'AffiliateProgramDemo':
-          elements.push(<AffiliateProgramDemo key={key++} />);
-          break;
-        case 'HubSeatsDemo':
-          elements.push(<HubSeatsDemo key={key++} />);
-          break;
-        case 'ForYouDemo':
-          elements.push(<ForYouDemo key={key++} />);
-          break;
-        case 'LibraryPricingDemo':
-          elements.push(<LibraryPricingDemo key={key++} />);
-          break;
-        case 'CreatorAnalyticsStudioDemo':
-          elements.push(<CreatorAnalyticsStudioDemo key={key++} />);
-          break;
-        case 'CreatorThresholdPie':
-          elements.push(<CreatorThresholdPie key={key++} />);
-          break;
-        case 'KnowledgeGraphDemo':
-          elements.push(<KnowledgeGraphDemo key={key++} />);
-          break;
-        case 'SecurityGate':
-          elements.push(<SecurityGate key={key++} />);
-          break;
-        case 'StageFlow':
-          elements.push(<StageFlow key={key++} />);
-          break;
-        case 'SlackThankYou':
-          elements.push(<SlackThankYou key={key++} />);
-          break;
-        case 'CycleClock':
-          elements.push(<CycleClock key={key++} />);
-          break;
-        case 'ProcessBoard':
-          elements.push(<ProcessBoard key={key++} />);
-          break;
-        case 'CardBoard':
-          elements.push(<CardBoard key={key++} />);
-          break;
-        case 'ContributorTime':
-          elements.push(<ContributorTime key={key++} />);
-          break;
-        default:
-          // If component not found, render as HTML
-          elements.push(
-            <div 
-              key={key++} 
-              dangerouslySetInnerHTML={{ 
-                __html: `<component name="${componentName}"${parts[i + 2] ? ' ' + parts[i + 2] : ''}/>` 
-              }} 
-            />
-          );
-      }
-    }
-  }
-  
-  return elements;
-}
-
-// Helper function to parse component props from string
-function parseProps(propsString) {
-  if (!propsString) return {};
-  
-  const props = {};
-  const propRegex = /(\w+)="([^"]*)"/g;
-  let match;
-  
-  while ((match = propRegex.exec(propsString)) !== null) {
-    props[match[1]] = match[2];
-  }
-  
-  return props;
-}
 
 function BlogHtmlBody({ content, emptyFallback = false }) {
   const rootRef = useRef(null);
@@ -440,7 +280,9 @@ export default function BlogPost({ post }) {
               author: hasAuthors ? postAuthors.map(author => ({
                 '@type': 'Person',
                 name: author.name,
-                url: author.linkedinProfile || '',
+                url: author.portfolioHref
+                  ? `${ABOUT_ORIGIN}${author.portfolioHref}`
+                  : author.linkedinProfile || '',
               })) : [],
               publisher: {
                 '@type': 'Organization',
@@ -491,11 +333,13 @@ export default function BlogPost({ post }) {
             {hasAuthors ? (
               <div className="mb-6 flex flex-wrap items-center gap-4 not-prose">
                 {postAuthors.map((author) => {
-                  const name = author.linkedinProfile ? (
+                  const profileHref = author.portfolioHref || author.linkedinProfile;
+                  const isExternal = Boolean(profileHref && !author.portfolioHref);
+                  const name = profileHref ? (
                     <a
-                      href={author.linkedinProfile}
-                      target="_blank"
-                      rel="noopener noreferrer"
+                      href={profileHref}
+                      target={isExternal ? '_blank' : undefined}
+                      rel={isExternal ? 'noopener noreferrer' : undefined}
                       className="font-semibold text-oasis-green-800 no-underline hover:underline"
                     >
                       {author.name}

@@ -9,7 +9,7 @@
 module.exports = {
   slug: 'adam-kershner',
   name: 'Adam Kershner',
-  role: 'Founder, Kahana',
+  role: 'Lead Product Designer & Founder, Kahana',
   location: 'New York, NY',
   timezone: 'America/New_York',
   /** Origin → destination shown beside the local clock */
@@ -34,14 +34,14 @@ module.exports = {
     'Founder of Kahana. Case studies on clubs, creator analytics, monetization, and recommendations, plus how to reach Adam.',
   headlineLead: "I'm ",
   headlineName: 'Adam Kershner',
-  headlineTail: ', a product designer focused on the creator economy',
-  subhead: 'Dedicated to building tools that help creators and artists turn their callings into careers',
+  headlineTail: ', a lead product designer focused on creator analytics and tools',
+  subhead: 'Building dashboards and workflows that help creators and artists grow their careers',
   affiliations: [],
   storyImage: '/assets/headshots/adam_kershner_heart.png',
   storyImageAlt: 'Adam Kershner making a heart shape with his hands',
   storyHubHref: 'https://kahana.io/hub/SnDqIjz2rS2R37SIOjwE?resource=4ePMg6gWCVW6k4PRCFJv',
   bio: [
-    'I’m a product designer and founder focused on the creator economy, building tools that help writers, artists, and serious readers own their work and grow without handing the file away. Kahana grew from the same habit: ship carefully, stay close to the work, and design for people who care about what they make.',
+    'I’m a lead product designer and founder focused on the creator economy. I turn dense creator data into clear analytics, pricing, and monetization tools for writers, artists, and serious readers. Kahana grew from the same habit: ship carefully, stay close to the work, and design for people who care about what they make.',
   ],
   /** @type {PortfolioCaseStudy[]} */
   caseStudies: [
@@ -55,9 +55,9 @@ module.exports = {
       image: '/images/success-stories/amy-hub-cover.png',
       blurb:
         'Period charts, sources, and what creators ask next: dashboards built for zero-to-one, not analyst theater.',
-      years: '2026',
-      role: 'Founder',
-      scope: 'Strategy, product, research',
+      years: '2025–2026',
+      role: 'Lead Product Designer',
+      scope: 'Strategy, design, research, frontend',
       readMinutes: 14,
     },
     {
@@ -148,7 +148,7 @@ module.exports = {
       years: '2019 – Present',
       location: 'New York City',
       summary:
-        'End-to-end product for creators: strategy, design, research, and frontend. Design system, creator analytics, recommendations, content security, communities, and monetization; customer tickets through to production.',
+        'End-to-end product for creators: strategy, design, research, and frontend. Design system, creator analytics (Highcharts), monetization, recommendations, and content security; customer tickets through to production.',
       shipped: [
         {
           period: 'Dec 2026',
