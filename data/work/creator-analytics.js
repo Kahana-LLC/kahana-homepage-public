@@ -16,7 +16,7 @@ module.exports = {
   liveLabel: 'Open creator analytics',
   heroDemo: 'CreatorAnalyticsStudioDemo',
   overviewLead:
-    'Creators get features and charts before they know what to measure, and most never move from zero to a first dollar. We designed Kahana analytics around four plain questions, separate personal earnings from library-wide pricing, and wired Ask Kahana so creators can ask in language, not dashboards. Period charts ship in Highcharts on React. The same job on a streaming platform is turning plays, audience demographics, and monetization into clear next steps for artists.',
+    'Kahana already has 6,687 users, paid subscribers, and creators such as Amy Wang and Kelsey Vetter earning revenue on the platform. Creator analytics is not the adoption story by itself; it is how we ship our own sales and pricing data back so earners can accelerate and everyone else can follow those paths. We designed the suite around four plain questions, separate personal earnings from library-wide pricing, and Ask Kahana for follow-ups in language, not Mixpanel. Period charts ship in Highcharts on React. The same job on a streaming platform is turning plays, audience demographics, and monetization into clear next steps for artists.',
   challenge:
     'Marketplace creators stall when analytics assume they already know what to chart. Having a hub is not the same as earning from it. We needed surfaces that answer “is anyone seeing this?”, “is it earning?”, “what should I charge?”, and “what do I do next?”, without forcing a first-time creator into Mixpanel.',
   toc: [
@@ -60,13 +60,13 @@ module.exports = {
   featureMapIntro:
     'Capabilities grouped the way creators ask, not the way databases are modeled.',
   impactStats: [
+    { value: '6,687', label: 'Kahana users (platform adoption)' },
     { value: 4, label: 'Creator questions the suite answers' },
     { value: 3, label: 'Analytics surfaces shipped or in flight' },
     { value: '110+', label: 'Countries with Kahana creators' },
-    { value: '6.7k+', label: 'Users on the platform (proxy scale)' },
   ],
   impactNote:
-    '110+ and 6.7k+ are platform scale context, not dashboard lift. We do not invent open-rate or revenue outcomes we have not measured yet. Instrumentation for dashboard opens, Ask Kahana use, and first view → first sale is next.',
+    '6,687 users, paid subscribers, and creators earning on Kahana (including Amy Wang and Kelsey Vetter) are the adoption and monetization proof for the product. Analytics is framed as acceleration on top of that: ship sales/pricing data back so earners grow faster and others can copy what worked. Dashboard open-rate instrumentation is next; we do not invent chart-lift KPIs.',
   measuringNext: [
     'Dashboard open rate after launch',
     'Ask Kahana use alongside charts',
@@ -159,12 +159,12 @@ module.exports = {
     challenge:
       'Creators get features and charts before they know what to measure. Most never move from zero to a first dollar or a clear audience signal.',
     impact:
-      'Before: no hub performance surface. After: views, earnings, library pricing, affiliates, and Ask Kahana in one studio, with Highcharts period charts and honest next-metric instrumentation instead of fake lift.',
+      'Platform proof first: 6,687 users, paid subscribers, and creators earning on Kahana. Analytics then accelerates that revenue and helps others follow successful creators, with Highcharts views/earnings, library pricing, affiliates, and Ask Kahana.',
     bullets: [
+      'Adoption and monetization precede the dashboard: people use Kahana and earn on it; analytics ships that signal back.',
       'Four creator questions: Is anyone seeing it? Is it earning? What should I charge? What do I do next?',
       'Separate personal earnings from library-wide price intelligence. New creators have no history to chart.',
-      'Affiliate program with open vs approval modes and transparent commission splits.',
-      'Honest results: platform scale context (110+ countries, 6.7k+ users) plus planned activation metrics, not invented KPI lifts.',
+      'Honest next: instrument how earners use the suite to grow further; do not invent chart-lift KPIs.',
     ],
   },
 };
