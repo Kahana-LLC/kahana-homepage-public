@@ -16,7 +16,7 @@ module.exports = {
   liveLabel: 'Open creator analytics',
   heroDemo: 'CreatorAnalyticsStudioDemo',
   overviewLead:
-    'Kahana has 6,707 users and paid subscribers, and creators have kept $30,783 from hub sales after Kahana’s 5% fee. Creator analytics ships that sales and pricing data back so earners can accelerate and everyone else can follow those paths. We designed the suite around four plain questions, separate personal earnings from library-wide pricing, and Ask Kahana for follow-ups in language, not Mixpanel. Period charts ship in Highcharts on React. The same job on a streaming platform is turning plays, audience demographics, and monetization into clear next steps for artists.',
+    'Kahana has 6,687 users and paid subscribers, and creators have kept $30,783 from hub sales after Kahana’s 5% fee. Creator analytics ships that sales and pricing data back so earners can accelerate and everyone else can follow those paths. We designed the suite around four plain questions, separate personal earnings from library-wide pricing, and Ask Kahana for follow-ups in language, not Mixpanel. Period charts ship in Highcharts on React. The same job on a streaming platform is turning plays, audience demographics, and monetization into clear next steps for artists.',
   challenge:
     'Marketplace creators stall when analytics assume they already know what to chart. Having a hub is not the same as earning from it. We needed surfaces that answer “is anyone seeing this?”, “is it earning?”, “what should I charge?”, and “what do I do next?”, without forcing a first-time creator into Mixpanel.',
   toc: [
@@ -60,13 +60,13 @@ module.exports = {
   featureMapIntro:
     'Capabilities grouped the way creators ask, not the way databases are modeled.',
   impactStats: [
-    { value: '6,707', label: 'Kahana users (platform adoption)' },
+    { value: '6,687', label: 'Kahana users (platform adoption)' },
     { value: '$30.8k', label: 'Kept by creators from hub sales' },
     { value: 4, label: 'Creator questions the suite answers' },
     { value: 211, label: 'Hub purchases counted in earnings' },
   ],
   impactNote:
-    'Totals match Kahana’s public company stats: creators kept $30,783.28 from 211 hub purchases after the 5% fee (purchases under $3 excluded; no creators named). Analytics ships that sales/pricing signal back so earners can grow faster and others can follow what worked. Dashboard open-rate instrumentation is next; we do not invent chart-lift KPIs.',
+    'Creators kept $30,783 from 211 hub purchases after the 5% fee (purchases under $3 excluded; no creators named). Analytics ships that sales/pricing signal back so earners can grow faster and others can follow what worked. Dashboard open-rate instrumentation is next; we do not invent chart-lift KPIs.',
   measuringNext: [
     'Dashboard open rate after launch',
     'Ask Kahana use alongside charts',
@@ -159,7 +159,7 @@ module.exports = {
     challenge:
       'Creators get features and charts before they know what to measure. Most never move from zero to a first dollar or a clear audience signal.',
     impact:
-      'Platform proof first: 6,707 users, paid subscribers, and $30,783 kept by creators from hub sales. Analytics then accelerates that revenue and helps others follow it, with Highcharts views/earnings, library pricing, affiliates, and Ask Kahana.',
+      'Platform proof first: 6,687 users, paid subscribers, and $30,783 kept by creators from hub sales. Analytics then accelerates that revenue and helps others follow it, with Highcharts views/earnings, library pricing, affiliates, and Ask Kahana.',
     bullets: [
       'Adoption and monetization precede the dashboard: people use Kahana and earn on it; analytics ships that signal back.',
       'Four creator questions: Is anyone seeing it? Is it earning? What should I charge? What do I do next?',
