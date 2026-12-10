@@ -627,7 +627,13 @@ export default function PortfolioPage({ slug }) {
         title={portfolio.seoTitle || `${portfolio.name} | Portfolio`}
         description={portfolio.seoDescription}
         url={canonical}
-        image={portfolio.avatar}
+        image={
+          portfolio.seoImage
+            ? `${ABOUT_ORIGIN}${portfolio.seoImage}`
+            : undefined
+        }
+        imageWidth={1200}
+        imageHeight={630}
       />
       <main className="portfolio-snap-root min-h-screen scroll-pt-[4.75rem] bg-[#F7F3EA] text-[#3B2F1A]">
         <nav

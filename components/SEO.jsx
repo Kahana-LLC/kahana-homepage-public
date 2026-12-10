@@ -27,6 +27,8 @@ const SEO = ({
   title = DEFAULT_SEO_TITLE,
   description = DEFAULT_SEO_DESCRIPTION,
   image = DEFAULT_OG_IMAGE,
+  imageWidth = null,
+  imageHeight = null,
   url = `${ABOUT_ORIGIN}/`,
   type = 'website',
   schema = null,
@@ -71,10 +73,16 @@ const SEO = ({
       <meta property="og:title" content={siteTitle} />
       <meta property="og:description" content={description} />
       <meta property="og:image" content={image} />
-      {image === DEFAULT_OG_IMAGE && (
+      {(image === DEFAULT_OG_IMAGE || (imageWidth && imageHeight)) && (
         <>
-          <meta property="og:image:width" content={String(DEFAULT_OG_IMAGE_WIDTH)} />
-          <meta property="og:image:height" content={String(DEFAULT_OG_IMAGE_HEIGHT)} />
+          <meta
+            property="og:image:width"
+            content={String(imageWidth || DEFAULT_OG_IMAGE_WIDTH)}
+          />
+          <meta
+            property="og:image:height"
+            content={String(imageHeight || DEFAULT_OG_IMAGE_HEIGHT)}
+          />
         </>
       )}
 

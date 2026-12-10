@@ -18,8 +18,8 @@ module.exports = {
     to: 'New York, NY',
     note: 'Currently moving to NYC',
   },
-  /** Used for SEO / Open Graph - not shown in the hero */
-  avatar: '/assets/headshots/adam_kershner_pool.jpg',
+  /** Open Graph / Twitter share card (1200×630) — portfolio branding, not a personal photo */
+  seoImage: '/assets/portfolio/adam-kershner-og.png',
   email: 'adam@kahana.io',
   linkedin: {
     label: '@adam-kershner',
@@ -27,7 +27,7 @@ module.exports = {
   },
   seoTitle: 'Adam Kershner | Portfolio | Kahana',
   seoDescription:
-    'Founder of Kahana. Case studies on clubs, creator analytics, monetization, and recommendations, plus how to reach Adam.',
+    'Adam Kershner’s portfolio: creator analytics, clubs, monetization, and recommendations case studies from Kahana.',
   headlineLead: "I'm ",
   headlineName: 'Adam Kershner',
   headlineTail: ', a lead product designer focused on creator analytics and tools',
