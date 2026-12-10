@@ -25,10 +25,6 @@ module.exports = {
     label: '@adam-kershner',
     href: 'https://www.linkedin.com/in/adam-kershner/',
   },
-  resume: {
-    label: 'Adam_Kershner_Resume.pdf',
-    href: '/assets/portfolio/Adam_Kershner_Resume.pdf',
-  },
   seoTitle: 'Adam Kershner | Portfolio | Kahana',
   seoDescription:
     'Founder of Kahana. Case studies on clubs, creator analytics, monetization, and recommendations, plus how to reach Adam.',
