@@ -323,11 +323,13 @@ function AppContent({ Component, pageProps }) {
   const isBuyerGuide = router.pathname === '/buyers-guide' || router.pathname === '/enterprise-buyer-guide';
   const isLinktreePage = router.pathname === '/adam-kershner';
   const isPortfolioPage = router.pathname.startsWith('/portfolio/');
-  const hideSiteNav = isLinktreePage || isPortfolioPage;
+  const isWorkCaseStudy = router.pathname.startsWith('/work/');
+  const hideSiteNav = isLinktreePage || isPortfolioPage || isWorkCaseStudy;
   const showProductHuntBanner =
     SHOW_PRODUCT_HUNT_BANNER &&
     !isLinktreePage &&
     !isPortfolioPage &&
+    !isWorkCaseStudy &&
     isProductHuntCelebrationActive() &&
     isProductHuntGlobalBannerRoute(router.pathname);
   const needsDocsStyles =
@@ -361,8 +363,8 @@ function AppContent({ Component, pageProps }) {
         >
           <Component key={(router.asPath || "/").split("?")[0].split("#")[0]} {...pageProps} />
         </main>
-        {!isLinktreePage && !isPortfolioPage ? <Footer /> : null}
-        {!isLinktreePage && !isPortfolioPage ? <AffiliateNudge /> : null}
+        {!isLinktreePage && !isPortfolioPage && !isWorkCaseStudy ? <Footer /> : null}
+        {!isLinktreePage && !isPortfolioPage && !isWorkCaseStudy ? <AffiliateNudge /> : null}
         {showProductHuntBanner ? <GlobalBanner /> : null}
       </div>
       <ConsentErrorBoundary>

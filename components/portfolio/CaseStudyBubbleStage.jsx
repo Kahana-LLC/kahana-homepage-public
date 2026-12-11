@@ -8,7 +8,7 @@ import { surfacesForKind } from './portfolioUiSurfaces';
  * Three named Kahana product-page wells (not Desktop / Mobile / Detail).
  * Photo-backed backgrounds + dense page mocks + soft focus auto-cycle.
  */
-export default function CaseStudyBubbleStage({ kind = 'analytics' }) {
+export default function CaseStudyBubbleStage({ kind = 'analytics', maxWells = 3 }) {
   const surfaces = surfacesForKind(kind);
   const reduceMotion = useReducedMotion();
   const [focused, setFocused] = useState(surfaces[0]?.pageId || 'a');
@@ -16,10 +16,33 @@ export default function CaseStudyBubbleStage({ kind = 'analytics' }) {
   const [hovering, setHovering] = useState(false);
   const [inView, setInView] = useState(false);
   const [lightboxOpen, setLightboxOpen] = useState(false);
+  const [wellCount, setWellCount] = useState(3);
   const rootRef = useRef(null);
 
+  const shown = surfaces.slice(0, wellCount);
   const demoName = demoNameForKind(kind, focused);
-  const focusedSurface = surfaces.find((s) => s.pageId === focused) || surfaces[0];
+  const focusedSurface = shown.find((s) => s.pageId === focused) || shown[0];
+
+  useEffect(() => {
+    const el = rootRef.current;
+    if (!el || typeof ResizeObserver === 'undefined') return undefined;
+    const measure = () => {
+      const width = el.clientWidth;
+      const fitted = width >= 420 ? 3 : width >= 260 ? 2 : 1;
+      const next = Math.min(maxWells, fitted);
+      setWellCount((prev) => (prev === next ? prev : next));
+    };
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [maxWells]);
+
+  useEffect(() => {
+    const ids = surfaces.slice(0, wellCount).map((s) => s.pageId);
+    if (!ids.length || ids.includes(focused)) return;
+    setFocused(ids[0]);
+  }, [surfaces, wellCount, focused]);
 
   useEffect(() => {
     const el = rootRef.current;
@@ -33,10 +56,10 @@ export default function CaseStudyBubbleStage({ kind = 'analytics' }) {
   }, []);
 
   useEffect(() => {
-    if (reduceMotion || userLocked || hovering || !inView || surfaces.length < 2) {
+    const ids = surfaces.slice(0, wellCount).map((s) => s.pageId);
+    if (reduceMotion || userLocked || hovering || !inView || ids.length < 2) {
       return undefined;
     }
-    const ids = surfaces.map((s) => s.pageId);
     const timer = window.setInterval(() => {
       setFocused((prev) => {
         const i = ids.indexOf(prev);
@@ -44,7 +67,7 @@ export default function CaseStudyBubbleStage({ kind = 'analytics' }) {
       });
     }, 4000);
     return () => window.clearInterval(timer);
-  }, [reduceMotion, userLocked, hovering, inView, surfaces]);
+  }, [reduceMotion, userLocked, hovering, inView, surfaces, wellCount]);
 
   const onWellClick = useCallback((pageId) => {
     setUserLocked(true);
@@ -54,13 +77,20 @@ export default function CaseStudyBubbleStage({ kind = 'analytics' }) {
   return (
     <div
       ref={rootRef}
-      className="relative grid h-full min-h-[320px] w-full grid-cols-1 gap-3 sm:min-h-[400px] sm:grid-cols-[1.45fr_0.85fr] sm:grid-rows-2 sm:gap-3.5 lg:min-h-0 lg:gap-4"
+      className={`relative grid h-full min-h-0 w-full gap-2 min-[480px]:gap-3 lg:gap-4 ${
+        wellCount === 1
+          ? 'grid-cols-1 grid-rows-1'
+          : wellCount === 2
+            ? 'grid-cols-[1.35fr_0.85fr] grid-rows-1'
+            : 'grid-cols-[1.35fr_0.85fr] grid-rows-2'
+      }`}
       onMouseEnter={() => setHovering(true)}
       onMouseLeave={() => setHovering(false)}
     >
-      {surfaces.map((surface, index) => {
+      {shown.map((surface, index) => {
         const isFocused = focused === surface.pageId;
-        const isPrimary = index === 0;
+        const isLead = index === 0;
+        const spanRows = isLead && wellCount > 2;
 
         return (
           <div
@@ -79,7 +109,7 @@ export default function CaseStudyBubbleStage({ kind = 'analytics' }) {
             aria-label={`${surface.label} preview`}
             data-accent={surface.accent}
             className={`portfolio-chrome-btn portfolio-ui-well group relative cursor-pointer overflow-hidden rounded-[1.35rem] text-left transition duration-300 !rounded-[1.35rem] !border !p-0 sm:rounded-[1.5rem] ${
-              isPrimary ? 'min-h-[240px] sm:row-span-2 sm:min-h-0' : 'min-h-[160px] sm:min-h-0'
+              spanRows ? 'row-span-2 min-h-0' : 'min-h-0'
             } ${
               isFocused
                 ? 'z-[2] !border-[#C4B496] shadow-[0_22px_48px_rgba(59,47,26,0.22)] ring-2 ring-[#3B2F1A]/15'
@@ -101,7 +131,7 @@ export default function CaseStudyBubbleStage({ kind = 'analytics' }) {
 
             <div
               className={`absolute left-[10px] right-[10px] top-[10px] overflow-hidden rounded-[1.05rem] border border-white/20 bg-[#F7F3EA]/92 shadow-[0_12px_36px_rgba(26,24,20,0.28)] backdrop-blur-[2px] sm:left-[12px] sm:right-[12px] sm:top-[12px] sm:rounded-[1.15rem] ${
-                isPrimary ? 'sm:left-[14px] sm:right-[14px] sm:top-[14px]' : ''
+                isLead ? 'sm:left-[14px] sm:right-[14px] sm:top-[14px]' : ''
               } ${isFocused ? 'bottom-7 sm:bottom-8' : 'bottom-[10px] sm:bottom-[12px]'}`}
             >
               <motion.div
@@ -131,7 +161,7 @@ export default function CaseStudyBubbleStage({ kind = 'analytics' }) {
               </p>
             ) : null}
 
-            {isPrimary && demoName ? (
+            {isLead && demoName ? (
               <button
                 type="button"
                 className="absolute right-3 top-3 z-[4] rounded-full border border-white/35 bg-[#1A1814]/55 px-2.5 py-1 text-[9px] font-semibold text-[#F7F3EA] backdrop-blur-sm transition hover:bg-[#1A1814]/75 sm:right-4 sm:top-4 sm:text-[10px]"

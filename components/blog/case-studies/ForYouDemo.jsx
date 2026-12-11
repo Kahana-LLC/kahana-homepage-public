@@ -1,9 +1,11 @@
-export default function ForYouDemo({ compact = false }) {
+export default function ForYouDemo({ compact = false, hideCaption = false }) {
   return (
     <figure className={`not-prose ${compact ? 'my-0' : 'my-8'}`}>
-      <figcaption className={`text-sm text-[#5C4520] ${compact ? 'mb-2 px-4 pt-4 sm:px-5' : 'mb-3'}`}>
-        The live For You tuner, with sample weights. Adjust a signal, pick topics, or walk the tour. Nothing here is saved to an account.
-      </figcaption>
+      {hideCaption ? null : (
+        <figcaption className={`text-sm text-[#5C4520] ${compact ? 'mb-2 px-4 pt-4 sm:px-5' : 'mb-3'}`}>
+          The live For You tuner, with sample weights. Adjust a signal, pick topics, or walk the tour. Nothing here is saved to an account.
+        </figcaption>
+      )}
       <iframe
         title="Kahana For You algorithm"
         src="/prototypes/kahana-for-you/index.html"

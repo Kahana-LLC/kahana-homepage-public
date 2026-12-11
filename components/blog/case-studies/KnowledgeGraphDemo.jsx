@@ -1,7 +1,7 @@
-export default function KnowledgeGraphDemo({ compact = false }) {
+export default function KnowledgeGraphDemo({ compact = false, hideCaption = false }) {
   return (
     <figure className={`not-prose ${compact ? 'my-0' : 'my-8'}`}>
-      {compact ? null : (
+      {compact || hideCaption ? null : (
         <figcaption className="mb-3 text-sm text-[#5C4520]">
           An example of an interactive prototype: the knowledge graph. Click through it here. A case
           study on this feature is coming later.

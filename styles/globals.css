@@ -169,7 +169,7 @@ h6 {
 }
 
 /* High-contrast links (oasis green — matches secondary / outlined CTA label) */
-a:not(.no-underline):not(.mobile-link):not(.nav-link):not(.btn-primary):not(.btn-secondary):not(.btn-tertiary):not(.dropdown-link):not(.blog-card-link):not(.doc-card-link):not(.shared-cta-pill):not(.category-marquee__chip):not(.portfolio-cta) {
+a:not(.no-underline):not(.mobile-link):not(.nav-link):not(.btn-primary):not(.btn-secondary):not(.btn-tertiary):not(.dropdown-link):not(.blog-card-link):not(.doc-card-link):not(.shared-cta-pill):not(.category-marquee__chip):not(.portfolio-cta):not(.portfolio-text-link):not(.portfolio-chrome-btn):not(.portfolio-share-btn) {
   color: var(--link-color) !important;
   text-decoration: underline !important;
   font-weight: bold !important;
@@ -196,6 +196,18 @@ button.portfolio-cta {
 button.portfolio-cta:hover {
   background-color: #5a4630 !important;
   color: #f7f3ea !important;
+}
+
+a.portfolio-text-link,
+a.portfolio-text-link:hover,
+a.portfolio-text-link:focus,
+a.portfolio-text-link:visited {
+  color: #6b5c45 !important;
+  text-decoration: none !important;
+  font-weight: 500 !important;
+}
+a.portfolio-text-link:hover {
+  color: #1a1814 !important;
 }
 a:hover:not(.shared-cta-pill),
 a:focus:not(.shared-cta-pill) {
@@ -343,6 +355,19 @@ button.portfolio-chrome-btn {
 button.portfolio-chrome-btn:hover {
   background-color: transparent !important;
 }
+a.portfolio-chrome-btn,
+a.portfolio-chrome-btn:visited,
+a.portfolio-chrome-btn:hover,
+a.portfolio-chrome-btn:focus {
+  background-color: transparent !important;
+  text-decoration: none !important;
+  font-weight: 500 !important;
+  color: #6b5c45 !important;
+}
+a.portfolio-chrome-btn:hover,
+a.portfolio-chrome-btn[aria-current='true'] {
+  color: #3b2f1a !important;
+}
 
 button.portfolio-ghost-btn {
   background-color: transparent !important;
@@ -352,6 +377,40 @@ button.portfolio-ghost-btn {
   border-radius: 9999px !important;
   padding: 0 !important;
   box-shadow: none !important;
+}
+button.portfolio-ghost-btn.portfolio-ghost-label {
+  padding: 0.55rem 1rem !important;
+}
+@media (max-width: 639px) {
+  a.portfolio-pill-cta,
+  button.portfolio-cta.portfolio-pill-cta,
+  button.portfolio-ghost-btn.portfolio-ghost-label.portfolio-pill-cta {
+    padding: 0.2rem 0.5rem !important;
+    font-size: 0.75rem !important;
+  }
+}
+button.portfolio-menu-btn {
+  background-color: #fff !important;
+  color: #3b2f1a !important;
+  font-weight: 500 !important;
+  border: 1px solid rgba(59, 47, 26, 0.2) !important;
+  border-radius: 0.5rem !important;
+  padding: 0 !important;
+  box-shadow: none !important;
+}
+button.portfolio-menu-item {
+  background-color: transparent !important;
+  color: inherit !important;
+  font-weight: 500 !important;
+  border: none !important;
+  border-radius: 0.75rem !important;
+  padding: 0.5rem !important;
+  width: 100%;
+  box-shadow: none !important;
+  text-align: left;
+}
+button.portfolio-menu-item[aria-current='true'] {
+  background-color: #f7f3ea !important;
 }
 button.portfolio-ghost-btn:hover:not(:disabled) {
   background-color: #ffffff !important;
@@ -371,18 +430,268 @@ button.portfolio-icon-btn:hover {
   color: #3b2f1a !important;
 }
 
+button.portfolio-stat-btn {
+  background-color: rgba(255, 255, 255, 0.85) !important;
+  color: #6b5c45 !important;
+  font-weight: 500 !important;
+  border: 1px solid #e8dfc6 !important;
+  border-radius: 999px !important;
+  padding: 0.2rem 0.5rem !important;
+  font-size: 0.75rem !important;
+  box-shadow: none !important;
+}
+@media (min-width: 640px) {
+  button.portfolio-stat-btn {
+    padding: 0.35rem 0.75rem !important;
+    font-size: 0.875rem !important;
+  }
+}
+button.portfolio-stat-btn:hover {
+  background-color: #fff !important;
+  color: #1a1814 !important;
+}
+button.portfolio-stat-btn[aria-pressed='true'] {
+  color: #a0442c !important;
+  border-color: #e7c7bc !important;
+  background-color: #fff !important;
+}
+
+button.portfolio-share-btn,
+a.portfolio-share-btn,
+a.portfolio-share-btn:visited {
+  background-color: #fff !important;
+  color: #1a1814 !important;
+  font-weight: 600 !important;
+  text-decoration: none !important;
+  border: 1px solid #e8dfc6 !important;
+  border-radius: 0.85rem !important;
+  box-shadow: none !important;
+}
+button.portfolio-share-btn:hover,
+a.portfolio-share-btn:hover {
+  background-color: #efe8d8 !important;
+  color: #1a1814 !important;
+  text-decoration: none !important;
+}
+
+.lead-flip-inner {
+  position: relative;
+  transform-style: preserve-3d;
+  transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.lead-flip-face {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+.lead-flip-back {
+  position: absolute;
+  inset: 0;
+  transform: rotateY(180deg);
+}
+.lead-flip-hover:hover,
+.lead-flip-inner.is-flipped {
+  transform: rotateY(180deg);
+}
+@media (prefers-reduced-motion: reduce) {
+  .lead-flip-inner {
+    transition: none;
+  }
+}
+
+/* Case-study rail and experience list — no brown fill */
+button.portfolio-toc-btn {
+  background-color: transparent !important;
+  color: #6b5c45 !important;
+  font-weight: 500 !important;
+  border: none !important;
+  border-radius: 0 !important;
+  border-left: 2px solid transparent !important;
+  padding: 0.45rem 0.75rem !important;
+  box-shadow: none !important;
+  text-align: left;
+}
+button.portfolio-toc-btn:hover {
+  background-color: transparent !important;
+  color: #1a1814 !important;
+}
+button.portfolio-toc-btn[aria-current='true'] {
+  background-color: transparent !important;
+  color: #1a1814 !important;
+  font-weight: 600 !important;
+  border-left-color: #1a1814 !important;
+  box-shadow: none !important;
+}
+
+button.portfolio-mode-btn {
+  background-color: transparent !important;
+  color: #6b5c45 !important;
+  font-weight: 600 !important;
+  border: none !important;
+  border-radius: 9999px !important;
+  padding: 0.375rem 0.75rem !important;
+  box-shadow: none !important;
+}
+button.portfolio-mode-btn[aria-pressed='true'] {
+  background-color: #1a1814 !important;
+  color: #f7f3ea !important;
+}
+
+/* Workflow diagram: one gold pulse along the connectors */
+.workflow-current {
+  fill: none;
+  stroke: #c4a15a;
+  stroke-width: 2.25;
+  stroke-linecap: round;
+  stroke-dasharray: 16 84;
+  opacity: 0;
+  animation: workflow-flow 7.2s linear infinite;
+}
+.workflow-current[data-step='1'] { animation-delay: 1.2s; }
+.workflow-current[data-step='2'] { animation-delay: 2.4s; }
+.workflow-current[data-step='3'] { animation-delay: 3.6s; }
+.workflow-current[data-step='4'] { animation-delay: 4.8s; }
+.workflow-current[data-step='5'] { animation-delay: 6s; }
+@keyframes workflow-flow {
+  0% { opacity: 0; stroke-dashoffset: 12; }
+  2% { opacity: 1; stroke-dashoffset: 0; }
+  14% { opacity: 1; stroke-dashoffset: -100; }
+  16% { opacity: 0; stroke-dashoffset: -100; }
+  100% { opacity: 0; stroke-dashoffset: -100; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .workflow-current { animation: none; opacity: 0; }
+}
+
+button.portfolio-cycle-cell {
+  background: transparent !important;
+  color: transparent !important;
+  font-weight: 500 !important;
+  border: none !important;
+  border-radius: 0.375rem !important;
+  padding: 0 !important;
+  box-shadow: none !important;
+  min-height: 0 !important;
+}
+.cycle-busy {
+  background: #f7f3ea;
+  animation: cycle-fill 7.2s ease-in-out infinite;
+  animation-delay: calc(var(--col) * 0.18s);
+}
+@keyframes cycle-fill {
+  0%, 10% { background: #f7f3ea; }
+  22%, 68% { background: #8a6622; }
+  86%, 100% { background: #f7f3ea; }
+}
+.cycle-board:hover .cycle-busy,
+.cycle-board:focus-within .cycle-busy {
+  animation-play-state: paused;
+  background: #8a6622;
+}
+@media (prefers-reduced-motion: reduce) {
+  .cycle-busy { animation: none; background: #8a6622; }
+}
+
+/* Case-study experience stage: one product frame, no sample caption */
+.experience-stage figure {
+  margin: 0;
+  height: 100%;
+}
+.experience-stage figcaption,
+.experience-stage figure > p {
+  display: none;
+}
+.experience-stage iframe {
+  display: block;
+  height: 100% !important;
+  width: 100%;
+  border: 0;
+  border-radius: 0;
+}
+
 /*
- * Portfolio full-page snap.
+ * Portfolio full-page snap, at every width.
  * Site html uses overflow-x:hidden which breaks document-level scroll-snap,
  * so portfolio owns a fixed full-viewport scroller instead.
+ * scroll-padding is the nav. Negative scroll-margin cancels it so each
+ * panel lands flush with the top of the screen.
+ */
+html.portfolio-doc-snap,
+html.portfolio-doc-snap body {
+  overflow: hidden !important;
+}
+
+html.portfolio-doc-snap main.portfolio-snap-root {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: block;
+  height: 100% !important;
+  min-height: 0 !important;
+  overflow-x: clip !important;
+  overflow-y: auto !important;
+  scroll-snap-type: y mandatory;
+  scroll-padding-top: var(--portfolio-nav-h, 4.75rem);
+  overscroll-behavior-y: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+html.portfolio-doc-snap .portfolio-snap-panel,
+html.portfolio-doc-snap .portfolio-study-panel,
+html.portfolio-doc-snap .portfolio-snap-panel-fit,
+html.portfolio-doc-snap .portfolio-snap-panel-work {
+  box-sizing: border-box;
+  height: 100dvh;
+  min-height: 100dvh;
+  max-height: 100dvh;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+  scroll-margin-top: calc(-1 * var(--portfolio-nav-h, 4.75rem));
+}
+
+/* Home and studies fill one screen. They do not scroll internally. */
+html.portfolio-doc-snap .portfolio-snap-panel,
+html.portfolio-doc-snap .portfolio-study-panel,
+html.portfolio-doc-snap .portfolio-snap-panel-work {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+html.portfolio-doc-snap .portfolio-study-panel {
+  justify-content: center;
+}
+
+/*
+ * Writings, Play, Contact, and About snap too.
+ * safe center keeps a short panel optically centered, and falls back to the
+ * start when the copy is taller than the screen so the top stays reachable.
+ */
+html.portfolio-doc-snap .portfolio-snap-panel-fit {
+  display: flex;
+  flex-direction: column;
+  justify-content: safe center;
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
+html.portfolio-doc-snap .portfolio-about-panel {
+  justify-content: safe center;
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
+/*
+ * Case-study snap for Who I designed for and each key experience.
+ * Same reason as the portfolio: html overflow-x:hidden breaks document snap,
+ * so the study owns a fixed scroller. Proximity leaves the rest of the page free.
  */
 @media (min-width: 1024px) {
-  html.portfolio-doc-snap,
-  html.portfolio-doc-snap body {
+  html.work-doc-snap,
+  html.work-doc-snap body {
     overflow: hidden !important;
   }
 
-  html.portfolio-doc-snap main.portfolio-snap-root {
+  html.work-doc-snap main.work-snap-root {
     position: fixed;
     inset: 0;
     z-index: 20;
@@ -391,67 +700,82 @@ button.portfolio-icon-btn:hover {
     min-height: 0 !important;
     overflow-x: clip !important;
     overflow-y: auto !important;
-    scroll-snap-type: y mandatory;
+    scroll-snap-type: y proximity;
     scroll-padding-top: 4.75rem;
     overscroll-behavior-y: contain;
     -webkit-overflow-scrolling: touch;
   }
 
-  html.portfolio-doc-snap .portfolio-snap-panel {
+  html.work-doc-snap .work-snap-section {
     box-sizing: border-box;
-    min-height: 100%;
-    overflow: visible;
-    scroll-snap-align: start;
-    scroll-snap-stop: always;
-  }
-
-  /*
-   * Work case studies: exactly one scrollport tall.
-   * Use 100dvh (not height:100% of #work) so each panel matches the
-   * fixed snap root and never leaves a sliver of the next study visible.
-   */
-  html.portfolio-doc-snap .portfolio-snap-panel-work {
-    box-sizing: border-box;
-    height: 100dvh;
-    min-height: 100dvh;
-    max-height: 100dvh;
-    overflow: hidden;
-    scroll-snap-align: start;
-    scroll-snap-stop: always;
-  }
-
-  /*
-   * Writings: fill the visible area under the fixed nav (scroll-padding-top)
-   * so justify-center lands on the true optical middle of the viewport.
-   */
-  html.portfolio-doc-snap .portfolio-writings-panel {
-    box-sizing: border-box;
-    height: calc(100dvh - 4.75rem);
     min-height: calc(100dvh - 4.75rem);
-    max-height: calc(100dvh - 4.75rem);
-    overflow: hidden;
+    scroll-margin-top: 0;
     scroll-snap-align: start;
     scroll-snap-stop: always;
   }
-}
 
-/* Charles-style portfolio hero bento wall */
-.portfolio-hero-wall {
-  container-type: inline-size;
-  --u: calc(100cqw / 1272);
-  gap: calc(24 * var(--u));
-  /* Visible so phoenix linger glow / lift aren’t hard-cropped */
-  overflow: visible;
-}
-
-@media (max-width: 1023px) {
-  .portfolio-hero-wall {
-    --u: calc((100cqw - 28px) / 3 / 192);
-    aspect-ratio: auto !important;
-    grid-template-columns: repeat(3, 1fr) !important;
-    grid-template-rows: repeat(3, calc(33.3333cqw - 9.33333px)) !important;
-    gap: 14px !important;
+  html.work-doc-snap .work-snap-root section[id] {
+    scroll-margin-top: 0;
   }
+}
+
+.work-rise[data-shown='false'] {
+  opacity: 0;
+  transform: translateY(16px);
+}
+
+.work-rise[data-shown='true'] {
+  animation: work-rise 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes work-rise {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .work-rise[data-shown='false'],
+  .work-rise[data-shown='true'] {
+    opacity: 1;
+    transform: none;
+    animation: none;
+  }
+}
+
+.grow-arrow {
+  animation: grow-arrow 1.25s ease-in-out infinite;
+}
+
+@keyframes grow-arrow {
+  0%,
+  100% {
+    transform: translateY(2px);
+    opacity: 0.45;
+  }
+  50% {
+    transform: translateY(-3px);
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .grow-arrow {
+    animation: none;
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Hero wall. The tile face clips its screenshot. The linger glow paints outside the cell. */
+.portfolio-hero-wall {
+  min-height: 0;
+  overflow: visible;
 }
 
 /* Photo-backed Work wells + dense page mocks */

@@ -1,7 +1,8 @@
 /** @typedef {{ title: string, href: string, blurb: string, category?: string, image?: string, tagline?: string, years?: string, role?: string, scope?: string, readMinutes?: number, anchor?: string, uiPreview?: string }} PortfolioCaseStudy */
 /** @typedef {{ src: string, alt: string }} PortfolioPlayPhoto */
 /** @typedef {{ title: string, blurb: string, href: string, ctaLabel: string, image?: string, imageAlt?: string }} PortfolioWritings */
-/** @typedef {{ period: string, items: string[] }} PortfolioShippedPeriod */
+/** @typedef {{ text: string, icon?: string, href?: string }} PortfolioShippedItem */
+/** @typedef {{ period: string, items: PortfolioShippedItem[] }} PortfolioShippedPeriod */
 /** @typedef {{ org: string, title: string, years: string, location?: string, summary?: string, shipped?: PortfolioShippedPeriod[] }} PortfolioExperience */
 /** @typedef {{ name: string, role: string, quote: string, avatar?: string }} PortfolioTestimonial */
 /** @typedef {{ label: string, href: string }} PortfolioLink */
@@ -21,6 +22,10 @@ module.exports = {
   /** Open Graph / Twitter share card (1200×630) — portfolio branding, not a personal photo */
   seoImage: '/assets/portfolio/adam-kershner-og.png',
   email: 'adam@kahana.io',
+  portrait: {
+    src: '/images/portfolio/adam-portrait.jpg',
+    alt: 'Adam Kershner',
+  },
   linkedin: {
     label: '@adam-kershner',
     href: 'https://www.linkedin.com/in/adam-kershner/',
@@ -37,21 +42,22 @@ module.exports = {
   storyImageAlt: 'Adam Kershner making a heart shape with his hands',
   storyHubHref: 'https://kahana.io/hub/SnDqIjz2rS2R37SIOjwE?resource=4ePMg6gWCVW6k4PRCFJv',
   bio: [
-    'I’m a lead product designer and founder focused on the creator economy. I turn dense creator data into clear analytics, pricing, and monetization tools for writers, artists, and serious readers. Kahana grew from the same habit: ship carefully, stay close to the work, and design for people who care about what they make.',
+    'I’m a lead product designer and founder focused on the creator economy. I love helping people turn their callings into careers.',
   ],
   /** @type {PortfolioCaseStudy[]} */
   caseStudies: [
     {
       anchor: 'study-analytics',
       title: 'Creator growth analytics',
-      tagline: 'Insights that stay honest',
+      tagline: 'Giving creators and artists the tools and insights to grow their careers',
       href: '/work/creator-analytics',
       category: 'Product',
       uiPreview: 'analytics',
       image: '/images/success-stories/amy-hub-cover.png',
       blurb:
         'Period charts, sources, and what creators ask next: dashboards built for zero-to-one, not analyst theater.',
-      years: '2025–2026',
+      years: 'December, 2026',
+      yearsLabel: 'When',
       role: 'Lead Product Designer',
       scope: 'Strategy, design, research, frontend',
       readMinutes: 14,
@@ -66,7 +72,8 @@ module.exports = {
       image: '/images/success-stories/rashmi-cover.webp',
       blurb:
         'Page reactions, spoiler covers, and clubs people can start and run, from one reader’s gasp to a product surface.',
-      years: '2025–2026',
+      years: 'September–December, 2026',
+      yearsLabel: 'When',
       role: 'Lead Product Designer',
       scope: 'Strategy, design, community, 0→1',
       readMinutes: 12,
@@ -130,7 +137,7 @@ module.exports = {
   writings: {
     title: 'Volunteer engineering in Rwanda',
     blurb:
-      'Building Bridges: a memoir from volunteering as an engineer in Rwanda: the footbridge, the communities on either side, and what stayed with me.',
+      'I wrote Building Bridges after volunteering as an engineer in Rwanda. It’s about the footbridge, the communities on either side, and what stayed with me.',
     href: 'https://kahana.io/hub/JTYnTMk3TNrs1KotZGsA',
     ctaLabel: 'Read the memoir',
     image: '/assets/portfolio/writings/rwanda-bridge.png',
@@ -144,62 +151,141 @@ module.exports = {
       years: '2019 – Present',
       location: 'New York City',
       summary:
-        'End-to-end product for creators: strategy, design, research, and frontend. Creator analytics (Highcharts), Ask Kahana / in-product AI agents, For You recommendations, Advantage security for paid hubs, and a scalable design system; customer tickets through to production.',
+        'Since 2019 I have taken Kahana from a blank hub to a place a creator can publish, see who showed up, and get paid. This is that story, one season at a time.',
       shipped: [
         {
           period: 'Dec 2026',
           items: [
-            'Kahana Premium checkout, gifts, and creator pool payouts',
-            'Hub + file discussions, guest spot comments, and paywall file glimpses',
-            'Richer public profiles: link blocks, SoundCloud, editable bio line',
+            {
+              icon: 'gift',
+              href: 'https://app.kahana.io/billing',
+              text: 'I turned Premium into something a creator can give: a checkout, a gift, and a pool that pays the people whose work people actually read.',
+            },
+            {
+              icon: 'chat',
+              text: 'A hub and a file could hold a real conversation, with a guest comment on a passage and a glimpse of the file before the paywall.',
+            },
+            {
+              icon: 'profile',
+              text: 'Public profiles found a voice: link blocks, a SoundCloud embed, and a bio line the creator writes themselves.',
+            },
           ],
         },
         {
           period: 'Nov 2026',
           items: [
-            'Hub seats, domain restrictions, and inbox seat approvals',
-            'Growth billing: saved-card checkout, cancels, and subscription clarity',
-            'Page reactions, spoiler covers, chapter discussion filters, private bookmarks',
+            {
+              icon: 'seats',
+              href: 'https://app.kahana.io/billing',
+              text: 'A team could buy seats, keep a hub inside its own domain, and approve the request from the inbox.',
+            },
+            {
+              icon: 'card',
+              href: 'https://app.kahana.io/billing',
+              text: 'Growth billing got plain: the card already on file, a cancel that holds, and a subscription you can read.',
+            },
+            {
+              icon: 'spark',
+              text: 'The page itself learned to react: a mark, a spoiler cover, a chapter filter, and a bookmark that stays private.',
+            },
           ],
         },
         {
           period: 'Oct 2026',
           items: [
-            'Knowledge Graph V3: search, filters, notes, labelled connections',
-            'For You tuner, tour, and inspectable algorithm weights',
-            'Library search dock, mixed /search, Communities rename',
+            {
+              icon: 'graph',
+              href: 'https://app.kahana.io/graph',
+              text: 'The knowledge graph became a place you can search, filter, and pin a note to a connection you can name.',
+            },
+            {
+              icon: 'compass',
+              href: 'https://app.kahana.io/library?tab=for-you',
+              text: 'For You opened its weights, with a tuner, a short tour, and an algorithm you can inspect.',
+            },
+            {
+              icon: 'search',
+              href: 'https://app.kahana.io/library',
+              text: 'Library search settled into a dock, mixed results share one page, and Communities finally has its name.',
+            },
           ],
         },
         {
           period: 'Sep 2026',
           items: [
-            'In-app Kahana assistant: hub create, upload, Library search, setup coach',
-            'Rekog daily puzzle, My setup, Inbox, and hub discussion chrome',
-            'Growth pricing cards, affiliate program, and AI-slop report reason',
+            {
+              icon: 'spark',
+              text: 'Ask Kahana started doing the work: create a hub, upload a file, search the Library, and walk someone through setup.',
+            },
+            {
+              icon: 'puzzle',
+              href: 'https://app.kahana.io/setup',
+              text: 'The daily puzzle, My setup, the inbox, and a quieter frame around hub discussion all landed together.',
+            },
+            {
+              icon: 'card',
+              href: 'https://app.kahana.io/earn',
+              text: 'Growth got a price you can compare, an affiliate path, and a way to flag AI slop.',
+            },
           ],
         },
         {
           period: 'Aug 2026',
           items: [
-            'Library Shelves, guest For You gate, and crawlable SEO Library HTML',
-            'Messages prefs + drafts, Blocks notes with smart links',
-            'In-app Free vs Growth pricing; mobile Home one-panel shelves',
+            {
+              icon: 'shelf',
+              href: 'https://app.kahana.io/library',
+              text: 'The Library grew shelves, a gate that asks a guest to sign in before For You, and HTML a search engine can read.',
+            },
+            {
+              icon: 'mail',
+              href: 'https://app.kahana.io/messages',
+              text: 'Messages learned a privacy setting and a draft, and a note in Blocks can carry a smart link.',
+            },
+            {
+              icon: 'card',
+              href: 'https://app.kahana.io/pricing',
+              text: 'Free and Growth sit next to each other in the app, and the phone home became one panel of shelves.',
+            },
           ],
         },
         {
           period: 'Jun–Jul 2026',
           items: [
-            'Explore marketplace, Saved collections, Following, and DMs',
-            'Appearance themes, PDF split-into-pages, Reading Mode',
-            'Hub Settings studio, Stripe Connect monetization, paywall hardening',
+            {
+              icon: 'compass',
+              href: 'https://app.kahana.io/library',
+              text: 'Explore became a marketplace, with Saved collections, Following, and messages between readers.',
+            },
+            {
+              icon: 'book',
+              text: 'Reading got quieter: a theme, a PDF split into pages, and a mode that is just the page.',
+            },
+            {
+              icon: 'lock',
+              href: 'https://app.kahana.io/monetization',
+              text: 'Hub settings became a studio, Stripe Connect turned monetization on, and the paywall got harder to slip past.',
+            },
           ],
         },
         {
           period: '2019 – mid 2026',
           items: [
-            'Core hubs, secure files, Library discovery, and public creator profiles',
-            'Paywalls, Aura, onboarding, and the Figma design system that scaled the tools',
-            'Creator analytics foundations: views, earnings, and pricing intelligence',
+            {
+              icon: 'shelf',
+              href: 'https://app.kahana.io/library',
+              text: 'It started with a hub, a file that stays secure, a Library you can wander, and a profile a creator can stand on.',
+            },
+            {
+              icon: 'lock',
+              href: 'https://app.kahana.io/monetization',
+              text: 'Then the part that lets someone charge: paywalls, Aura, onboarding, and a design system that kept the tools from splintering.',
+            },
+            {
+              icon: 'chart',
+              href: 'https://app.kahana.io/analytics',
+              text: 'Analytics began with the question every creator asks: who saw this, what it earned, and what to charge next.',
+            },
           ],
         },
       ],

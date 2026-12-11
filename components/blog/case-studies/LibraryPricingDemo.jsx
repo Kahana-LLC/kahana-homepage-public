@@ -1,9 +1,11 @@
-export default function LibraryPricingDemo() {
+export default function LibraryPricingDemo({ hideCaption = false }) {
   return (
     <figure className="not-prose my-8">
-      <figcaption className="mb-3 text-sm text-[#5C4520]">
-        The live Library pricing screen, with a sample snapshot. Switch a category or hover a price. These figures are not the live totals.
-      </figcaption>
+      {hideCaption ? null : (
+        <figcaption className="mb-3 text-sm text-[#5C4520]">
+          The live Library pricing screen, with a sample snapshot. Switch a category or hover a price. These figures are not the live totals.
+        </figcaption>
+      )}
       <iframe
         title="Kahana library pricing"
         src="/prototypes/kahana-library-pricing/index.html"

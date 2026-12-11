@@ -20,6 +20,7 @@ import CycleClock from '../components/blog/case-studies/CycleClock';
 import ProcessBoard from '../components/blog/case-studies/ProcessBoard';
 import CardBoard from '../components/blog/case-studies/CardBoard';
 import ContributorTime from '../components/blog/case-studies/ContributorTime';
+import TeamCyclePeek from '../components/work/TeamCyclePeek';
 import ComparisonTable from '../components/ComparisonTable';
 import {
   AssistantLauncherPreview,
@@ -150,6 +151,13 @@ export function parseHtmlWithComponents(htmlContent, options = {}) {
           break;
         case 'ContributorTime':
           elements.push(<ContributorTime key={key++} />);
+          break;
+        case 'TeamCyclePeek':
+          elements.push(
+            <figure key={key++} className="not-prose my-8 rounded-2xl border border-[#E4D9C4] bg-white p-4 sm:p-5">
+              <TeamCyclePeek full />
+            </figure>,
+          );
           break;
         default:
           elements.push(

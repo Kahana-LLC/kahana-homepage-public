@@ -4,31 +4,53 @@ import PortfolioUiPreview from './PortfolioUiPreview';
 import usePhoenixLingerGlow from './usePhoenixLingerGlow';
 
 /**
- * Charles span pattern: 3 wide + 6 square in a fixed 6×2 wall.
- * Order is a packing sequence - geometry always fills the wall.
+ * Square hero grid. Every cell is one tile.
+ * Larger slots show more tiles; smaller slots hide the later ones.
  */
 const HERO_TILES = [
-  { id: 'clubs-a', kind: 'clubs', bubbleId: 'a', span2: true, enterRotate: -8 },
-  { id: 'analytics-a', kind: 'analytics', bubbleId: 'a', span2: false, enterRotate: -4 },
-  { id: 'monetization-a', kind: 'monetization', bubbleId: 'a', span2: false, enterRotate: 4 },
-  { id: 'discovery-a', kind: 'discovery', bubbleId: 'a', span2: true, enterRotate: 8 },
-  { id: 'clubs-b', kind: 'clubs', bubbleId: 'b', span2: false, enterRotate: -8 },
-  { id: 'analytics-b', kind: 'analytics', bubbleId: 'b', span2: false, enterRotate: -4 },
-  { id: 'monetization-b', kind: 'monetization', bubbleId: 'b', span2: true, enterRotate: 4 },
-  { id: 'discovery-b', kind: 'discovery', bubbleId: 'b', span2: false, enterRotate: -4 },
-  { id: 'clubs-c', kind: 'clubs', bubbleId: 'c', span2: false, enterRotate: 8 },
+  { id: 'clubs-a', kind: 'clubs', bubbleId: 'a', enterRotate: -8 },
+  { id: 'analytics-a', kind: 'analytics', bubbleId: 'a', enterRotate: -4 },
+  { id: 'monetization-a', kind: 'monetization', bubbleId: 'a', enterRotate: 4 },
+  { id: 'discovery-a', kind: 'discovery', bubbleId: 'a', enterRotate: 8 },
+  { id: 'clubs-b', kind: 'clubs', bubbleId: 'b', enterRotate: -8 },
+  { id: 'analytics-b', kind: 'analytics', bubbleId: 'b', enterRotate: -4 },
+  { id: 'monetization-b', kind: 'monetization', bubbleId: 'b', enterRotate: 4 },
+  { id: 'discovery-b', kind: 'discovery', bubbleId: 'b', enterRotate: -4 },
+  { id: 'clubs-c', kind: 'clubs', bubbleId: 'c', enterRotate: 8 },
 ];
 
-const TILE_BY_ID = Object.fromEntries(HERO_TILES.map((t) => [t.id, t]));
 const INITIAL_ORDER = HERO_TILES.map((t) => t.id);
 
-const DESKTOP_COLS = 6;
-const DESKTOP_ROWS = 2;
-const COMPACT_COLS = 3;
-const COMPACT_ROWS = 3;
+/** Primary surfaces stay. Later tiles return only when a cell still fits. */
+const TILE_PRIORITY = [
+  'clubs-a',
+  'analytics-a',
+  'monetization-a',
+  'discovery-a',
+  'clubs-b',
+  'analytics-b',
+  'monetization-b',
+  'discovery-b',
+  'clubs-c',
+];
 
-const SPRING = { type: 'spring', stiffness: 480, damping: 28 };
-const SETTLE = { type: 'spring', stiffness: 520, damping: 32 };
+/** Wide tiles in the desktop row. The rest of the wall is one cell. */
+const WIDE_SPAN = {
+  'clubs-a': 2,
+  'discovery-a': 2,
+  'monetization-b': 2,
+};
+
+const MODES = {
+  wide: { cols: 6, rows: 2, count: 9, wide: true },
+  side: { cols: 3, rows: 2, count: 6, wide: false },
+  phone: { cols: 1, rows: 1, count: 1, wide: false },
+};
+
+/** One readable phone surface at a time. Order is the product story. */
+const PHONE_SURFACES = ['analytics-a', 'clubs-a', 'monetization-a', 'discovery-a'];
+
+const LIQUID = { type: 'spring', stiffness: 180, damping: 16, mass: 0.85 };
 
 /** FM 7 has no MotionValue.jump - stop any animation and set immediately. */
 function jumpTo(motionVal, value) {
@@ -36,16 +58,19 @@ function jumpTo(motionVal, value) {
   motionVal.set(value);
 }
 
-function packOrder(order, cols, rows) {
+function packOrder(order, cols, rows, wide) {
   const occupied = Array.from({ length: rows }, () => Array(cols).fill(false));
   const places = new Map();
 
   for (const id of order) {
-    const span = TILE_BY_ID[id]?.span2 ? 2 : 1;
+    const span = wide && WIDE_SPAN[id] ? WIDE_SPAN[id] : 1;
     let placed = false;
     for (let r = 0; r < rows && !placed; r += 1) {
       for (let c = 0; c <= cols - span; c += 1) {
-        const free = !occupied[r][c] && (span === 1 || !occupied[r][c + 1]);
+        let free = true;
+        for (let s = 0; s < span; s += 1) {
+          if (occupied[r][c + s]) free = false;
+        }
         if (!free) continue;
         for (let s = 0; s < span; s += 1) occupied[r][c + s] = true;
         places.set(id, { c, r, span });
@@ -58,9 +83,26 @@ function packOrder(order, cols, rows) {
   return places;
 }
 
-function measureWall(el, cols, rows, compact) {
+/** Write a reordered visible run back into the full sequence. Hidden tiles stay put. */
+function mergeVisibleOrder(fullOrder, visibleSet, nextVisible) {
+  let index = 0;
+  return fullOrder.map((id) => {
+    if (!visibleSet.has(id)) return id;
+    const next = nextVisible[index];
+    index += 1;
+    return next || id;
+  });
+}
+
+function cellSize(slotW, slotH, cols, rows, gap) {
+  const cellW = (slotW - (cols - 1) * gap) / cols;
+  const cellH = (slotH - (rows - 1) * gap) / rows;
+  return Math.min(cellW, cellH);
+}
+
+function measureWall(el, cols, rows) {
   const rect = el.getBoundingClientRect();
-  const gap = compact ? 14 : rect.width * (24 / 1272);
+  const gap = parseFloat(getComputedStyle(el).columnGap) || 0;
   const cellW = (rect.width - (cols - 1) * gap) / cols;
   const cellH = (rect.height - (rows - 1) * gap) / rows;
   return { rect, gap, cellW, cellH };
@@ -70,6 +112,20 @@ function cellOrigin(place, metrics) {
   return {
     x: place.c * (metrics.cellW + metrics.gap),
     y: place.r * (metrics.cellH + metrics.gap),
+  };
+}
+
+/** Keep a translated tile box inside the wall. */
+function clampDelta(from, deltaX, deltaY, metrics, span) {
+  const width = span * metrics.cellW + Math.max(0, span - 1) * metrics.gap;
+  const height = metrics.cellH;
+  const left = from.x + deltaX;
+  const top = from.y + deltaY;
+  const clampedLeft = Math.max(0, Math.min(metrics.rect.width - width, left));
+  const clampedTop = Math.max(0, Math.min(metrics.rect.height - height, top));
+  return {
+    x: clampedLeft - from.x,
+    y: clampedTop - from.y,
   };
 }
 
@@ -87,7 +143,7 @@ function findTileAt(order, places, col, row) {
 function HeroTile({
   tile,
   placement,
-  compact,
+  dense,
   reduceMotion,
   dragEnabled,
   isHovered,
@@ -118,7 +174,9 @@ function HeroTile({
   return (
     <motion.div
       className="[will-change:transform]"
-      data-span={tile.span2 ? 2 : 1}
+      data-span={placement.span || 1}
+      layout={reduceMotion ? false : 'position'}
+      layoutDependency={placement.layoutKey}
       style={{
         gridColumn: placement.gridColumn,
         gridRow: placement.gridRow,
@@ -126,16 +184,13 @@ function HeroTile({
         y: previewY,
         zIndex: isDragging ? 30 : isHovered ? 20 : 1,
       }}
-      initial={
-        reduceMotion
-          ? false
-          : { opacity: 0, scale: 0.55, rotate: tile.enterRotate }
-      }
-      animate={{ opacity: 1, scale: 1, rotate: 0 }}
+      initial={reduceMotion ? false : { opacity: 0, scale: 0.9, y: 12 }}
+      animate={{ opacity: 1, scale: 1, y: 0 }}
       transition={{
-        opacity: { duration: 0.3, ease: [0.22, 1, 0.36, 1] },
-        scale: { type: 'spring', stiffness: 260, damping: 22 },
-        rotate: { type: 'spring', stiffness: 200, damping: 18, delay: 0.12 },
+        layout: LIQUID,
+        opacity: { duration: 0.28, ease: [0.22, 1, 0.36, 1] },
+        scale: LIQUID,
+        y: LIQUID,
       }}
     >
       {/* Glow shell - no overflow so phoenix drop-shadow can bloom */}
@@ -148,15 +203,18 @@ function HeroTile({
           style={{
             x: dragX,
             y: dragY,
-            borderRadius: compact ? 14 : 'calc(10 * var(--u))',
-            touchAction: compact ? 'pan-y' : 'none',
+            borderRadius: dense ? 12 : 16,
+            touchAction: dragEnabled ? 'none' : 'pan-y',
+            boxShadow: glowActive
+              ? 'inset 0 0 28px rgba(255, 140, 32, 0.45)'
+              : 'inset 0 0 0 rgba(255, 140, 32, 0)',
           }}
           drag={dragEnabled}
-          dragSnapToOrigin
-          dragElastic={0.12}
+          dragSnapToOrigin={false}
+          dragElastic={0}
           dragMomentum={false}
           dragConstraints={dragConstraintsRef}
-          dragTransition={{ bounceStiffness: 520, bounceDamping: 28 }}
+          dragTransition={{ bounceStiffness: 220, bounceDamping: 14 }}
           whileHover={reduceMotion || isDragging ? undefined : { scale: 1.04 }}
           whileTap={dragEnabled ? { scale: 1.02 } : undefined}
           whileDrag={{ cursor: 'grabbing', zIndex: 30 }}
@@ -171,8 +229,8 @@ function HeroTile({
           <div
             className="pointer-events-none absolute overflow-hidden"
             style={{
-              borderRadius: compact ? 10 : 'calc(6 * var(--u))',
-              inset: compact ? 6 : 'calc(4 * var(--u) - 1px)',
+              borderRadius: dense ? 8 : 12,
+              inset: dense ? 5 : 8,
             }}
           >
             <div className="h-full w-full overflow-hidden rounded-[inherit] bg-[#FBF8F1]">
@@ -191,15 +249,73 @@ function HeroTile({
   );
 }
 
+function PhoneShowcase() {
+  const [index, setIndex] = useState(0);
+  const originX = useRef(0);
+  const surfaces = PHONE_SURFACES.map((id) => HERO_TILES.find((tile) => tile.id === id)).filter(Boolean);
+  const tile = surfaces[index] || surfaces[0];
+  const step = (dir) => {
+    setIndex((current) => (current + dir + surfaces.length) % surfaces.length);
+  };
+
+  if (!tile) return null;
+
+  return (
+    <div className="flex h-full min-h-0 w-full flex-col items-center justify-end gap-2">
+      <div
+        className="h-[70%] min-h-0 w-full max-w-[22rem] touch-pan-y overflow-hidden rounded-[1.35rem] border border-[#E8DFC6] bg-[#FBF8F1]"
+        onPointerDown={(event) => {
+          originX.current = event.clientX;
+        }}
+        onPointerUp={(event) => {
+          const dx = event.clientX - originX.current;
+          if (dx < -36) step(1);
+          else if (dx > 36) step(-1);
+        }}
+      >
+        <PortfolioUiPreview
+          key={tile.id}
+          kind={tile.kind}
+          variant="page"
+          bubbleId={tile.bubbleId}
+          interactive
+          ambient
+        />
+      </div>
+      <div className="flex items-center gap-2" role="tablist" aria-label="Product surfaces">
+        {surfaces.map((item, itemIndex) => {
+          const active = itemIndex === index;
+          return (
+            <button
+              key={item.id}
+              type="button"
+              role="tab"
+              aria-selected={active}
+              aria-label={item.kind}
+              onClick={() => setIndex(itemIndex)}
+              className={`portfolio-chrome-btn h-1.5 rounded-full !border-0 !p-0 ${
+                active ? 'w-4 !bg-[#6B5C45]' : 'w-1.5 !bg-[#C4B496]'
+              }`}
+            />
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
 /**
- * Charles-style hero UI bento - drag to rearrange, linger for phoenix glow.
- * Grid wall stays fixed; tiles pack into the same 6×2 footprint after every drop.
+ * Home UI wall. Desktop is a wide two-row bento under the headline.
+ * Tablet keeps a fixed 3×2 on the right. Phones show one full product surface.
+ * Drag reorders the tiles that are on screen.
  */
 export default function HeroUiPlayground() {
   const reduce = useReducedMotion();
+  const slotRef = useRef(null);
   const wallRef = useRef(null);
   const elRefs = useRef({});
-  const orderRef = useRef(INITIAL_ORDER);
+  const visibleOrderRef = useRef(INITIAL_ORDER);
+  const visibleSetRef = useRef(new Set(TILE_PRIORITY));
   const pendingSwapRef = useRef(null);
   const hoverTargetRef = useRef(-1);
   const draggingIdRef = useRef(null);
@@ -207,7 +323,8 @@ export default function HeroUiPlayground() {
   const settleRef = useRef(null);
 
   const [order, setOrder] = useState(INITIAL_ORDER);
-  const [compact, setCompact] = useState(false);
+  const [mode, setMode] = useState('wide');
+  const [square, setSquare] = useState(null);
   const [canDrag, setCanDrag] = useState(false);
   const [hoveredId, setHoveredId] = useState(null);
   const [draggingId, setDraggingId] = useState(null);
@@ -277,32 +394,78 @@ export default function HeroUiPlayground() {
     ],
   );
 
-  orderRef.current = order;
-
-  const cols = compact ? COMPACT_COLS : DESKTOP_COLS;
-  const rows = compact ? COMPACT_ROWS : DESKTOP_ROWS;
+  const { cols, rows, count, wide } = MODES[mode];
+  const gap = wide ? 16 : (square?.gap || 12);
+  const cell = square?.cell || 160;
+  const dense = !wide && cell < 150;
   const dragEnabled = Boolean(canDrag && !reduce);
 
-  const places = useMemo(
-    () => packOrder(order, cols, rows),
-    [order, cols, rows],
+  const visibleSet = useMemo(
+    () => new Set(TILE_PRIORITY.slice(0, count)),
+    [count],
   );
+  const visibleOrder = useMemo(
+    () => order.filter((id) => visibleSet.has(id)),
+    [order, visibleSet],
+  );
+  visibleOrderRef.current = visibleOrder;
+  visibleSetRef.current = visibleSet;
+
+  const places = useMemo(
+    () => packOrder(visibleOrder, cols, rows, wide),
+    [visibleOrder, cols, rows, wide],
+  );
+
+  useLayoutEffect(() => {
+    if (typeof window === 'undefined') return undefined;
+    const wideQuery = window.matchMedia('(min-width: 1024px)');
+    const sideQuery = window.matchMedia('(min-width: 640px)');
+    const sync = () => {
+      setMode(wideQuery.matches ? 'wide' : sideQuery.matches ? 'side' : 'phone');
+    };
+    sync();
+    wideQuery.addEventListener?.('change', sync);
+    sideQuery.addEventListener?.('change', sync);
+    return () => {
+      wideQuery.removeEventListener?.('change', sync);
+      sideQuery.removeEventListener?.('change', sync);
+    };
+  }, []);
+
+  useLayoutEffect(() => {
+    const el = slotRef.current;
+    if (!el || typeof ResizeObserver === 'undefined') return undefined;
+    const measure = () => {
+      if (wide) {
+        setSquare(null);
+        return;
+      }
+      const w = el.clientWidth;
+      const h = el.clientHeight;
+      if (w < 8 || h < 8) return;
+      const nextGap = w < 520 ? 10 : 14;
+      const nextCell = Math.max(72, cellSize(w - 16, h - 16, cols, rows, nextGap));
+      setSquare((prev) => (
+        prev
+        && prev.gap === nextGap
+        && Math.abs(prev.cell - nextCell) < 1
+          ? prev
+          : { cell: nextCell, gap: nextGap }
+      ));
+    };
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [wide, cols, rows]);
 
   useEffect(() => {
     if (typeof window === 'undefined') return undefined;
     const fine = window.matchMedia('(hover: hover) and (pointer: fine)');
-    const narrow = window.matchMedia('(max-width: 1023px)');
-    const sync = () => {
-      setCanDrag(fine.matches);
-      setCompact(narrow.matches);
-    };
+    const sync = () => setCanDrag(fine.matches);
     sync();
     fine.addEventListener?.('change', sync);
-    narrow.addEventListener?.('change', sync);
-    return () => {
-      fine.removeEventListener?.('change', sync);
-      narrow.removeEventListener?.('change', sync);
-    };
+    return () => fine.removeEventListener?.('change', sync);
   }, []);
 
   const registerEl = useCallback((id, node) => {
@@ -314,8 +477,8 @@ export default function HeroUiPlayground() {
     (exceptId) => {
       for (const tile of HERO_TILES) {
         if (tile.id === exceptId) continue;
-        animate(motionBag[tile.id].previewX, 0, SPRING);
-        animate(motionBag[tile.id].previewY, 0, SPRING);
+        animate(motionBag[tile.id].previewX, 0, LIQUID);
+        animate(motionBag[tile.id].previewY, 0, LIQUID);
       }
       pendingSwapRef.current = null;
       hoverTargetRef.current = -1;
@@ -327,7 +490,7 @@ export default function HeroUiPlayground() {
     (dragIndex, clientX, clientY) => {
       const wall = wallRef.current;
       if (!wall) return;
-      const metrics = measureWall(wall, cols, rows, compact);
+      const metrics = measureWall(wall, cols, rows);
       const localX = clientX - metrics.rect.left;
       const localY = clientY - metrics.rect.top;
       if (
@@ -352,8 +515,8 @@ export default function HeroUiPlayground() {
         ),
       );
 
-      const currentOrder = orderRef.current;
-      const currentPlaces = packOrder(currentOrder, cols, rows);
+      const currentOrder = visibleOrderRef.current;
+      const currentPlaces = packOrder(currentOrder, cols, rows, wide);
       const dragId = currentOrder[dragIndex];
       const overId = findTileAt(currentOrder, currentPlaces, col, row);
       if (!overId || overId === dragId) {
@@ -367,7 +530,7 @@ export default function HeroUiPlayground() {
       const next = [...currentOrder];
       const [moved] = next.splice(dragIndex, 1);
       next.splice(overIndex, 0, moved);
-      const nextPlaces = packOrder(next, cols, rows);
+      const nextPlaces = packOrder(next, cols, rows, wide);
       // Reject anything that doesn't fully place every tile in the wall.
       if (nextPlaces.size !== next.length) {
         clearPreviews(dragId);
@@ -384,11 +547,12 @@ export default function HeroUiPlayground() {
         if (!fromPlace || !toPlace) continue;
         const from = cellOrigin(fromPlace, metrics);
         const to = cellOrigin(toPlace, metrics);
-        animate(motionBag[id].previewX, to.x - from.x, SPRING);
-        animate(motionBag[id].previewY, to.y - from.y, SPRING);
+        const delta = clampDelta(from, to.x - from.x, to.y - from.y, metrics, toPlace.span || 1);
+        animate(motionBag[id].previewX, delta.x, LIQUID);
+        animate(motionBag[id].previewY, delta.y, LIQUID);
       }
     },
-    [clearPreviews, cols, compact, motionBag, rows],
+    [clearPreviews, cols, motionBag, rows, wide],
   );
 
   const commitSwap = useCallback(() => {
@@ -397,42 +561,55 @@ export default function HeroUiPlayground() {
     hoverTargetRef.current = -1;
 
     if (!pending) {
-      // No rearrange - clear leftover neighbor previews.
+      // No rearrange - spring every tile back inside its cell.
       for (const tile of HERO_TILES) {
-        jumpTo(motionBag[tile.id].previewX, 0);
-        jumpTo(motionBag[tile.id].previewY, 0);
+        animate(motionBag[tile.id].previewX, 0, LIQUID);
+        animate(motionBag[tile.id].previewY, 0, LIQUID);
+        animate(motionBag[tile.id].dragX, 0, LIQUID);
+        animate(motionBag[tile.id].dragY, 0, LIQUID);
       }
       return;
     }
 
     const wall = wallRef.current;
-    const currentOrder = orderRef.current;
+    const currentOrder = visibleOrderRef.current;
     const dragId = pending.dragId;
     if (!wall || !dragId) {
-      setOrder(pending.next);
+      setOrder((full) => mergeVisibleOrder(full, visibleSetRef.current, pending.next));
       return;
     }
 
-    const metrics = measureWall(wall, cols, rows, compact);
-    const fromPlaces = packOrder(currentOrder, cols, rows);
-    const toPlaces = packOrder(pending.next, cols, rows);
+    const metrics = measureWall(wall, cols, rows);
+    const fromPlaces = packOrder(currentOrder, cols, rows, wide);
+    const toPlaces = packOrder(pending.next, cols, rows, wide);
     const from = fromPlaces.get(dragId);
     const to = toPlaces.get(dragId);
 
-    // Charles compensation: after CSS grid jumps the tile to its new cell,
-    // offset drag so it stays under the pointer, then spring home.
+    // After CSS grid jumps the tile to its new cell, offset drag so it
+    // stays under the pointer, then spring home.
     if (from && to) {
+      const rawX = (from.c - to.c) * (metrics.cellW + metrics.gap);
+      const rawY = (from.r - to.r) * (metrics.cellH + metrics.gap);
+      const span = from.span || 1;
+      const width = span * metrics.cellW + Math.max(0, span - 1) * metrics.gap;
+      const next = cellOrigin(to, metrics);
+      const dragNowX = motionBag[dragId].dragX.get() + rawX;
+      const dragNowY = motionBag[dragId].dragY.get() + rawY;
+      const left = next.x + dragNowX;
+      const top = next.y + dragNowY;
+      const clampedLeft = Math.max(0, Math.min(metrics.rect.width - width, left));
+      const clampedTop = Math.max(0, Math.min(metrics.rect.height - metrics.cellH, top));
       settleRef.current = {
         id: dragId,
-        dx: (from.c - to.c) * (metrics.cellW + metrics.gap),
-        dy: (from.r - to.r) * (metrics.cellH + metrics.gap),
+        dx: rawX + (clampedLeft - left),
+        dy: rawY + (clampedTop - top),
       };
     } else {
       settleRef.current = { id: dragId, dx: 0, dy: 0 };
     }
 
-    setOrder(pending.next);
-  }, [cols, compact, motionBag, rows]);
+    setOrder((full) => mergeVisibleOrder(full, visibleSetRef.current, pending.next));
+  }, [cols, motionBag, rows, wide]);
 
   // After order commits: zero neighbor previews, compensate dragged tile, settle.
   useLayoutEffect(() => {
@@ -450,23 +627,44 @@ export default function HeroUiPlayground() {
     if (!mv) return;
     jumpTo(mv.dragX, mv.dragX.get() + settle.dx);
     jumpTo(mv.dragY, mv.dragY.get() + settle.dy);
-    animate(mv.dragX, 0, SETTLE);
-    animate(mv.dragY, 0, SETTLE);
+    animate(mv.dragX, 0, LIQUID);
+    animate(mv.dragY, 0, LIQUID);
   }, [order, motionBag]);
 
   const onTooltipMove = useCallback((event) => {
-    const wall = wallRef.current;
-    if (!wall) return;
-    const rect = wall.getBoundingClientRect();
+    const slot = slotRef.current;
+    if (!slot) return;
+    const rect = slot.getBoundingClientRect();
     setTooltip({
       x: event.clientX - rect.left + 14,
       y: event.clientY - rect.top + 16,
     });
   }, []);
 
+  if (mode === 'phone') {
+    return (
+      <div
+        ref={slotRef}
+        className="relative flex h-full min-h-0 w-full overflow-hidden p-2"
+        aria-label="Interactive product UI"
+      >
+        <PhoneShowcase />
+      </div>
+    );
+  }
+
+  const gridWidth = wide ? '100%' : cols * cell + Math.max(0, cols - 1) * gap;
+  const gridHeight = wide ? '100%' : rows * cell + Math.max(0, rows - 1) * gap;
+  const slotAlign = wide
+    ? 'items-stretch justify-stretch'
+    : mode === 'phone'
+      ? 'items-center justify-center'
+      : 'items-center justify-end';
+
   return (
     <div
-      className="relative w-full max-w-full overflow-visible select-none max-lg:max-w-[min(100%,calc(100svh-250px))]"
+      ref={slotRef}
+      className={`relative flex h-full min-h-0 w-full overflow-visible p-2 select-none ${slotAlign}`}
       aria-label="Interactive product UI tiles"
       onPointerMove={(event) => {
         if (hoveredId && !draggingId && canDrag) onTooltipMove(event);
@@ -479,9 +677,14 @@ export default function HeroUiPlayground() {
       <div
         ref={wallRef}
         data-cols={cols}
-        className="portfolio-hero-wall grid aspect-[1272/408] grid-cols-6 grid-rows-2 max-lg:aspect-auto max-lg:!grid-cols-3 max-lg:!grid-rows-none"
+        data-rows={rows}
+        className={`portfolio-hero-wall relative grid ${wide ? 'h-full w-full' : 'shrink-0'}`}
         style={{
-          gap: compact ? 14 : undefined,
+          width: gridWidth,
+          height: gridHeight,
+          gap,
+          gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))`,
+          gridTemplateRows: `repeat(${rows}, minmax(0, 1fr))`,
         }}
       >
         {HERO_TILES.map((tile) => {
@@ -489,7 +692,7 @@ export default function HeroUiPlayground() {
           const place = places.get(id);
           if (!place) return null;
 
-          const index = order.indexOf(id);
+          const index = visibleOrder.indexOf(id);
           const mv = motionBag[id];
           const isHovered = hoveredId === id;
           const isDragging = draggingId === id;
@@ -498,7 +701,7 @@ export default function HeroUiPlayground() {
             <HeroTile
               key={id}
               tile={tile}
-              compact={compact}
+              dense={dense}
               reduceMotion={Boolean(reduce)}
               dragEnabled={dragEnabled}
               isHovered={isHovered}
@@ -506,6 +709,8 @@ export default function HeroUiPlayground() {
               placement={{
                 gridColumn: `${place.c + 1} / span ${place.span}`,
                 gridRow: `${place.r + 1}`,
+                span: place.span,
+                layoutKey: mode,
               }}
               previewX={mv.previewX}
               previewY={mv.previewY}

@@ -1,9 +1,11 @@
-export default function HubSeatsDemo({ compact = false }) {
+export default function HubSeatsDemo({ compact = false, hideCaption = false }) {
   return (
     <figure className={`not-prose ${compact ? 'my-0' : 'my-8'}`}>
-      <figcaption className={`text-sm text-[#5C4520] ${compact ? 'mb-2 px-4 pt-4 sm:px-5' : 'mb-3'}`}>
-        The live seat flow, with sample numbers. Add seats on Billing, open the hub, then manage who has a seat, requests, and verified domains. Nothing here charges a card.
-      </figcaption>
+      {hideCaption ? null : (
+        <figcaption className={`text-sm text-[#5C4520] ${compact ? 'mb-2 px-4 pt-4 sm:px-5' : 'mb-3'}`}>
+          The live seat flow, with sample numbers. Add seats on Billing, open the hub, then manage who has a seat, requests, and verified domains. Nothing here charges a card.
+        </figcaption>
+      )}
       <iframe
         title="Kahana hub seats"
         src="/prototypes/kahana-hub-seats/index.html"

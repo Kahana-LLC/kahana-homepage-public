@@ -3,170 +3,19 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { AnimatePresence, LayoutGroup, motion, useReducedMotion } from 'framer-motion';
 import SEO from '../../components/SEO';
-import KahanaIcon from '../../components/KahanaIcon';
 import CaseStudyBubbleStage from '../../components/portfolio/CaseStudyBubbleStage';
 import HeroUiPlayground from '../../components/portfolio/HeroUiPlayground';
+import PortfolioUiPreview from '../../components/portfolio/PortfolioUiPreview';
+import { surfacesForKind } from '../../components/portfolio/portfolioUiSurfaces';
 import WorkScrollIndicator from '../../components/portfolio/WorkScrollIndicator';
+import {
+  PortfolioContactFooter,
+  PortfolioTopBar,
+} from '../../components/portfolio/PortfolioSiteChrome';
 import { ABOUT_ORIGIN } from '../../config/site';
 import { getPortfolio, listPortfolioSlugs } from '../../data/portfolio';
-
-const NAV_ITEMS = [
-  { id: 'home', label: 'Home', icon: 'zen' },
-  { id: 'work', label: 'Work', icon: 'layers' },
-  { id: 'writings', label: 'Writings', icon: 'pen' },
-  { id: 'play', label: 'Play', icon: 'bolt' },
-  { id: 'about', label: 'About', icon: 'feather' },
-];
-
-function CopyIcon({ className = 'h-4 w-4' }) {
-  return (
-    <svg className={className} viewBox="0 0 24 24" fill="none" aria-hidden>
-      <rect x="9" y="9" width="11" height="11" rx="2" stroke="currentColor" strokeWidth="1.6" />
-      <path
-        d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"
-        stroke="currentColor"
-        strokeWidth="1.6"
-      />
-    </svg>
-  );
-}
-
-function ExternalIcon({ className = 'h-4 w-4' }) {
-  return (
-    <svg className={className} viewBox="0 0 24 24" fill="none" aria-hidden>
-      <path
-        d="M7 17L17 7M10 7h7v7"
-        stroke="currentColor"
-        strokeWidth="1.6"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
-  );
-}
-
-function PersonIcon({ className = 'h-4 w-4' }) {
-  return (
-    <svg className={className} viewBox="0 0 24 24" fill="none" aria-hidden>
-      <circle cx="12" cy="8" r="3.25" stroke="currentColor" strokeWidth="1.6" />
-      <path
-        d="M5.5 19.5c1.4-3 3.7-4.5 6.5-4.5s5.1 1.5 6.5 4.5"
-        stroke="currentColor"
-        strokeWidth="1.6"
-        strokeLinecap="round"
-      />
-    </svg>
-  );
-}
-
-function PortfolioContactMenu({ portfolio, open, onClose, onCopyEmail, copied, rootRef }) {
-  useEffect(() => {
-    if (!open) return undefined;
-    const onKey = (event) => {
-      if (event.key === 'Escape') onClose();
-    };
-    const onPointer = (event) => {
-      if (rootRef?.current && !rootRef.current.contains(event.target)) {
-        onClose();
-      }
-    };
-    window.addEventListener('keydown', onKey);
-    window.addEventListener('mousedown', onPointer);
-    return () => {
-      window.removeEventListener('keydown', onKey);
-      window.removeEventListener('mousedown', onPointer);
-    };
-  }, [open, onClose, rootRef]);
-
-  if (!open) return null;
-
-  const rows = [
-    portfolio.email
-      ? {
-          id: 'email',
-          label: 'Email',
-          value: portfolio.email,
-          action: (
-            <button
-              type="button"
-              onClick={onCopyEmail}
-              className="portfolio-icon-btn rounded-md p-1.5 text-[#6B5C45] transition hover:bg-[#F7F3EA] hover:text-[#3B2F1A]"
-              aria-label={copied ? 'Email copied' : 'Copy email'}
-            >
-              <CopyIcon />
-            </button>
-          ),
-        }
-      : null,
-    portfolio.linkedin
-      ? {
-          id: 'linkedin',
-          label: 'LinkedIn',
-          value: portfolio.linkedin.label,
-          action: (
-            <a
-              href={portfolio.linkedin.href}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="rounded-md p-1.5 text-[#6B5C45] transition hover:bg-[#F7F3EA] hover:text-[#3B2F1A]"
-              aria-label="Open LinkedIn"
-            >
-              <ExternalIcon />
-            </a>
-          ),
-        }
-      : null,
-    portfolio.resume
-      ? {
-          id: 'resume',
-          label: 'Resume',
-          value: portfolio.resume.label,
-          action: (
-            <a
-              href={portfolio.resume.href}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="rounded-md p-1.5 text-[#6B5C45] transition hover:bg-[#F7F3EA] hover:text-[#3B2F1A]"
-              aria-label="Open resume"
-            >
-              <ExternalIcon />
-            </a>
-          ),
-        }
-      : null,
-  ].filter(Boolean);
-
-  return (
-    <div
-      role="dialog"
-      aria-label="Contact"
-      className="absolute right-0 top-[calc(100%+10px)] z-50 w-[min(92vw,22rem)] rounded-2xl border border-[#E8DFC6] bg-white p-4 shadow-[0_18px_50px_rgba(59,47,26,0.16)]"
-    >
-      <div className="mb-3 flex items-center justify-between">
-        <p className="text-xs font-medium text-[#8A6622]">Contact</p>
-        <button
-          type="button"
-          onClick={onClose}
-          className="portfolio-icon-btn rounded-md px-1.5 py-0.5 text-sm text-[#6B5C45] transition hover:bg-[#F7F3EA] hover:text-[#3B2F1A]"
-          aria-label="Close contact"
-        >
-          ×
-        </button>
-      </div>
-      <ul className="space-y-3">
-        {rows.map((row) => (
-          <li key={row.id} className="flex items-start justify-between gap-3">
-            <div className="min-w-0">
-              <p className="text-xs text-[#8A6622]">{row.label}</p>
-              <p className="truncate text-sm font-semibold text-[#3B2F1A]">{row.value}</p>
-            </div>
-            {row.action}
-          </li>
-        ))}
-      </ul>
-    </div>
-  );
-}
+import EngagementPills from '../../components/work/EngagementPills';
+import KahanaIcon from '../../components/KahanaIcon';
 
 /** Play strip: focus photo sizes to its natural aspect; neighbors fill leftover width. */
 const PLAY_CARD_HEIGHT = 420;
@@ -271,20 +120,20 @@ function PlayGalleryCarousel({ photos, intro }) {
       };
 
   return (
-    <>
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-        <div className="max-w-2xl">
-          <h2
-            id="play-heading"
-            className="font-bricolage text-2xl font-semibold tracking-tight text-[#3B2F1A]"
-          >
-            Play
-          </h2>
-          {intro ? (
-            <p className="mt-2 text-base leading-relaxed text-[#6B5C45]">{intro}</p>
-          ) : null}
-        </div>
-        <div className="flex shrink-0 items-center gap-2 self-end sm:self-start sm:pt-1">
+    <div className="flex h-full min-h-0 w-full flex-col gap-3 sm:flex-row sm:items-stretch sm:gap-8">
+      <div className="flex w-full shrink-0 flex-col justify-center sm:w-[clamp(8.5rem,28%,20rem)]">
+        <h2
+          id="play-heading"
+          className="font-bricolage text-2xl font-semibold tracking-tight text-[#3B2F1A] sm:text-3xl"
+        >
+          Play
+        </h2>
+        {intro ? (
+          <p className="mt-2 text-sm leading-snug text-[#6B5C45] sm:mt-3 sm:text-base sm:leading-relaxed">
+            {intro}
+          </p>
+        ) : null}
+        <div className="mt-4 flex items-center gap-2">
           <button
             type="button"
             aria-label="Previous photo"
@@ -312,8 +161,8 @@ function PlayGalleryCarousel({ photos, intro }) {
         <motion.div
           ref={stripRef}
           layout
-          className="mt-8 flex w-full items-stretch overflow-hidden"
-          style={{ height: `min(70vw, ${PLAY_CARD_HEIGHT}px)`, gap: PLAY_GAP_PX }}
+          className="flex h-full min-h-0 min-w-0 flex-1 items-stretch self-stretch overflow-hidden"
+          style={{ gap: PLAY_GAP_PX }}
           role="list"
           aria-label="Play photos"
         >
@@ -373,7 +222,7 @@ function PlayGalleryCarousel({ photos, intro }) {
           </AnimatePresence>
         </motion.div>
       </LayoutGroup>
-    </>
+    </div>
   );
 }
 
@@ -421,11 +270,126 @@ function PlaneIcon({ className = 'h-3.5 w-3.5' }) {
 }
 
 /** Minimal STL → NYC arc with a plane drifting along the path. */
+function TimelineGlyph({ name }) {
+  const paths = {
+    chart: (
+      <>
+        <path d="M4 19V5" />
+        <path d="M4 19h16" />
+        <path d="M8 15.5 11.2 12l2.6 2.2L19 8" />
+      </>
+    ),
+    gift: (
+      <>
+        <rect x="4" y="11" width="16" height="8" rx="1.4" />
+        <path d="M4 11h16V8.2H4z" />
+        <path d="M12 19V8.2" />
+        <path d="M12 8.2C10.2 5 7.2 5.2 7.2 7.4c1.6 0 3.2.8 4.8.8 1.6 0 3.2-.8 4.8-.8 0-2.2-3-2.4-4.8.8z" />
+      </>
+    ),
+    chat: (
+      <>
+        <path d="M6 16.5 4.8 19.2c-.2.5.3.9.8.7L8.2 18.6A7 7 0 1 0 6 16.5z" />
+      </>
+    ),
+    profile: (
+      <>
+        <circle cx="12" cy="9" r="3" />
+        <path d="M6.5 18.5c1.2-2.2 3.1-3.3 5.5-3.3s4.3 1.1 5.5 3.3" />
+      </>
+    ),
+    seats: (
+      <>
+        <circle cx="8" cy="9" r="2.2" />
+        <circle cx="15.5" cy="9.5" r="1.8" />
+        <path d="M4.8 17.5c.8-2 2.2-3 4.2-3s3.4 1 4.2 3" />
+        <path d="M13 17.2c.5-1.4 1.5-2.1 3-2.1 1.2 0 2.2.5 2.8 1.6" />
+      </>
+    ),
+    card: (
+      <>
+        <rect x="3.5" y="6" width="17" height="12" rx="2" />
+        <path d="M3.5 10h17" />
+      </>
+    ),
+    spark: (
+      <>
+        <path d="M12 3.5 13.4 9 19 10.2 13.4 11.6 12 17l-1.4-5.4L5 10.2 10.6 9z" />
+      </>
+    ),
+    graph: (
+      <>
+        <circle cx="6" cy="7" r="2" />
+        <circle cx="17" cy="6.5" r="2" />
+        <circle cx="12" cy="17" r="2" />
+        <path d="M8 8.2 15.2 7.2M7.4 8.6l3.4 6.6M15.4 8.4 13.2 15" />
+      </>
+    ),
+    compass: (
+      <>
+        <circle cx="12" cy="12" r="7.5" />
+        <path d="m14.8 9.2-1.2 4.4-4.4 1.2 1.2-4.4z" />
+      </>
+    ),
+    search: (
+      <>
+        <circle cx="11" cy="11" r="5.5" />
+        <path d="m15.2 15.2 4 4" />
+      </>
+    ),
+    puzzle: (
+      <>
+        <path d="M8 4h3.2a1.6 1.6 0 0 1 0 3.2H14V11a1.6 1.6 0 0 1 3.2 0V14H14v3.2a1.6 1.6 0 0 1-3.2 0H8V14H4.8A1.6 1.6 0 0 1 4.8 11H8V7.2A1.6 1.6 0 0 1 8 4z" />
+      </>
+    ),
+    mail: (
+      <>
+        <rect x="3.5" y="6" width="17" height="12" rx="2" />
+        <path d="m4 7 8 6 8-6" />
+      </>
+    ),
+    shelf: (
+      <>
+        <path d="M5 5.5h14M5 12h14M5 18.5h14" />
+        <path d="M8 5.5V12M15 12v6.5" />
+      </>
+    ),
+    book: (
+      <>
+        <path d="M5 5.5h6.2A2.8 2.8 0 0 1 14 8.3V19a2.4 2.4 0 0 0-2.4-2.2H5z" />
+        <path d="M19 5.5h-6.2A2.8 2.8 0 0 0 10 8.3V19a2.4 2.4 0 0 1 2.4-2.2H19z" />
+      </>
+    ),
+    lock: (
+      <>
+        <rect x="6" y="11" width="12" height="8" rx="1.6" />
+        <path d="M8.5 11V8.5a3.5 3.5 0 0 1 7 0V11" />
+      </>
+    ),
+  };
+  return (
+    <span className="mt-0.5 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#F3EBDA] text-[#8A6622]">
+      <svg
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.7"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        aria-hidden
+        className="h-3.5 w-3.5"
+      >
+        {paths[name] || paths.spark}
+      </svg>
+    </span>
+  );
+}
+
 function FlightRoute({ from, to, note }) {
   if (!from || !to) return null;
   return (
     <div
-      className="flex w-full max-w-[240px] flex-col gap-1 text-[#6B5C45] lg:items-end"
+      className="flex w-full max-w-[240px] flex-col items-start gap-1 text-[#6B5C45]"
       aria-label={note || `Moving from ${from} to ${to}`}
     >
       <div className="flex w-full items-center gap-2 text-[11px] leading-none sm:text-xs">
@@ -459,6 +423,82 @@ function FlightRoute({ from, to, note }) {
   );
 }
 
+function StudyPhoneCarousel({ kind }) {
+  const surfaces = surfacesForKind(kind);
+  if (!surfaces.length) return null;
+  return (
+    <div className="flex h-full min-h-0 w-full items-end [container-type:size]">
+      <div
+        className="flex h-full w-full snap-x snap-mandatory items-end gap-3 overflow-x-auto [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        aria-label="Product surfaces"
+      >
+        {surfaces.map((surface) => (
+          <div
+            key={surface.pageId}
+            className="h-[min(100cqh,100cqw)] w-[min(100cqh,100cqw)] shrink-0 snap-center overflow-hidden rounded-[1.35rem] border border-[#E8DFC6] bg-[#FBF8F1]"
+            aria-label={surface.label}
+          >
+            <div className="pointer-events-none h-full w-full">
+              <PortfolioUiPreview
+                kind={kind}
+                variant="page"
+                bubbleId={surface.pageId}
+                interactive={false}
+                ambient
+              />
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function StudyPreviewSheet({ study, onClose }) {
+  useEffect(() => {
+    if (!study) return undefined;
+    const onKey = (event) => {
+      if (event.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [study, onClose]);
+
+  if (!study?.uiPreview) return null;
+
+  return (
+    <div
+      className="fixed inset-0 z-[80] flex items-end justify-center bg-[#1A1814]/72 p-3 backdrop-blur-sm sm:items-center sm:p-6"
+      role="presentation"
+      onClick={onClose}
+    >
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-label={`${study.title} preview`}
+        className="flex max-h-[min(92dvh,760px)] w-full max-w-lg flex-col overflow-hidden rounded-2xl border border-[#E8DFC6] bg-[#F7F3EA] shadow-2xl"
+        onClick={(event) => event.stopPropagation()}
+      >
+        <div className="flex items-center justify-between gap-3 border-b border-[#E8DFC6] px-4 py-3">
+          <p className="min-w-0 truncate font-bricolage text-sm font-semibold text-[#3B2F1A]">
+            {study.title}
+          </p>
+          <button
+            type="button"
+            onClick={onClose}
+            className="portfolio-ghost-btn portfolio-ghost-label shrink-0 rounded-full border border-[#E8DFC6] bg-white text-xs font-semibold text-[#3B2F1A]"
+          >
+            Close
+          </button>
+        </div>
+        <div className="h-[min(78dvh,640px)] min-h-0 p-3">
+          <CaseStudyBubbleStage kind={study.uiPreview} maxWells={1} />
+        </div>
+      </div>
+    </div>
+  );
+}
+
 function getPortfolioSnapRoot() {
   return document.querySelector('.portfolio-snap-root');
 }
@@ -474,11 +514,11 @@ export default function PortfolioPage({ slug }) {
   const [activeSection, setActiveSection] = useState('home');
   const [clock, setClock] = useState('');
   const [copied, setCopied] = useState(false);
-  const [contactOpen, setContactOpen] = useState(false);
   const [activeStudyIndex, setActiveStudyIndex] = useState(0);
   const [workSnapVisible, setWorkSnapVisible] = useState(false);
+  const [snapEpoch, setSnapEpoch] = useState(0);
   const [kahanaTimelineOpen, setKahanaTimelineOpen] = useState(false);
-  const contactRootRef = useRef(null);
+  const [previewStudy, setPreviewStudy] = useState(null);
   const kahanaJob = portfolio?.experience?.find(
     (job) => job.org === 'Kahana' && Array.isArray(job.shipped) && job.shipped.length > 0
   );
@@ -511,7 +551,32 @@ export default function PortfolioPage({ slug }) {
   useEffect(() => {
     const root = document.documentElement;
     root.classList.add('portfolio-doc-snap');
-    return () => root.classList.remove('portfolio-doc-snap');
+    const nav = document.querySelector('nav[aria-label="Primary"]');
+    const syncNav = () => {
+      if (!nav) return;
+      root.style.setProperty('--portfolio-nav-h', `${Math.round(nav.getBoundingClientRect().height)}px`);
+    };
+    syncNav();
+    const observer = nav ? new ResizeObserver(syncNav) : null;
+    if (nav) observer.observe(nav);
+    return () => {
+      root.classList.remove('portfolio-doc-snap');
+      root.style.removeProperty('--portfolio-nav-h');
+      observer?.disconnect();
+    };
+  }, []);
+
+  useEffect(() => {
+    let raf = 0;
+    const onResize = () => {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(() => setSnapEpoch((n) => n + 1));
+    };
+    window.addEventListener('resize', onResize);
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener('resize', onResize);
+    };
   }, []);
 
   useEffect(() => {
@@ -522,7 +587,6 @@ export default function PortfolioPage({ slug }) {
     if (!nodes.length) return undefined;
 
     const snapRoot = getPortfolioSnapRoot();
-    const desktop = window.matchMedia('(min-width: 1024px)').matches;
     const observer = new IntersectionObserver(
       (entries) => {
         const visible = entries
@@ -533,7 +597,7 @@ export default function PortfolioPage({ slug }) {
         }
       },
       {
-        root: desktop && snapRoot ? snapRoot : null,
+        root: snapRoot || null,
         rootMargin: '-20% 0px -55% 0px',
         threshold: [0.1, 0.35, 0.6],
       },
@@ -541,23 +605,22 @@ export default function PortfolioPage({ slug }) {
 
     nodes.forEach((node) => observer.observe(node));
     return () => observer.disconnect();
-  }, [slug]);
+  }, [slug, snapEpoch]);
 
   useEffect(() => {
     const workEl = document.getElementById('work');
     if (!workEl) return undefined;
     const snapRoot = getPortfolioSnapRoot();
-    const desktop = window.matchMedia('(min-width: 1024px)').matches;
     const visibilityObserver = new IntersectionObserver(
       ([entry]) => setWorkSnapVisible(Boolean(entry?.isIntersecting)),
       {
-        root: desktop && snapRoot ? snapRoot : null,
+        root: snapRoot || null,
         threshold: 0.15,
       },
     );
     visibilityObserver.observe(workEl);
     return () => visibilityObserver.disconnect();
-  }, [slug]);
+  }, [slug, snapEpoch]);
 
   useEffect(() => {
     const studies = portfolio?.caseStudies || [];
@@ -569,7 +632,6 @@ export default function PortfolioPage({ slug }) {
     if (!panels.length) return undefined;
 
     const snapRoot = getPortfolioSnapRoot();
-    const desktop = window.matchMedia('(min-width: 1024px)').matches;
     const observer = new IntersectionObserver(
       (entries) => {
         const visible = entries
@@ -581,7 +643,7 @@ export default function PortfolioPage({ slug }) {
         if (index >= 0) setActiveStudyIndex(index);
       },
       {
-        root: desktop && snapRoot ? snapRoot : null,
+        root: snapRoot || null,
         rootMargin: '-20% 0px -20% 0px',
         threshold: [0.35, 0.55, 0.75],
       },
@@ -589,7 +651,7 @@ export default function PortfolioPage({ slug }) {
 
     panels.forEach((panel) => observer.observe(panel));
     return () => observer.disconnect();
-  }, [slug, portfolio]);
+  }, [slug, portfolio, snapEpoch]);
 
   useEffect(() => {
     if (typeof window === 'undefined') return undefined;
@@ -636,97 +698,56 @@ export default function PortfolioPage({ slug }) {
         imageHeight={630}
       />
       <main className="portfolio-snap-root min-h-screen scroll-pt-[4.75rem] bg-[#F7F3EA] text-[#3B2F1A]">
-        <nav
-          aria-label="Primary"
-          className="pointer-events-none fixed inset-x-0 top-0 z-50 border-b border-[#E8DFC6]/70 bg-[#F7F3EA]/88 backdrop-blur-md"
-        >
-          <div className="pointer-events-auto mx-auto flex max-w-[1440px] items-center justify-between gap-4 px-6 py-4 sm:py-5 lg:px-[84px]">
-            <div className="flex flex-wrap items-center gap-4 sm:gap-5">
-              {NAV_ITEMS.map((item) => {
-                const isActive = activeSection === item.id;
-                return (
-                  <button
-                    key={item.id}
-                    type="button"
-                    onClick={() => scrollToId(item.id)}
-                    aria-current={isActive ? 'true' : undefined}
-                    className={`portfolio-chrome-btn inline-flex items-center gap-2 !rounded-none !border-0 !bg-transparent !px-0 !py-0 text-sm !font-medium transition ${
-                      isActive ? '!text-[#3B2F1A]' : '!text-[#6B5C45] hover:!text-[#3B2F1A]'
-                    }`}
-                  >
-                    <span className="flex h-6 w-6 items-center justify-center rounded-[5px] border border-[#3B2F1A] bg-white text-[#3B2F1A]">
-                      <KahanaIcon name={item.icon} className="h-3.5 w-3.5" />
-                    </span>
-                    <span className={`hidden sm:inline ${isActive ? 'font-semibold' : 'font-medium'}`}>
-                      {item.label}
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
+        <PortfolioTopBar
+          activeId={activeSection}
+          onNavigate={scrollToId}
+          portfolioBase={`/portfolio/${portfolio.slug}`}
+          portfolio={portfolio}
+          copied={copied}
+          onCopyEmail={copyEmail}
+        />
 
-            <div className="relative" ref={contactRootRef}>
-              <button
-                type="button"
-                onClick={() => setContactOpen((open) => !open)}
-                aria-expanded={contactOpen}
-                aria-haspopup="dialog"
-                className="portfolio-chrome-btn inline-flex items-center gap-2 !rounded-none !border-0 !bg-transparent !px-0 !py-0 text-sm !font-medium !text-[#3B2F1A] transition hover:opacity-70"
-              >
-                <PersonIcon className="h-4 w-4" />
-                <span>Contact</span>
-              </button>
-              <PortfolioContactMenu
-                portfolio={portfolio}
-                open={contactOpen}
-                onClose={() => setContactOpen(false)}
-                onCopyEmail={copyEmail}
-                copied={copied}
-                rootRef={contactRootRef}
-              />
-            </div>
-          </div>
-        </nav>
-
-        <div id="home" className="portfolio-snap-panel flex flex-col overflow-visible pt-[4.25rem] sm:pt-[4.75rem]">
-          <section className="mx-auto flex w-full max-w-[1440px] flex-1 flex-col px-6 pb-8 pt-[clamp(2.75rem,9vh,7rem)] lg:px-[84px] lg:pb-10">
-            <div className="flex flex-col gap-6 lg:flex-row lg:items-start lg:justify-between lg:gap-10">
-              <div className="max-w-3xl lg:max-w-[46rem]">
-                <h1 className="font-bricolage text-[1.85rem] font-medium leading-[1.25] tracking-tight text-[#3B2F1A] sm:text-[2.15rem] lg:text-[2.5rem] lg:leading-[1.2]">
-                  {portfolio.headlineLead}
-                  <span className="font-bold">{portfolio.headlineName}</span>
-                  {portfolio.headlineTail}
-                </h1>
-                {portfolio.subhead ? (
-                  <p className="mt-3 max-w-2xl text-xl leading-snug text-[#7A6B55] sm:text-2xl lg:text-[1.65rem]">
-                    {portfolio.subhead}
-                  </p>
-                ) : null}
-              </div>
-              <div className="flex flex-wrap items-center gap-3 text-sm text-[#6B5C45] lg:flex-col lg:items-end lg:gap-2.5">
-                {portfolio.location ? (
-                  <span className="inline-flex items-center gap-1.5 text-[#6B5C45]">
-                    <span aria-hidden>⌖</span>
-                    {portfolio.location}
-                  </span>
-                ) : null}
-                {clock ? (
-                  <span className="inline-flex items-center gap-1.5 tabular-nums text-[#6B5C45]">
-                    <span aria-hidden>◷</span>
-                    {clock}
-                  </span>
-                ) : null}
+        <div id="home" className="portfolio-snap-panel flex min-h-0 flex-col pt-[var(--portfolio-nav-h,4.75rem)]">
+          <section className="mx-auto flex min-h-0 w-full max-w-[1440px] flex-1 flex-col gap-3 overflow-hidden px-4 py-3 sm:flex-row sm:items-center sm:gap-6 sm:overflow-visible sm:px-6 lg:flex-col lg:items-stretch lg:gap-6 lg:px-[84px] lg:py-6">
+            <div className="flex min-h-0 w-full flex-col justify-center sm:w-[clamp(9rem,34%,22rem)] sm:shrink-0 lg:w-full lg:max-w-[46rem]">
+              <h1 className="shrink-0 font-bricolage text-xl font-medium leading-tight tracking-tight text-[#3B2F1A] sm:text-[clamp(1.35rem,2.2vw,2.5rem)] sm:leading-[1.2] md:text-[2.15rem] lg:text-[2.5rem]">
+                {portfolio.headlineLead}
+                <span className="font-bold">{portfolio.headlineName}</span>
+                {portfolio.headlineTail}
+              </h1>
+              {portfolio.subhead ? (
+                <p className="mt-2 line-clamp-2 shrink-0 text-sm leading-snug text-[#7A6B55] sm:mt-4 sm:line-clamp-4 sm:text-[clamp(0.95rem,1.6vw,1.35rem)] md:mt-5 md:text-[1.25rem] lg:line-clamp-none lg:text-[1.65rem]">
+                  {portfolio.subhead}
+                </p>
+              ) : null}
+              <div className="mt-3 flex shrink-0 flex-col items-start text-xs text-[#6B5C45] sm:mt-6 sm:text-sm md:mt-8">
+                <div className="flex flex-col gap-1 sm:gap-2">
+                  {portfolio.location ? (
+                    <span className="inline-flex items-center gap-1.5 text-[#6B5C45]">
+                      <span aria-hidden>⌖</span>
+                      {portfolio.location}
+                    </span>
+                  ) : null}
+                  {clock ? (
+                    <span className="inline-flex items-center gap-1.5 tabular-nums text-[#6B5C45]">
+                      <span aria-hidden>◷</span>
+                      {clock}
+                    </span>
+                  ) : null}
+                </div>
                 {portfolio.flight ? (
-                  <FlightRoute
-                    from={portfolio.flight.from}
-                    to={portfolio.flight.to}
-                    note={portfolio.flight.note}
-                  />
+                  <div className="mt-3 sm:mt-5">
+                    <FlightRoute
+                      from={portfolio.flight.from}
+                      to={portfolio.flight.to}
+                      note={portfolio.flight.note}
+                    />
+                  </div>
                 ) : null}
               </div>
             </div>
 
-            <div className="mt-auto min-h-0 overflow-visible pt-10 lg:pt-14">
+            <div className="flex min-h-0 min-w-0 flex-1 self-stretch overflow-hidden sm:overflow-visible">
               <HeroUiPlayground />
             </div>
           </section>
@@ -741,29 +762,37 @@ export default function PortfolioPage({ slug }) {
             <article
               key={study.href}
               id={study.anchor}
-              className="portfolio-snap-panel-work flex min-h-0 flex-col justify-center px-6 pb-10 pt-16 lg:px-[84px] lg:pb-8 lg:pt-[4.75rem]"
+              className="portfolio-study-panel scroll-mt-24 px-4 pb-3 pt-[calc(var(--portfolio-nav-h,4.75rem)+0.5rem)] sm:px-6 lg:px-[84px] lg:pb-6 lg:pt-[calc(var(--portfolio-nav-h,4.75rem)+1.5rem)]"
             >
-              <div className="mx-auto grid h-full max-h-full w-full max-w-[1440px] gap-8 lg:grid-cols-[0.88fr_1.12fr] lg:items-center lg:gap-12">
-                <div className="max-w-xl">
+              <div className="mx-auto grid h-full min-h-0 w-full max-w-[1440px] grid-cols-1 grid-rows-[auto_minmax(0,1fr)] items-start gap-3 sm:grid-cols-[minmax(8.5rem,0.82fr)_minmax(0,1.18fr)] sm:grid-rows-1 sm:items-center sm:gap-6 lg:gap-12">
+                <div className="min-h-0 max-w-xl self-start sm:self-center">
                   {study.category ? (
-                    <p className="text-xs font-semibold uppercase tracking-wide text-[#8A6622]">
+                    <p className="text-[10px] font-semibold uppercase tracking-wide text-[#8A6622] sm:text-xs">
                       {study.category}
                     </p>
                   ) : null}
-                  <h3 className="mt-2 font-bricolage text-3xl font-semibold tracking-tight text-[#3B2F1A] sm:text-4xl lg:text-[2.55rem] lg:leading-tight">
+                  <h3 className="mt-1 font-bricolage text-xl font-semibold leading-tight tracking-tight text-[#3B2F1A] sm:mt-2 sm:text-2xl lg:text-[2.55rem] lg:leading-tight">
                     {study.title}
                   </h3>
                   {study.tagline ? (
-                    <p className="mt-3 text-lg text-[#6B5C45]">{study.tagline}</p>
+                    <p className="mt-1 text-sm text-[#6B5C45] sm:mt-3 sm:text-lg">{study.tagline}</p>
                   ) : null}
-                  <p className="mt-4 text-base leading-relaxed text-[#3B2F1A] sm:text-lg">
+                  <div className="mt-3 flex flex-wrap items-center gap-2">
+                    {study.readMinutes ? (
+                      <span className="inline-flex rounded-full border border-[#E8DFC6] bg-white/70 px-2 py-1 text-xs text-[#6B5C45] sm:px-3 sm:py-1.5 sm:text-sm">
+                        {study.readMinutes} min read
+                      </span>
+                    ) : null}
+                    <EngagementPills slug={(study.href || '').split('/').filter(Boolean).pop()} />
+                  </div>
+                  <p className="mt-2 truncate text-xs leading-snug text-[#3B2F1A] sm:mt-3 sm:overflow-visible sm:whitespace-normal sm:text-sm">
                     {study.blurb}
                   </p>
 
-                  <dl className="mt-8 flex flex-col gap-3.5 text-sm">
+                  <dl className="mt-3 flex flex-col gap-1 text-xs sm:mt-5 sm:gap-1.5 sm:text-sm lg:gap-3.5">
                     {study.years ? (
                       <div className="flex gap-4">
-                        <dt className="w-[72px] shrink-0 font-semibold text-[#8A6622]">Years</dt>
+                        <dt className="w-[72px] shrink-0 font-semibold text-[#8A6622]">{study.yearsLabel || 'Years'}</dt>
                         <dd className="text-[#3B2F1A]">{study.years}</dd>
                       </div>
                     ) : null}
@@ -781,23 +810,35 @@ export default function PortfolioPage({ slug }) {
                     ) : null}
                   </dl>
 
-                  <div className="mt-8 flex flex-wrap items-center gap-3">
+                  <div className="mt-4 flex flex-wrap gap-2 lg:mt-10">
                     <Link
                       href={study.href}
-                      className="portfolio-cta inline-flex items-center gap-2 rounded-full bg-[#3B2F1A] px-4 py-2.5 text-sm font-semibold text-[#F7F3EA] transition hover:bg-[#5A4630]"
+                      className="portfolio-cta portfolio-pill-cta inline-flex items-center gap-1 rounded-full bg-[#3B2F1A] px-2 py-1 text-xs font-semibold text-[#F7F3EA] transition hover:bg-[#5A4630] sm:gap-2 sm:px-4 sm:py-2.5 sm:text-sm"
                     >
+                      <KahanaIcon name="layers" className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
                       View case study
-                      <span aria-hidden>↗</span>
                     </Link>
-                    {study.readMinutes ? (
-                      <span className="inline-flex rounded-full border border-[#E8DFC6] bg-white/70 px-3 py-1.5 text-sm text-[#6B5C45]">
-                        {study.readMinutes} min read
-                      </span>
+                    {study.uiPreview ? (
+                      <button
+                        type="button"
+                        onClick={() => setPreviewStudy(study)}
+                        className="portfolio-ghost-btn portfolio-ghost-label portfolio-pill-cta inline-flex items-center gap-1 rounded-full border border-[#3B2F1A]/25 bg-white text-xs font-semibold text-[#3B2F1A] sm:hidden"
+                      >
+                        <KahanaIcon name="maximize" className="h-3.5 w-3.5" />
+                        Preview
+                      </button>
                     ) : null}
                   </div>
                 </div>
 
-                <div className="min-h-[300px] lg:h-[min(68vh,580px)] lg:max-h-full lg:min-h-[380px]">
+                {study.uiPreview ? (
+                  <div className="h-full min-h-0 sm:hidden">
+                    <StudyPhoneCarousel kind={study.uiPreview} />
+                  </div>
+                ) : null}
+
+                <div className="hidden h-full min-h-0 w-full items-center self-stretch sm:flex">
+                  <div className="h-full max-h-full min-h-0 w-full lg:h-[min(56vh,500px)] lg:max-h-[min(56vh,500px)]">
                   {study.uiPreview ? (
                     <CaseStudyBubbleStage kind={study.uiPreview} />
                   ) : study.image ? (
@@ -811,6 +852,7 @@ export default function PortfolioPage({ slug }) {
                       />
                     </div>
                   ) : null}
+                  </div>
                 </div>
               </div>
             </article>
@@ -848,41 +890,42 @@ export default function PortfolioPage({ slug }) {
         {portfolio.writings ? (
           <section
             id="writings"
-            className="portfolio-snap-panel portfolio-writings-panel scroll-mt-24 flex w-full flex-col items-center justify-center px-6 py-16 lg:box-border lg:h-[calc(100dvh-4.75rem)] lg:max-h-[calc(100dvh-4.75rem)] lg:overflow-hidden lg:px-[84px] lg:py-0"
+            className="portfolio-snap-panel-fit scroll-mt-24 min-h-0 w-full px-4 pb-4 pt-[calc(var(--portfolio-nav-h,4.75rem)+0.75rem)] sm:px-6 lg:px-[84px] lg:pb-6"
             aria-labelledby="writings-heading"
           >
-            <div className="mx-auto w-full max-w-[1180px]">
+            <div className="mx-auto flex h-full min-h-0 w-full max-w-[1180px] flex-1 flex-col">
               <h2
                 id="writings-heading"
-                className="font-bricolage text-3xl font-semibold tracking-tight text-[#3B2F1A] sm:text-4xl"
+                className="shrink-0 font-bricolage text-2xl font-semibold tracking-tight text-[#3B2F1A] sm:text-3xl"
               >
                 Writings
               </h2>
-              <div className="mt-8 grid w-full overflow-hidden rounded-[1.75rem] border border-[#E8DFC6] bg-white shadow-[0_18px_50px_rgba(59,47,26,0.08)] lg:grid-cols-[1.05fr_0.95fr] lg:items-stretch">
-                <div className="flex flex-col justify-center px-8 py-10 sm:px-10 sm:py-12 lg:px-12 lg:py-14">
-                  <h3 className="font-bricolage text-2xl font-semibold tracking-tight text-[#3B2F1A] sm:text-3xl lg:text-[2.15rem] lg:leading-tight">
+              <div className="mt-4 grid min-h-0 flex-1 grid-rows-[auto_minmax(0,1fr)] overflow-hidden rounded-[1.75rem] border border-[#E8DFC6] bg-white shadow-[0_18px_50px_rgba(59,47,26,0.08)] sm:grid-cols-[1.05fr_0.95fr] sm:grid-rows-1">
+                <div className="flex min-h-0 flex-col justify-center px-5 py-5 sm:px-8 sm:py-6 lg:px-12">
+                  <h3 className="font-bricolage text-xl font-semibold tracking-tight text-[#3B2F1A] sm:text-2xl lg:text-[2.15rem] lg:leading-tight">
                     {portfolio.writings.title}
                   </h3>
-                  <p className="mt-4 max-w-lg text-base leading-relaxed text-[#6B5C45] sm:text-lg">
+                  <p className="mt-3 max-w-lg text-sm leading-snug text-[#6B5C45] sm:text-base lg:text-lg lg:leading-relaxed">
                     {portfolio.writings.blurb}
                   </p>
                   <a
                     href={portfolio.writings.href}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="portfolio-cta mt-8 inline-flex w-fit rounded-full bg-[#3B2F1A] px-5 py-3 text-sm font-semibold text-[#F7F3EA] transition hover:bg-[#5A4630]"
+                    className="portfolio-cta mt-5 inline-flex w-fit items-center gap-2 rounded-full bg-[#3B2F1A] px-5 py-3 text-sm font-semibold text-[#F7F3EA] transition hover:bg-[#5A4630]"
                   >
+                    <KahanaIcon name="document" className="h-4 w-4" />
                     {portfolio.writings.ctaLabel}
                   </a>
                 </div>
                 {portfolio.writings.image ? (
-                  <div className="relative min-h-[280px] bg-[#EFE8D8] sm:min-h-[340px] lg:min-h-[min(48vh,480px)]">
+                  <div className="relative min-h-0 bg-[#EFE8D8]">
                     <Image
                       src={portfolio.writings.image}
                       alt={portfolio.writings.imageAlt || ''}
                       fill
                       className="object-cover"
-                      sizes="(max-width: 1024px) 100vw, 560px"
+                      sizes="(max-width: 640px) 100vw, 560px"
                       priority
                     />
                   </div>
@@ -894,20 +937,20 @@ export default function PortfolioPage({ slug }) {
 
         <section
           id="play"
-          className="portfolio-snap-panel scroll-mt-24 px-6 py-16 lg:flex lg:flex-col lg:justify-center lg:px-[84px] lg:py-10"
+          className="portfolio-snap-panel-fit scroll-mt-24 min-h-0 px-4 pb-4 pt-[calc(var(--portfolio-nav-h,4.75rem)+0.75rem)] sm:px-6 lg:px-[84px] lg:pb-6"
           aria-labelledby="play-heading"
         >
-          <div className="mx-auto w-full max-w-[1440px]">
+          <div className="mx-auto flex h-full min-h-0 w-full max-w-[1440px] flex-1">
             <PlayGalleryCarousel photos={portfolio.playGallery} intro={portfolio.playIntro} />
           </div>
         </section>
 
         <section
           id="about"
-          className="portfolio-snap-panel portfolio-about-panel scroll-mt-24 flex flex-col px-6 pb-8 pt-[4.75rem] lg:h-[100dvh] lg:max-h-[100dvh] lg:overflow-hidden lg:px-[84px] lg:pb-6 lg:pt-[4.75rem]"
+          className="portfolio-snap-panel portfolio-about-panel scroll-mt-24 flex flex-col px-4 pt-[var(--portfolio-nav-h,4.75rem)] sm:px-6 lg:px-[84px]"
           aria-labelledby="about-heading"
         >
-          <div className="mx-auto flex h-full min-h-0 w-full max-w-[1440px] flex-col justify-start gap-6 lg:gap-5">
+          <div className="mx-auto flex min-h-0 w-full max-w-[1440px] flex-col gap-6 lg:gap-5">
             {/* Story - label | copy + horizontal portrait */}
             <div className="flex shrink-0 flex-col gap-6 lg:flex-row lg:items-start lg:gap-0">
               <h2
@@ -926,8 +969,9 @@ export default function PortfolioPage({ slug }) {
                       href={portfolio.storyHubHref}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="portfolio-cta inline-flex w-fit text-sm font-semibold text-[#8A6622] underline decoration-[#8A6622]/35 underline-offset-4 transition hover:text-[#5A4630] hover:decoration-[#5A4630]"
+                      className="portfolio-text-link inline-flex w-fit items-center gap-2 text-sm font-semibold"
                     >
+                      <KahanaIcon name="feather" className="h-4 w-4" />
                       Read more of my story
                     </a>
                   ) : null}
@@ -1001,27 +1045,29 @@ export default function PortfolioPage({ slug }) {
                   </h3>
                   <div className="grid min-w-0 flex-1 grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 lg:gap-4">
                     {portfolio.testimonials.map((item) => (
-                      <div key={item.name} className="flex min-w-0 flex-col gap-2">
-                        <div className="flex items-center gap-3">
-                          {item.avatar ? (
-                            <div className="relative h-9 w-9 shrink-0 overflow-hidden rounded-full bg-[#E4DFD4]">
-                              <Image
-                                src={item.avatar}
-                                alt=""
-                                fill
-                                className="object-cover"
-                                sizes="36px"
-                              />
-                            </div>
-                          ) : null}
-                          <div className="flex min-w-0 flex-col gap-0.5">
-                            <p className="font-semibold text-[#3B2F1A]">{item.name}</p>
-                            <p className="text-sm text-[#6B5C45]">{item.role}</p>
+                      <div key={item.name} className="flex min-w-0 items-start gap-2.5">
+                        {item.avatar ? (
+                          <div className="relative mt-0.5 h-8 w-8 shrink-0 overflow-hidden rounded-full bg-[#E4DFD4] sm:h-9 sm:w-9">
+                            <Image
+                              src={item.avatar}
+                              alt=""
+                              fill
+                              className="object-cover"
+                              sizes="36px"
+                            />
+                          </div>
+                        ) : null}
+                        <div className="min-w-0 flex-1">
+                          <p className="text-sm font-semibold text-[#3B2F1A]">{item.name}</p>
+                          <p className="text-xs text-[#6B5C45]">{item.role}</p>
+                          <div className="relative mt-1.5 rounded-2xl rounded-tl-md bg-white px-3 py-2 text-xs leading-snug text-[#3B2F1A] shadow-[0_8px_24px_rgba(59,47,26,0.06)] sm:px-3.5 sm:py-2.5 sm:text-[0.8125rem]">
+                            <span
+                              aria-hidden
+                              className="absolute -left-1 top-3 h-2.5 w-2.5 rotate-45 bg-white"
+                            />
+                            “{item.quote}”
                           </div>
                         </div>
-                        <p className="text-[0.8125rem] leading-snug text-[#3B2F1A]">
-                          “{item.quote}”
-                        </p>
                       </div>
                     ))}
                   </div>
@@ -1030,6 +1076,8 @@ export default function PortfolioPage({ slug }) {
             ) : null}
           </div>
         </section>
+
+        <StudyPreviewSheet study={previewStudy} onClose={() => setPreviewStudy(null)} />
 
         {kahanaTimelineOpen && kahanaJob ? (
           <div
@@ -1083,12 +1131,31 @@ export default function PortfolioPage({ slug }) {
                       <p className="text-xs font-semibold uppercase tracking-wide text-[#8A6622]">
                         {lane.period}
                       </p>
-                      <ul className="mt-1.5 space-y-1.5">
-                        {lane.items.map((item) => (
-                          <li key={item} className="text-[0.95rem] leading-snug text-[#3B2F1A]">
-                            {item}
-                          </li>
-                        ))}
+                      <ul className="mt-2 space-y-2.5">
+                        {lane.items.map((item) => {
+                          const text = item.text || item;
+                          return (
+                            <li key={text} className="flex items-start gap-2.5">
+                              <TimelineGlyph name={item.icon} />
+                              <p className="text-sm leading-snug text-[#3B2F1A]">
+                                {text}
+                                {item.href ? (
+                                  <>
+                                    {' '}
+                                    <a
+                                      href={item.href}
+                                      target="_blank"
+                                      rel="noopener noreferrer"
+                                      className="portfolio-text-link font-semibold text-[#8A6622]"
+                                    >
+                                      Open
+                                    </a>
+                                  </>
+                                ) : null}
+                              </p>
+                            </li>
+                          );
+                        })}
                       </ul>
                     </li>
                   ))}
@@ -1100,44 +1167,14 @@ export default function PortfolioPage({ slug }) {
 
         <section
           id="contact"
-          className="portfolio-snap-panel scroll-mt-24 px-6 py-16 pb-24 lg:flex lg:flex-col lg:justify-center lg:px-[84px] lg:py-10"
+          className="portfolio-snap-panel-fit scroll-mt-24 flex px-4 pb-4 pt-[calc(var(--portfolio-nav-h,4.75rem)+0.75rem)] sm:px-6 lg:px-[84px]"
           aria-labelledby="contact-heading"
         >
-          <div className="mx-auto w-full max-w-[1440px]">
-            <div className="rounded-3xl border border-[#E8DFC6] bg-white px-6 py-10 sm:px-10">
-              <h2
-                id="contact-heading"
-                className="font-bricolage text-3xl font-semibold tracking-tight text-[#3B2F1A] sm:text-4xl"
-              >
-                Let’s build something worth reading together.
-              </h2>
-              <p className="mt-3 max-w-xl text-base text-[#6B5C45]">
-                Case studies, product questions, or a hello. Reach out anytime.
-              </p>
-              <div className="mt-6 flex flex-wrap gap-3">
-                {portfolio.email ? (
-                  <button
-                    type="button"
-                    onClick={copyEmail}
-                    className="portfolio-cta inline-flex rounded-full bg-[#3B2F1A] px-4 py-2.5 text-sm font-semibold text-[#F7F3EA] transition hover:bg-[#5A4630]"
-                  >
-                    {copied ? 'Copied' : `Copy ${portfolio.email}`}
-                  </button>
-                ) : null}
-                {portfolio.links?.map((link) => (
-                  <a
-                    key={link.href}
-                    href={link.href}
-                    target={link.href.startsWith('http') ? '_blank' : undefined}
-                    rel={link.href.startsWith('http') ? 'noopener noreferrer' : undefined}
-                    className="inline-flex rounded-full border border-[#E8DFC6] bg-[#F7F3EA] px-4 py-2.5 text-sm font-medium text-[#3B2F1A] transition hover:border-[#8A6622]"
-                  >
-                    {link.label}
-                  </a>
-                ))}
-              </div>
-            </div>
-          </div>
+          <PortfolioContactFooter
+            portfolio={portfolio}
+            copied={copied}
+            onCopyEmail={copyEmail}
+          />
         </section>
       </main>
     </>

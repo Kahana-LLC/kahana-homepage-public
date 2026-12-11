@@ -7,6 +7,25 @@
 <meta name="claude:search" content="Interactive prototype of a creator analytics dashboard for a digital library platform. Switch between a brand-new creator, a creator with first views, and a creator with sales to see views, audience, content engagement, earnings and pricing guidance. Includes a market pricing page, a hub price field with inline market context, and an AI chat panel that answers with charts. Looks like a warm cream and brown web app with a left sidebar.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:wght@400;700&display=swap" rel="stylesheet">
+<script>
+if (/[?&]embed=1(?:&|$)/.test(location.search)) document.documentElement.classList.add('embed');
+if (/[?&]chat=1(?:&|$)/.test(location.search)) document.documentElement.classList.add('chat');
+</script>
+<style>
+html.embed,html.embed body{height:100%;margin:0;overflow:hidden}
+html.embed .proto{display:none !important}
+html.embed .sample{display:none !important}
+html.embed .app{display:grid !important;grid-template-columns:minmax(0,1fr) 0px !important;grid-template-rows:minmax(0,1fr) !important;height:100% !important;min-height:0 !important;max-height:100% !important;overflow:hidden !important;width:100% !important}
+html.embed .side{display:none !important}
+html.embed #main{min-height:0 !important;height:100% !important;max-height:100% !important;overflow:auto !important;width:auto !important;max-width:none !important}
+html.embed #chat{position:relative !important;top:auto !important;right:auto !important;height:100% !important;max-height:100% !important;min-height:0 !important;align-self:stretch;overflow:hidden !important;width:0 !important}
+html.embed .chat-in{width:100% !important;max-width:300px !important;height:100% !important;max-height:100% !important;min-height:0 !important;overflow:hidden !important}
+html.embed .log{flex:1 1 auto !important;min-height:0 !important;overflow:auto !important}
+html.embed .sugg,html.embed .chat-f{flex:none !important}
+html.embed.chat .app:has(#chat.open){grid-template-columns:minmax(0,1fr) 300px !important}
+html.embed.chat #chat.open{width:300px !important;max-width:300px !important}
+html.embed .fab{z-index:60}
+</style>
 <style>
 /* VOICE: Kahana's own product voice, calm and plain, numbers that lead to a decision.
    IDEA: the shipped kahana.io Creator analytics page, extended, not restyled.
@@ -444,6 +463,7 @@ tr.sel td{background:#FBF5E6}
 .chat-in{width:400px;height:100%;display:flex;flex-direction:column}
 .chat-h{display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid var(--line)}
 .chat-h b{font-size:15px}
+#chatClose{width:auto;height:32px;padding:0 10px;border-radius:16px;display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:600}
 .ctx{display:flex;gap:6px;flex-wrap:wrap;padding:10px 16px 0}
 .ctx span{font-size:11px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:2px 8px;color:var(--ink2)}
 .log{flex:1;overflow:auto;padding:14px 16px;display:flex;flex-direction:column;gap:12px}
@@ -498,7 +518,7 @@ h3,.rc-h h3,.kd-dlg>header h3{font:700 15px/1.35 var(--serif)}
 </style>
 <aside id="chat" aria-label="Ask Kahana">
   <div class="chat-in">
-    <div class="chat-h"><svg width="26" height="26" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 36c-7-3-11-9-9-16 1 4 4 6 6 6-3-5-2-12 4-17-1 6 2 9 5 11 1-3 0-6-1-8 6 4 8 10 6 16-1 5-5 7-11 8z" fill="#E8602C"/><path d="M20 34c-3-2-4-5-3-8 2 2 4 2 5 1-1-3 0-6 2-7 0 3 2 5 2 7 1 4-2 6-6 7z" fill="#F7A23A"/></svg><b>Ask Kahana</b><span style="flex:1"></span><button class="iconbtn" id="chatClose" aria-label="Close chat" style="width:34px;height:34px"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M2 2l10 10M12 2L2 12" stroke="#3B2F1A" stroke-width="1.6"/></svg></button></div>
+    <div class="chat-h"><button class="iconbtn" id="chatClose" type="button" aria-label="Collapse Ask Kahana"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M5 2l5 5-5 5" fill="none" stroke="#3B2F1A" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Hide</button><svg width="26" height="26" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 36c-7-3-11-9-9-16 1 4 4 6 6 6-3-5-2-12 4-17-1 6 2 9 5 11 1-3 0-6-1-8 6 4 8 10 6 16-1 5-5 7-11 8z" fill="#E8602C"/><path d="M20 34c-3-2-4-5-3-8 2 2 4 2 5 1-1-3 0-6 2-7 0 3 2 5 2 7 1 4-2 6-6 7z" fill="#F7A23A"/></svg><b>Ask Kahana</b></div>
     <div class="ctx" id="ctx"></div>
     <div class="log" id="log" aria-live="polite"></div>
     <div class="sugg" id="sugg"></div>
@@ -909,21 +929,35 @@ function renderField(){
 /* ---------- chat ---------- */
 function ctxText(){return [S.view==='pricing'?D[S.pHub].name:S.view==='field'?D[S.fHub].name:S.hub==='all'?'All hubs':D[S.hub].name,'Last '+S.range+' days']}
 function answer(q){
-  const t=q.toLowerCase(),st=stats(),zero=S.stage==='zero';
+  const t=q.toLowerCase(),st=stats(),zero=S.stage==='zero'||!st.views;
   const mini=(rows,money)=>`<div class="mini">${cols(rows.map(([l,v])=>({l,v,lab:money?usd(v,0):fmt(v)+(rows===AUD.src||rows===AUD.interests?'%':'')})),80)}</div>`;
-  if(/charge|price|pricing|cost/.test(t)){const hub=D[S.view==='pricing'?S.pHub:'h1'],pts=MKT[hub.cat]&&summary(MKT[hub.cat][hub.bill])?MKT[hub.cat][hub.bill]:MKT['All public hubs'][hub.bill],b=bandFor(pts,hub.bill),sm=summary(pts);
-    return {html:`<p>I can’t tell you the right price, but here is what similar ${esc(hub.cat)} hubs show.</p><p>${b?`Most ${hub.bill==='one'?'one-time':'monthly'} purchases happened between <b>${usd(b.a,0)} and ${usd(b.b,0)}</b> (${b.pu} purchases, ${b.hb} hubs).`:''} The median list price is <b>${usd(sm.med)}</b>. ${hub.price!=null?`${esc(hub.name)} is at ${usd(hub.price)}, ${hub.price>=b.a&&hub.price<=b.b?'inside that range':'outside that range'}.`:'Your hub is free right now.'}</p>${mini(pts.filter(p=>p[0]<=(hub.bill==='one'?60:20)&&p[1]>=3).map(p=>[usd(p[0],0),p[1]]))}`,src:'pricing'}}
-  if(zero||/first visitor|get.*(view|visit)|next|do now|what should i do/.test(t)&&S.stage!=='sales'){
-    if(S.stage==='zero')return {html:`<p>Your hub went live today, so there’s nothing to measure yet, and that’s expected.</p><p>The fastest way to a first visitor is sharing your link with people who already follow you. Affiliates can share it too and earn a cut.</p>`,src:'trend',acts:['Copy my link','Set a price first']};
-    return {html:`<p>You have <b>${st.views} views</b> and <b>${st.pay} paywall visits</b> in 5 days. That’s too few to know why no one has bought yet.</p><p>Two things are worth checking now: how your $25 compares with similar Business hubs, and whether your paywall says what’s inside.</p>`,src:'funnel',acts:['What should I charge?']}}
-  if(/engag|content|popular|best|connect/.test(t)){let rows=[];sel().forEach(id=>CONTENT[id].forEach(c=>rows.push([c[0],S.stage==='views'?Math.round(c[2]/12):c[2]])));rows.sort((a,b)=>b[1]-a[1]);
-    return {html:`<p><b>${esc(rows[0][0])}</b> gets the most opens${S.stage==='sales'?' and saves':''}. ${S.stage==='sales'?'Color mixing chart is the most finished (80%), so short, practical pieces are holding attention.':'It is early, so treat this as a first signal.'}</p>${mini(rows.slice(0,4))}<p class="small">Opens since each piece was published.</p>`,src:'eng'}}
-  if(/who|audience|demograph|seeing|reader|where/.test(t)){if(st.views<AUD_MIN)return {html:`<p>Audience details unlock at ${AUD_MIN} visitors. You have ${st.views}. I hold this back so small groups can’t be identified.</p>`,src:'aud'};
-    return {html:`<p>Most readers find you through <b>Library search (34%)</b> and <b>For you (22%)</b>. 71% are new to your hubs, and they also read Economics and Business.</p>${mini(AUD.src)}<p class="small">Groups, never individuals.</p>`,src:'aud'}}
-  if(/earn|money|revenue|month|income|sale/.test(t)){if(!st.earn)return {html:`<p>No earnings yet. Sales will show here the moment they happen.</p>`,src:'earn'};
-    const c=chg(st.earn,st.p.earn);return {html:`<p>You earned <b>${usd(st.earn)}</b> in the last ${S.range} days. ${c.t}.</p><p>${usd(st.direct)} came from direct sales and ${usd(st.prem)} from the Premium Network.</p>${mini(sel().map(id=>[D[id].name,sum(D[id].direct.slice(DAYS-S.range))+sum(D[id].prem.slice(DAYS-S.range))]),true)}`,src:'earn'}}
-  if(/view|traffic|visit|grow|next|do/.test(t)){const c=chg(st.views,st.p.views);return {html:`<p>You had <b>${fmt(st.views)} views</b> in the last ${S.range} days. ${c.t}.</p><p>${S.stage==='sales'?'The biggest drop is between seeing the paywall and buying. Comparing Watercolor Basics’ price is a good next step.':''}</p>`,src:'trend',acts:S.stage==='sales'?['What should I charge?']:[]}}
-  return {html:`<p>I can answer questions about views, who your readers are, which content they engage with, earnings, and pricing.</p>`,acts:['Who is engaging the most with my content?','What should I charge?']};
+  const topContent=()=>{let rows=[];sel().forEach(id=>CONTENT[id].forEach(c=>rows.push([c[0],S.stage==='views'?Math.round(c[2]/12):c[2]])));rows.sort((a,b)=>b[1]-a[1]);return rows};
+  const snapshot=zero
+    ? 'This sample hub just went live, so the charts are still empty. That is the honest starting point.'
+    : `In this sample, the last ${S.range} days show <b>${fmt(st.views)} views</b>${st.earn?` and <b>${usd(st.earn)}</b> earned after the 5% fee`:''}.`;
+  const offers=['Who is engaging the most with my content?','What should I charge?','Who is seeing my hub?','Is my hub earning more than last month?'];
+  if(/sample|made up|fake|demo|prototype|real data/.test(t)){
+    return {html:`<p>These numbers are sample data so the insights have a shape to read. Hub names and totals are made up.</p><p>${snapshot}</p>`,acts:offers.slice(0,2)}}
+  if(/affiliate|commission|referr|recommend/.test(t)){
+    return {html:`<p>An affiliate program lets someone else recommend the hub and earn a cut.</p><p>On the sample, the creator picks an open program or one they approve, then sets the split. That can start before there is a sales history.</p>`,src:'earn',acts:['What should I charge?']}}
+  if(/charge|price|pricing|cost|paywall/.test(t)){const hub=D[S.view==='pricing'?S.pHub:S.view==='field'?S.fHub:'h1'],pts=MKT[hub.cat]&&summary(MKT[hub.cat][hub.bill])?MKT[hub.cat][hub.bill]:MKT['All public hubs'][hub.bill],b=bandFor(pts,hub.bill),sm=summary(pts);
+    return {html:`<p>I can’t pick the price. Here is what similar ${esc(hub.cat)} hubs in the sample have sold for.</p><p>${b?`Most ${hub.bill==='one'?'one-time':'monthly'} purchases happened between <b>${usd(b.a,0)} and ${usd(b.b,0)}</b> (${b.pu} purchases, ${b.hb} hubs).`:''} The median list price is <b>${usd(sm.med)}</b>. ${hub.price!=null?`${esc(hub.name)} is at ${usd(hub.price)}${b?`, ${hub.price>=b.a&&hub.price<=b.b?'inside that range':'outside that range'}`:''}.`:'This hub is free right now.'}</p>${mini(pts.filter(p=>p[0]<=(hub.bill==='one'?60:20)&&p[1]>=3).map(p=>[usd(p[0],0),p[1]]))}`,src:'pricing'}}
+  if(/first dollar|path|\$30|30 a month|milestone|insight/.test(t)){
+    return {html:`<p>The sample path is five steps from a live hub to a first dollar.</p><p>${snapshot} ${st.earn?`The goal card is counting toward $30 a month from subscriptions.`:'No earnings yet, so the next move is a first visitor, then a price.'}</p>`,acts:['Who is seeing my hub?','What should I charge?']}}
+  if(zero&&/first visitor|get.*(view|visit)|next|what should i do|share/.test(t)){
+    return {html:`<p>The hub went live today, so there is nothing to measure yet, and that is expected.</p><p>The fastest way to a first visitor in this sample is sharing the link with people who already follow the creator. Affiliates can share it too and earn a cut.</p>`,src:'trend',acts:['Copy my link','Set a price first']}}
+  if(/what should i do|what next|do next|next step/.test(t)){
+    return {html:`<p>${snapshot}</p><p>${st.pay?`${fmt(st.pay)} people reached the paywall. The useful checks are the price against similar hubs, and whether the paywall says what is inside.`:'The next check is whether anyone is opening the hub.'}</p>`,src:'funnel',acts:['What should I charge?','Who is seeing my hub?']}}
+  if(/engag|content|popular|best|which (piece|file|article)|opens/.test(t)){const rows=topContent();
+    if(!rows.length)return {html:`<p>No one has opened a piece in this sample yet. Content shows up here after the first visitors.</p>`,acts:['How do I get my first visitors?']};
+    return {html:`<p><b>${esc(rows[0][0])}</b> has the most opens in the sample. ${S.stage==='sales'?'Shorter, practical pieces are holding attention.':'It is early, so treat the ranking as a first signal.'}</p>${mini(rows.slice(0,4))}<p class="small">Opens since each piece was published. Sample data.</p>`,src:'eng'}}
+  if(/who|audience|demograph|seeing|reader|where|source|come from/.test(t)){if(st.views<AUD_MIN)return {html:`<p>Audience details unlock at ${AUD_MIN} visitors so a small group can’t be identified. This sample has ${fmt(st.views)}.</p>`,src:'aud',acts:['How do I get my first visitors?']};
+    return {html:`<p>In the sample, most readers arrive through <b>Library search (34%)</b> and <b>For you (22%)</b>. 71% are new to these hubs, and they also read Economics and Business.</p>${mini(AUD.src)}<p class="small">Groups, never a named person. Sample data.</p>`,src:'aud'}}
+  if(/earn|money|revenue|month|income|sale|which hub/.test(t)){if(!st.earn)return {html:`<p>No earnings in this sample yet. A sale will show here the moment it happens.</p>`,src:'earn',acts:['What should I charge?']};
+    const c=chg(st.earn,st.p.earn);return {html:`<p>The sample earned <b>${usd(st.earn)}</b> in the last ${S.range} days. ${c.t}.</p><p>${usd(st.direct)} came from direct sales and ${usd(st.prem)} from the Premium Network.</p>${mini(sel().map(id=>[D[id].name,sum(D[id].direct.slice(DAYS-S.range))+sum(D[id].prem.slice(DAYS-S.range))]),true)}`,src:'earn'}}
+  if(/view|traffic|visit|grow|shown|impression/.test(t)){const c=chg(st.views,st.p.views);
+    return {html:`<p>The sample had <b>${fmt(st.views)} views</b> in the last ${S.range} days. ${c.t}.</p><p>${S.stage==='sales'?'The biggest drop is between seeing the paywall and buying. Comparing the price is the next useful check.':'Share the hub if you want that number to move.'}</p>`,src:'trend',acts:S.stage==='sales'?['What should I charge?']:['How do I get my first visitors?']}}
+  return {html:`<p>I stay with this sample: views, who the readers are, which pieces they open, earnings, and what similar hubs charge.</p><p>${snapshot}</p><p>Try one of these, or ask in your own words.</p>`,acts:offers};
 }
 const SRC={who:['secWho','Who your readers are'],trend:['secTrend','Views over time'],funnel:['secFunnel','From seen to sold'],aud:['secAud','Who’s seeing your hubs'],eng:['secEng','What readers engage with'],earn:['secEarn','Where your money comes from'],pricing:['secPrice','Purchases by price']};
 function openChat(q){S.chat=true;$('#chat').classList.add('open');$('#fab').classList.add('away');
@@ -1004,6 +1038,7 @@ document.addEventListener('mousedown',e=>{if(e.target.id==='kdModal')closeConten
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){if($('#kdModal')&&!$('#kdModal').hidden){closeContent();return}if(S.chat){S.chat=false;$('#chat').classList.remove('open');$('#fab').classList.remove('away')}}});
 window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(['analytics','pricing','field'].includes(h)&&h!==S.view)go(h,false)});
 const h0=location.hash.slice(1);go(['analytics','pricing','field'].includes(h0)?h0:'analytics',false);
+if (document.documentElement.classList.contains('chat')) openChat();
 }
 </script>
 </body>

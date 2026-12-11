@@ -1,9 +1,11 @@
-export default function CreatorAnalyticsStudioDemo({ compact = false }) {
+export default function CreatorAnalyticsStudioDemo({ compact = false, hideCaption = false }) {
   return (
     <figure className={`not-prose ${compact ? 'my-0' : 'my-8'}`}>
-      <figcaption className={`text-sm text-[#5C4520] ${compact ? 'mb-2 px-4 pt-4 sm:px-5' : 'mb-3'}`}>
-        The creator analytics studio, with sample hubs and numbers. Switch from day one, to first views, to a hub that has sales. Nothing here is a real account.
-      </figcaption>
+      {hideCaption ? null : (
+        <figcaption className={`text-sm text-[#5C4520] ${compact ? 'mb-2 px-4 pt-4 sm:px-5' : 'mb-3'}`}>
+          The creator analytics studio, with sample hubs and numbers. Switch from day one, to first views, to a hub that has sales. Nothing here is a real account.
+        </figcaption>
+      )}
       <iframe
         title="Kahana creator analytics"
         src="/prototypes/kahana-creator-analytics/index.html"

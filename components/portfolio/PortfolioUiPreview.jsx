@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
 import PortfolioPhoenix from './PortfolioPhoenix';
 import { GRAPH_HUBS, HUB_LIST, HUBS } from './portfolioMockData';
@@ -6,7 +6,6 @@ import {
   useCyclingIndex,
   useEndlessTyping,
   useLivingStat,
-  useRisingWinStat,
 } from './portfolioMockMotion';
 import { surfaceFor } from './portfolioUiSurfaces';
 
@@ -69,6 +68,18 @@ export default function PortfolioUiPreview({
   const interactive = interactiveProp ?? page;
   const ambient = (ambientProp ?? (page || tile)) && !reduceMotion;
   const surface = surfaceFor(kind, pageId);
+  const shellRef = useRef(null);
+  const [narrow, setNarrow] = useState(false);
+
+  useEffect(() => {
+    const el = shellRef.current;
+    if (!el || typeof ResizeObserver === 'undefined') return undefined;
+    const measure = (width) => setNarrow(width > 0 && width < 280);
+    measure(el.getBoundingClientRect().width);
+    const observer = new ResizeObserver(([entry]) => measure(entry.contentRect.width));
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
 
   const shell = tile
     ? 'relative flex h-full min-h-0 w-full items-stretch justify-stretch overflow-hidden bg-transparent p-0'
@@ -79,14 +90,14 @@ export default function PortfolioUiPreview({
         : 'relative h-full w-full overflow-hidden bg-[#EFE8D8] p-2';
 
   return (
-    <div className={shell} aria-hidden={!interactive}>
+    <div ref={shellRef} className={shell} aria-hidden={!interactive}>
       <PageMock
         kind={kind}
         pageId={pageId}
         photo={surface.photo}
         accent={surface.accent}
-        compact={compact || tile}
-        dense={tile}
+        compact={compact || tile || narrow}
+        dense={tile || narrow}
         interactive={interactive}
         ambient={ambient}
         reduceMotion={!!reduceMotion}
@@ -196,57 +207,6 @@ function LiveBadge({ dense, ambient }) {
       />
       Live
     </span>
-  );
-}
-
-function CrownMark({ className = 'h-3 w-3' }) {
-  return (
-    <svg className={className} viewBox="0 0 24 24" fill="currentColor" aria-hidden>
-      <path d="M4.2 17.5h15.6l-1.4-8.2-3.7 2.9L12 5.8 9.3 12.2 5.6 9.3 4.2 17.5Z" />
-      <path d="M4 18.2h16v1.6H4z" opacity="0.9" />
-      <circle cx="5.6" cy="9.1" r="1.15" />
-      <circle cx="12" cy="5.6" r="1.15" />
-      <circle cx="18.4" cy="9.1" r="1.15" />
-    </svg>
-  );
-}
-
-function KpiValue({ value, active, reduceMotion, dense, delayMs = 0 }) {
-  const { display, won } = useRisingWinStat(value, {
-    active,
-    reduceMotion,
-    riseMs: 5200,
-    holdMs: 1800,
-    gapMs: 650,
-    delayMs,
-  });
-
-  return (
-    <div className="relative min-w-0">
-      <p
-        className={`truncate font-bricolage font-semibold tabular-nums transition-colors duration-300 ${
-          dense ? 'text-[10px]' : 'text-sm sm:text-base'
-        } ${won ? 'text-[#8A6622]' : 'text-[#3B2F1A]'}`}
-      >
-        {display}
-      </p>
-      {won ? (
-        <div
-          className={`portfolio-kpi-crown pointer-events-none absolute inset-x-0 top-full z-10 flex flex-col items-center ${
-            dense ? 'mt-0.5 gap-0' : 'mt-1 gap-0.5'
-          }`}
-        >
-          <CrownMark className={dense ? 'h-2.5 w-2.5 text-[#8A6622]' : 'h-3.5 w-3.5 text-[#8A6622]'} />
-          <span
-            className={`whitespace-nowrap font-semibold uppercase tracking-wide text-[#8A6622] ${
-              dense ? 'text-[5px] leading-none' : 'text-[8px] leading-none'
-            }`}
-          >
-            you win
-          </span>
-        </div>
-      ) : null}
-    </div>
   );
 }
 
@@ -439,11 +399,95 @@ function ReactionRow({ reactions, dense, interactive, ambient, reduceMotion, cla
 
 /* --- Analytics --- */
 
+const GROWTH_YEARS = 10;
+const GROWTH_MONTHS = GROWTH_YEARS * 12;
+const GROWTH_FINAL = 1_000_000;
+const GROWTH_START = 14_000;
+const SUBS_START = 105;
+const SUBS_FINAL = 7500;
+const AURA_START = 3;
+const AURA_FINAL = 200;
+const GROWTH_MS = 24000;
+const SCALE_STEPS = [25000, 50000, 100000, 250000, 500000, 1000000];
+
+function compound(start, end, t) {
+  const clamped = Math.min(1, Math.max(0, t));
+  return start * Math.pow(end / start, clamped);
+}
+
+function viewsAtMonth(month) {
+  const t = Math.min(1, Math.max(0, month / (GROWTH_MONTHS - 1)));
+  return compound(GROWTH_START, GROWTH_FINAL, t);
+}
+
+function scaleCeiling(value) {
+  for (const step of SCALE_STEPS) {
+    if (value <= step * 0.86) return step;
+  }
+  return GROWTH_FINAL;
+}
+
+function formatGrowingViews(n, dense) {
+  if (n >= 999_500) return dense ? '1M' : '1,000,000';
+  if (n >= 10000) return `${Math.round(n / 1000)}k`;
+  if (n >= 1000) return `${(n / 1000).toFixed(1)}k`;
+  return String(Math.round(n));
+}
+
+function growthFrame(progress) {
+  const clamped = Math.min(1, Math.max(0, progress));
+  const head = clamped * (GROWTH_MONTHS - 1);
+  const values = Array.from({ length: 12 }, (_, i) => {
+    const month = head - (11 - i);
+    if (month < 0) return viewsAtMonth(0) * 0.42;
+    return viewsAtMonth(month);
+  });
+  const latest = values[values.length - 1];
+  const axis = scaleCeiling(Math.max(latest, ...values));
+  const year = 2026 + Math.min(GROWTH_YEARS, Math.floor(head / (GROWTH_MONTHS / (GROWTH_YEARS + 1))));
+  return {
+    heights: values.map((value) => Math.max(8, (value / axis) * 100)),
+    year,
+    latest,
+    subs: compound(SUBS_START, SUBS_FINAL, clamped),
+    aura: compound(AURA_START, AURA_FINAL, clamped),
+    done: clamped >= 1,
+  };
+}
+
+function useForwardGrowthChart(active, reduceMotion) {
+  const started = useRef(false);
+  const startedAt = useRef(0);
+  const [frame, setFrame] = useState(() => growthFrame(reduceMotion ? 1 : 0));
+
+  useEffect(() => {
+    if (reduceMotion) {
+      setFrame(growthFrame(1));
+      return undefined;
+    }
+    if (!active && !started.current) return undefined;
+    if (!started.current) {
+      started.current = true;
+      startedAt.current = performance.now();
+    }
+    let raf = 0;
+    const tick = (now) => {
+      const progress = Math.min(1, (now - startedAt.current) / GROWTH_MS);
+      setFrame(growthFrame(progress));
+      if (progress < 1) raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [active, reduceMotion]);
+
+  return frame;
+}
+
 function AnalyticsPage({ pageId, photo, accent, compact, dense, interactive, ambient, reduceMotion }) {
   const [tab, setTab] = useState('overview');
   const [hoverBar, setHoverBar] = useState(-1);
   const [showAsk, setShowAsk] = useState(false);
-  const bars = [42, 58, 51, 72, 64, 88, 79, 94, 76, 90, 68, 82];
+  const growth = useForwardGrowthChart(ambient && !showAsk && pageId !== 'b' && pageId !== 'c', reduceMotion);
 
   if (pageId === 'b' || showAsk) {
     return (
@@ -545,9 +589,9 @@ function AnalyticsPage({ pageId, photo, accent, compact, dense, interactive, amb
   ];
 
   const kpis = [
-    ['Views', tab === 'audience' ? HUBS.kelsey.views : HUBS.amy.views],
-    ['Subs', tab === 'earnings' ? HUBS.kelsey.subscribers : HUBS.amy.subscribers],
-    ['Aura', tab === 'earnings' ? String(HUBS.kelsey.auraCount) : String(HUBS.amy.auraCount)],
+    ['Views', formatGrowingViews(growth.latest, dense)],
+    ['Subs', formatGrowingViews(growth.subs, dense)],
+    ['Aura', formatGrowingViews(growth.aura, dense)],
   ];
 
   return (
@@ -567,7 +611,7 @@ function AnalyticsPage({ pageId, photo, accent, compact, dense, interactive, amb
       }
     >
       <div className="flex h-full min-h-0 flex-col">
-        <div className={`flex gap-1 ${dense ? 'mb-1' : 'mb-2'}`}>
+        <div className={`flex flex-wrap gap-1 ${dense ? 'mb-1' : 'mb-2'}`}>
           {tabs.map((t) => {
             const active = tab === t.id;
             const cls = `rounded-full font-semibold transition ${
@@ -601,23 +645,23 @@ function AnalyticsPage({ pageId, photo, accent, compact, dense, interactive, amb
         </div>
 
         <div className={`grid grid-cols-3 ${dense ? 'mb-1.5 gap-1' : 'mb-3 gap-1.5'}`}>
-          {kpis.map(([label, value], index) => (
+          {kpis.map(([label, value]) => (
             <div
               key={label}
-              className={`relative min-w-0 overflow-visible rounded-xl bg-white/90 shadow-sm ${
-                dense ? 'px-1 py-1 pb-3.5' : 'px-2 py-2 pb-6'
+              className={`relative min-w-0 overflow-hidden rounded-xl bg-white/90 shadow-sm ${
+                dense ? 'px-1 py-1' : 'px-2 py-2'
               } ${ambient ? 'portfolio-ambient-breathe' : ''}`}
             >
               <p className={`truncate uppercase tracking-wide text-[#8A6622] ${dense ? 'text-[6px]' : 'text-[8px]'}`}>
                 {label}
               </p>
-              <KpiValue
-                value={value}
-                active={ambient}
-                reduceMotion={reduceMotion}
-                dense={dense}
-                delayMs={index * 280}
-              />
+              <p
+                className={`truncate font-bricolage font-semibold tabular-nums text-[#3B2F1A] ${
+                  dense ? 'text-[10px]' : 'text-sm sm:text-base'
+                }`}
+              >
+                {value}
+              </p>
             </div>
           ))}
         </div>
@@ -628,42 +672,29 @@ function AnalyticsPage({ pageId, photo, accent, compact, dense, interactive, amb
           }`}
         >
           <div className="flex h-full items-end gap-0.5 sm:gap-1">
-            {bars.map((h, i) => (
-              <motion.div
+            {growth.heights.map((h, i) => (
+              <div
                 key={i}
-                className={`min-w-0 flex-1 origin-bottom rounded-sm ${
-                  hoverBar === i ? 'bg-[#8A6622]' : 'bg-[#3C584A]/55'
-                } ${ambient ? 'portfolio-bar-shimmer' : ''}`}
-                initial={ambient ? { height: '8%', opacity: 0.35 } : false}
-                animate={{
-                  height: ambient
-                    ? [`${Math.max(18, h * 0.45)}%`, `${h}%`, `${Math.max(24, h * 0.72)}%`, `${h}%`]
-                    : `${h}%`,
-                  opacity: 1,
-                  y: hoverBar === i ? -4 : 0,
-                  scaleY: hoverBar === i ? 1.04 : 1,
-                }}
-                transition={{
-                  height: ambient
-                    ? {
-                        duration: 2.8 + (i % 4) * 0.35,
-                        repeat: Infinity,
-                        ease: 'easeInOut',
-                        delay: i * 0.08,
-                      }
-                    : { type: 'spring', stiffness: 280, damping: 22, delay: i * 0.03 },
-                  y: { type: 'spring', stiffness: 400, damping: 24 },
+                className={`min-w-0 flex-1 origin-bottom rounded-sm transition-transform duration-200 ${
+                  hoverBar === i ? 'bg-[#8A6622]' : 'bg-[#3C584A]/70'
+                }`}
+                style={{
+                  height: `${h}%`,
+                  transform: hoverBar === i ? 'translateY(-3px) scaleY(1.04)' : undefined,
                 }}
                 onMouseEnter={() => interactive && setHoverBar(i)}
                 onMouseLeave={() => interactive && setHoverBar(-1)}
               />
             ))}
           </div>
-          {!dense ? (
-            <p className="pointer-events-none absolute left-2 top-1.5 text-[8px] font-medium text-[#6B5C45]">
-              Last 30 days · {tab}
-            </p>
-          ) : null}
+          <p
+            className={`pointer-events-none absolute left-2 top-1 font-medium tabular-nums text-[#6B5C45] ${
+              dense ? 'text-[6px]' : 'top-1.5 text-[8px]'
+            }`}
+          >
+            {growth.year} · {formatGrowingViews(growth.latest, dense)}
+            {growth.done ? ' · 10 years' : ''}
+          </p>
         </div>
       </div>
     </AppChrome>

@@ -16,7 +16,7 @@ export default function WorkHero({ work }) {
   if (work.heroImage) {
     return (
       <div className="overflow-hidden rounded-3xl border border-[#E8DFC6] bg-white">
-        <div className="relative aspect-[16/9] w-full bg-[#EFE8D8] sm:aspect-[21/9]">
+        <div className="relative aspect-[16/9] max-h-[30vh] w-full bg-[#EFE8D8] sm:aspect-[21/9]">
           <Image
             src={work.heroImage}
             alt={work.heroImageAlt || ''}

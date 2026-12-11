@@ -14,7 +14,6 @@ module.exports = {
   portfolioBackHref: '/portfolio/adam-kershner',
   liveHref: 'https://kahana.io',
   liveLabel: 'Explore Kahana',
-  heroDemo: 'HubSeatsDemo',
   overviewLead:
     'Creators who sell digital products usually hand over the file and lose control. We researched that leak problem with a publisher, then shipped access-based licensing, seats, and Connect paywalls, tested for security before a Wednesday release.',
   challenge:

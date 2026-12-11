@@ -4,28 +4,46 @@ module.exports = {
   slug: 'creator-analytics',
   blogSlug: 'case-study-creator-growth-analytics',
   title: 'Creator growth analytics',
-  tagline: 'Insights that stay honest',
+  tagline: 'Giving creators and artists the tools and insights to grow their careers',
   seoTitle: 'Creator growth analytics | Adam Kershner | Kahana',
   seoDescription:
-    'How Kahana designed creator dashboards and Ask Kahana for views, earnings, pricing, and getting off zero, without invented vanity metrics.',
+    'How Kahana designed creator dashboards and an AI Agent for views, earnings, pricing, and getting off zero, without invented vanity metrics.',
   role: 'Lead Product Designer',
-  years: '2025–2026',
+  years: 'December, 2026',
+  yearsLabel: 'When',
+  inProgress: true,
   scope: 'Strategy, design, research, frontend',
   portfolioBackHref: '/portfolio/adam-kershner',
   liveHref: 'https://kahana.io/analytics?tab=author',
   liveLabel: 'Open creator analytics',
-  heroDemo: 'CreatorAnalyticsStudioDemo',
+  leadImages: [
+    {
+      src: '/images/work/drawing-on-the-floor.png',
+      alt: 'A child lying on the floor, drawing on a sheet of paper',
+    },
+  ],
+  leadHover: {
+    src: '/images/work/adam-writing.jpg',
+    alt: 'Adam Kershner writing in a notebook on a red couch',
+  },
   overviewLead:
-    'Kahana has 6,687 users and paid subscribers, and creators have kept $30,783 from hub sales after Kahana’s 5% fee. Creator analytics ships that sales and pricing data back so earners can accelerate and everyone else can follow those paths. We designed the suite around four plain questions, separate personal earnings from library-wide pricing, and Ask Kahana for follow-ups in language, not Mixpanel. Period charts ship in Highcharts on React. The same job on a streaming platform is turning plays, audience demographics, and monetization into clear next steps for artists.',
+    'Most people who upload to a creator platform never get from zero to a first dollar or a real audience. Kahana already has 6,687 users and paid subscribers, and creators have already kept $30,783 from hub sales after our 5% fee. That money came in before these analytics and affiliate tools existed.\n\nThe new suite is being built so the people who are already earning can see what is working and grow it, and so the much larger group who have not earned yet can follow the same path. We designed it around four plain questions a creator can ask.',
+  overviewQuestions: [
+    'Is anyone engaging with this?',
+    'Is it earning?',
+    'What should I charge?',
+    'What do I do next?',
+  ],
   challenge:
-    'Marketplace creators stall when analytics assume they already know what to chart. Having a hub is not the same as earning from it. We needed surfaces that answer “is anyone seeing this?”, “is it earning?”, “what should I charge?”, and “what do I do next?”, without forcing a first-time creator into Mixpanel.',
+    'Marketplace creators stall when analytics assume they already know what to chart. Creating and uploading content is not the same as earning from it.',
+  challengeChart: 'threshold',
   toc: [
     { id: 'overview', label: 'Overview' },
-    { id: 'challenge', label: 'Challenge' },
-    { id: 'before-after', label: 'Before / After' },
     { id: 'impact', label: 'Impact' },
     { id: 'users', label: 'Users' },
     { id: 'feature-map', label: 'Feature Map' },
+    { id: 'process', label: 'Process' },
+    { id: 'iterations', label: 'Iterations' },
     { id: 'experiences', label: 'Experiences' },
     { id: 'ai-workflow', label: 'AI Workflow' },
     { id: 'deep-read', label: 'Deep read' },
@@ -49,7 +67,7 @@ module.exports = {
         'Views over time in a familiar studio layout (Highcharts period charts)',
         'Earnings trends kept separate from library-wide pricing intelligence',
         'Category price ranges for creators who have never sold yet',
-        'Ask Kahana for plain-language follow-ups on the same analytics context',
+        'An AI Agent for plain-language follow-ups on the same analytics context',
       ],
     },
     craftNote:
@@ -57,19 +75,24 @@ module.exports = {
   },
   usersIntro:
     'Two creator modes show up again and again: people still finding signal, and people who already have signal and need cleaner next moves.',
-  featureMapIntro:
-    'Capabilities grouped the way creators ask, not the way databases are modeled.',
+  chartNote:
+    'We started by listening. Surveys, NPS, in-person interviews, social listening, and the messages that come in through support kept returning to the same stuck moment: the work is in the world, and the creator still cannot tell if anyone is engaging with it, if it is earning, what to charge, or what to do next.\n\nWe clustered what we heard into the columns on the board, in the words that kept showing up. Views and earnings became their own charts, a public price range covers creators who have never sold, affiliates let other people carry the work, and an AI Agent sits on the same screen for the follow-up in ordinary language. Those surfaces are in Key experiences. The period charts are Highcharts on React.',
   impactStats: [
-    { value: '6,687', label: 'Kahana users (platform adoption)' },
-    { value: '$30.8k', label: 'Kept by creators from hub sales' },
-    { value: 4, label: 'Creator questions the suite answers' },
-    { value: 211, label: 'Hub purchases counted in earnings' },
+    { value: '6,687', label: 'Users and paid subscribers already on Kahana', icon: 'confirm', growing: true },
+    { value: '$30.8k', label: 'Earned by creators before leveraging the new tools below', icon: 'confirm', growing: true },
+    { value: 211, label: 'Hub purchases behind that $30.8k', icon: 'confirm', growing: true },
+  ],
+  impactQuestions: [
+    { icon: 'monitor', question: 'Is anyone engaging with this?', detail: 'A hub can be live and still have no sign that a person opened it.' },
+    { icon: 'money-hand', question: 'Is it earning?', detail: 'Money arrives as a receipt, not a trend a creator can read.' },
+    { icon: 'dollar', question: 'What should I charge?', detail: 'With no sales history, the first price is a guess.' },
+    { icon: 'chat-box', question: 'What do I do next?', detail: 'The chart ends, and the move off zero is still unclear.' },
   ],
   impactNote:
-    'Creators kept $30,783 from 211 hub purchases after the 5% fee (purchases under $3 excluded; no creators named). Analytics ships that sales/pricing signal back so earners can grow faster and others can follow what worked. Dashboard open-rate instrumentation is next; we do not invent chart-lift KPIs.',
+    'Creators kept $30,783 from 211 hub purchases after the 5% fee, before analytics and affiliates existed (purchases under $3 excluded; no creators named). The new tools are meant to amplify that revenue and help the creators who have not earned yet follow it. Dashboard open-rate instrumentation is next; we do not invent chart-lift KPIs.',
   measuringNext: [
     'Dashboard open rate after launch',
-    'Ask Kahana use alongside charts',
+    'AI Agent use alongside charts',
     'First view → first sale activation',
     'Resurrection return after dormant outreach',
   ],
@@ -78,24 +101,46 @@ module.exports = {
       key: 'zero-to-one',
       title: 'Zero-to-one creator',
       eyebrow: 'User type 1',
-      icon: 'seed',
+      icon: 'bonsai',
+      person: 'Tay Ladd',
+      role: 'Brand-deal bundle · 665 views',
+      social: {
+        platform: 'tiktok',
+        handle: '@thecorporatedogmom',
+        href: 'https://www.tiktok.com/@thecorporatedogmom',
+      },
+      portrait: {
+        src: '/images/success-stories/tay-avatar.png',
+        alt: 'Tay Ladd',
+      },
       bullets: [
-        'Uploading hubs but unsure if anyone is watching',
-        'Needs plain answers, not a chart builder',
-        'Stuck on what to charge with no personal history',
-        'Wants a next step off zero (affiliates, pricing, paywall)',
+        { text: 'Uploading hubs but unsure if anyone is watching', icon: 'monitor' },
+        { text: 'Needs plain answers, not a chart builder', icon: 'chat-box' },
+        { text: 'Stuck on what to charge with no personal history', icon: 'money-hand' },
+        { text: 'Wants a next step off zero (affiliates, pricing, paywall)', icon: 'bonsai' },
       ],
     },
     {
       key: 'scaling',
       title: 'Scaling creator',
       eyebrow: 'User type 2',
-      icon: 'chart',
+      icon: 'wave-graph',
+      person: 'Amy Wang',
+      role: 'Internship guide · 28k views',
+      social: {
+        platform: 'youtube',
+        handle: '@wamyy5',
+        href: 'https://www.youtube.com/@wamyy5',
+      },
+      portrait: {
+        src: '/images/success-stories/amy-avatar.png',
+        alt: 'Amy Wang',
+      },
       bullets: [
-        'Already has views or sales and needs trend lines',
-        'Compares hubs, earnings, and affiliate performance',
-        'Cares who recommends their work (open vs approval)',
-        'Asks follow-ups in Ask Kahana instead of exporting CSVs',
+        { text: 'Already has views or sales and needs trend lines', icon: 'wave-graph' },
+        { text: 'Compares hubs, earnings, and affiliate performance', icon: 'layers' },
+        { text: 'Cares who recommends their work (open vs approval)', icon: 'shake-hands' },
+        { text: 'Asks follow-ups in the AI Agent instead of exporting CSVs', icon: 'chat-box' },
       ],
     },
   ],
@@ -103,53 +148,93 @@ module.exports = {
     {
       title: 'Views',
       icon: 'monitor',
-      chips: ['Hub opens over time', 'Period charts', 'Sources when Growth', 'Familiar studio placement'],
+      chips: ['“Did anyone open this?”', '“Show me the last few weeks”', '“Where did the views come from?”', '“Put it where I already look”'],
+      frame: {
+        src: '/prototypes/kahana-creator-analytics/index.html?embed=1&chat=1#analytics',
+        title: 'Creator analytics studio',
+      },
     },
     {
       title: 'Earnings',
       icon: 'money-hand',
-      chips: ['Direct sales', 'Premium Network', 'Trend, not one email', 'Per-hub breakdown'],
+      chips: ['“Did those opens turn into money?”', '“I only see sales when Stripe emails me”', '“Break earnings out by hub”', '“Count direct sales and Premium”'],
+      frame: {
+        src: '/prototypes/kahana-creator-analytics/index.html?embed=1&chat=1#analytics',
+        title: 'Creator analytics studio',
+      },
     },
     {
       title: 'Library pricing',
       icon: 'seo',
-      chips: ['Category medians', 'Purchase-weighted ranges', 'No personal history required', 'Aggregate only'],
+      chips: ['“I have never sold. What do people charge?”', '“Show me hubs in my category”', '“Give me a range I can sit inside”', '“Use public prices”'],
+      frame: {
+        src: '/prototypes/kahana-creator-analytics/index.html?embed=1&chat=1#pricing',
+        title: 'Library pricing',
+      },
     },
     {
       title: 'Affiliates',
       icon: 'shake-hands',
-      chips: ['Open or approval', 'Commission split bar', 'Pause / remove', 'Find Hubs marketplace'],
+      chips: ['“Other people could recommend this for me”', '“I want to approve who earns a cut”', '“Show the split before I turn it on”', '“Let me pause it”'],
+      frame: {
+        src: '/prototypes/kahana-affiliate/Prototype.dc.html?embed=1',
+        title: 'Affiliate program',
+      },
     },
     {
-      title: 'Ask Kahana',
+      title: 'AI Agent',
       icon: 'chat-box',
-      chips: ['Plain-language Q&A', 'Analytics context', 'Pricing + creator fuse', 'No analyst degree'],
+      chips: ['“Let me ask in ordinary language”', '“Explain this dip from my own numbers”', '“What should I do next?”', '“Keep the answer next to the charts”'],
+      frame: {
+        src: '/prototypes/kahana-creator-analytics/index.html?embed=1&chat=1#analytics',
+        title: 'AI Agent beside the charts',
+      },
     },
   ],
   experiences: [
     {
-      id: 'studio',
-      label: 'Creator studio',
-      blurb: 'Sample hubs from day one to first sales, labeled as demo data.',
-      demo: 'CreatorAnalyticsStudioDemo',
+      id: 'views',
+      label: 'Views and earnings',
+      icon: 'wave-graph',
+      blurb:
+        'Period charts for hub views and earnings, so a creator can see whether anyone is watching and whether it is paying.',
+      frame: {
+        src: '/prototypes/kahana-creator-analytics/index.html?embed=1&chat=1#analytics',
+        title: 'Creator analytics, views and earnings',
+      },
     },
     {
       id: 'pricing',
       label: 'Library pricing',
-      blurb: 'Cross-library price intelligence for categories.',
-      demo: 'LibraryPricingDemo',
+      icon: 'seo',
+      blurb:
+        'Category price ranges from public hubs, so a creator with no sales history can still see what similar work has sold for.',
+      frame: {
+        src: '/prototypes/kahana-creator-analytics/index.html?embed=1&chat=1#pricing',
+        title: 'Library pricing',
+      },
+    },
+    {
+      id: 'field',
+      label: 'Hub price',
+      icon: 'pen',
+      blurb:
+        'The price sits on the hub itself, with the market range beside it, before a reader ever hits the paywall.',
+      frame: {
+        src: '/prototypes/kahana-creator-analytics/index.html?embed=1&chat=1#field',
+        title: 'Hub price field',
+      },
     },
     {
       id: 'affiliates',
       label: 'Affiliates',
-      blurb: 'Open vs approval programs and transparent splits.',
-      demo: 'AffiliateProgramDemo',
-    },
-    {
-      id: 'threshold',
-      label: 'Marketplace shape',
-      blurb: 'Why most channels never clear monetization thresholds.',
-      demo: 'CreatorThresholdPie',
+      icon: 'shake-hands',
+      blurb:
+        'Creators choose an open or approval program and a visible commission split, so other people can recommend the hub and earn a cut.',
+      frame: {
+        src: '/prototypes/kahana-affiliate/Prototype.dc.html?embed=1',
+        title: 'Affiliate program',
+      },
     },
   ],
   aiWorkflow: kahanaAiWorkflow(
@@ -159,10 +244,10 @@ module.exports = {
     challenge:
       'Creators get features and charts before they know what to measure. Most never move from zero to a first dollar or a clear audience signal.',
     impact:
-      'Platform proof first: 6,687 users, paid subscribers, and $30,783 kept by creators from hub sales. Analytics then accelerates that revenue and helps others follow it, with Highcharts views/earnings, library pricing, affiliates, and Ask Kahana.',
+      'Kahana already has 6,687 users and paid subscribers, and creators have already kept $30,783 from hub sales. That happened before these analytics and affiliate tools. The suite is being built so earners can grow that revenue and so most creators, who have not earned yet, can follow the same path.',
     bullets: [
-      'Adoption and monetization precede the dashboard: people use Kahana and earn on it; analytics ships that signal back.',
-      'Four creator questions: Is anyone seeing it? Is it earning? What should I charge? What do I do next?',
+      'The $30,783 was earned before analytics and affiliates. The new tools exist to grow it, and to help creators who have not earned yet follow it.',
+      'Four creator questions: Is anyone engaging with this? Is it earning? What should I charge? What do I do next?',
       'Separate personal earnings from library-wide price intelligence. New creators have no history to chart.',
       'Honest next: instrument how earners use the suite to grow further; do not invent chart-lift KPIs.',
     ],

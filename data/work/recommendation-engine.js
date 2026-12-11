@@ -14,7 +14,6 @@ module.exports = {
   portfolioBackHref: '/portfolio/adam-kershner',
   liveHref: 'https://kahana.io/library?tab=for-you',
   liveLabel: 'Open For You on Kahana',
-  heroDemo: 'ForYouDemo',
   overviewLead:
     'People want a feed that knows them. Most platforms deliver one that knows what is popular. For You on Kahana is a ranking you can read and change, with honest notes on what we measured and what redesign is still proposed.',
   challenge:

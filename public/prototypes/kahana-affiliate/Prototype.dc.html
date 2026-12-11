@@ -3,6 +3,15 @@
 <head>
 <meta charset="utf-8">
 <title>Affiliate flow prototype</title>
+<script>if (/[?&]embed=1(?:&|$)/.test(location.search)) document.documentElement.classList.add('kahana-embed');</script>
+<style>
+html.kahana-embed .proto-bar{display:none !important}
+html.kahana-embed .studio-side,
+html.kahana-embed dc-import[name="Sidebar"],
+html.kahana-embed nav[aria-label="Studio"]{display:none !important}
+html.kahana-embed .studio-row{flex-wrap:nowrap !important}
+html.kahana-embed .studio-row > main{flex:1 1 auto !important;width:100% !important}
+</style>
 <script src="./vendor/open-from-disk.js" data-key="f0b4d5dc-d5b3-43c4-8486-2974aa33e9f2" data-page="Prototype.dc.html" onerror="if(location.protocol==='file:')document.addEventListener('DOMContentLoaded',function(){document.body.textContent='This page needs the files beside it. Extract the whole .zip file first, then open the page from the extracted folder.'})"></script>
 <script src="./vendor/react.js"></script>
 <script src="./vendor/react-dom.js"></script>
@@ -26,7 +35,7 @@ button:focus-visible{outline:2px solid #8a6622;outline-offset:2px}
 </helmet>
 <div style="min-height: 1200px; background: #f7f3ea; font-family: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif; color: #1f1a12">
 
-<div style="position: sticky; top: 0; z-index: 40; background: #2b2418; color: #f7f3ea; padding: 10px 20px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; font-size: 13px">
+<div class="proto-bar" style="position: sticky; top: 0; z-index: 40; background: #2b2418; color: #f7f3ea; padding: 10px 20px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; font-size: 13px">
   <strong style="font-weight: 600">Prototype</strong>
   <span style="flex: 1 1 240px; min-width: 200px">Next: {{hint}}</span>
   <sc-if value="{{hasGo}}" hint-placeholder-val="{{ true }}"><button onClick="{{go}}" style="border: 0; border-radius: 8px; padding: 7px 12px; background: #d8a36a; color: #2b2418; font-weight: 600; display: inline-flex; align-items: center; gap: 6px">Take me there<svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="{{ic.arrow}}"></path></svg></button></sc-if>
@@ -36,8 +45,8 @@ button:focus-visible{outline:2px solid #8a6622;outline-offset:2px}
   <div role="status" style="background: #e1ece6; color: #24493f; padding: 10px 20px; font-size: 14px; border-bottom: 1px solid #c9dcd2; display: flex; align-items: center; gap: 14px"><span>{{toast}}</span><sc-if value="{{hasUndo}}" hint-placeholder-val="{{ false }}"><button onClick="{{undoIt}}" style="border: 0; background: transparent; color: #24493f; font-weight: 700; text-decoration: underline; padding: 0; min-height: 28px">Undo</button></sc-if></div>
 </sc-if>
 
-<div style="display: flex; flex-wrap: wrap; min-height: 1140px">
-<dc-import name="Sidebar" active="{{navActive}}" mode="{{navMode}}" user="{{navUser}}" hint-size="260px,1140px"></dc-import>
+<div class="studio-row" style="display: flex; flex-wrap: wrap; min-height: 1140px">
+<dc-import class="studio-side" name="Sidebar" active="{{navActive}}" mode="{{navMode}}" user="{{navUser}}" hint-size="260px,1140px"></dc-import>
 <main style="flex: 999 1 560px; min-width: 0; box-sizing: border-box">
 
 <sc-if value="{{affPage}}" hint-placeholder-val="{{ true }}">

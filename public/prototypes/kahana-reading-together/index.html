@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kahana reading room</title>
+<script>
+if (/[?&]embed=1(?:&|$)/.test(location.search)) document.documentElement.classList.add('embed');
+</script>
+<style>
+:root {
+  color-scheme: light;
+  --bg: #F7F3EA;
+  --card: #fff;
+  --line: #E4D9C4;
+  --ink: #3B2F1A;
+  --ink2: #5C4520;
+  --mut: #6B5C45;
+  --acc: #8A6622;
+  --soft: #F3ECDD;
+  --red: #ED7152;
+  --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font: 15px/1.5 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+button { font: inherit; color: inherit; cursor: pointer; }
+:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; }
+.app { min-height: 100%; display: flex; flex-direction: column; }
+.bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--line);
+  background: rgba(247, 243, 234, 0.94);
+}
+.brand { font-weight: 650; letter-spacing: -0.01em; }
+.brand span { display: block; font-weight: 500; font-size: 12px; color: var(--mut); }
+.seg { display: inline-flex; padding: 3px; border: 1px solid var(--line); border-radius: 999px; background: #fff; }
+.seg a {
+  border-radius: 999px;
+  padding: 6px 12px;
+  color: var(--ink2);
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 600;
+}
+.seg a[aria-current="true"] { background: #EFE5CF; color: var(--ink); }
+html.embed .seg { display: none; }
+.stage { flex: 1; padding: 22px 18px 32px; }
+.view { display: none; max-width: 760px; margin: 0 auto; }
+.view.on { display: block; }
+.sheet {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 28px 28px 32px;
+  box-shadow: 0 10px 28px rgba(59, 47, 26, 0.05);
+}
+.kicker { margin: 0 0 8px; font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--acc); }
+h1 { margin: 0 0 18px; font-family: var(--serif); font-size: 28px; font-weight: 650; letter-spacing: -0.02em; }
+.prose { font-family: var(--serif); font-size: 18px; line-height: 1.65; }
+.prose p { margin: 0 0 16px; }
+.mark {
+  background: #F6E7C4;
+  border-radius: 4px;
+  padding: 0 2px;
+}
+.react-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: -6px 0 16px; }
+.react {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid var(--line);
+  background: var(--soft);
+  border-radius: 999px;
+  padding: 4px 10px;
+  font-size: 13px;
+  font-weight: 650;
+}
+.react[aria-pressed="true"] { background: #fff; border-color: var(--acc); }
+.react b { font-variant-numeric: tabular-nums; }
+.spoiler {
+  margin: 8px 0 0;
+  border-radius: 14px;
+  background: #F8E4DC;
+  color: #6A3324;
+  padding: 14px 16px;
+}
+.spoiler p { margin: 0; font-family: var(--serif); font-size: 18px; line-height: 1.55; filter: blur(5px); user-select: none; }
+.spoiler.open p { filter: none; user-select: auto; color: var(--ink); }
+.spoiler-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 8px; }
+.pill {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999px;
+  background: var(--red);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  padding: 4px 8px;
+}
+.ghost {
+  border: 1px solid #E7C2B6;
+  background: #fff;
+  border-radius: 999px;
+  padding: 6px 12px;
+  font-size: 13px;
+  font-weight: 650;
+}
+.layout { display: grid; gap: 16px; }
+@media (min-width: 800px) {
+  .layout { grid-template-columns: minmax(0, 1fr) 260px; align-items: start; }
+}
+.thread {
+  border: 1px solid var(--line);
+  background: #fff;
+  border-radius: 16px;
+  padding: 14px;
+}
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+.chips button {
+  border: 1px solid var(--line);
+  background: var(--soft);
+  border-radius: 999px;
+  padding: 5px 10px;
+  font-size: 12px;
+  font-weight: 650;
+}
+.chips button[aria-pressed="true"] { background: var(--acc); border-color: var(--acc); color: #fff; }
+.note { margin: 0 0 12px; font-size: 13px; color: var(--mut); }
+.comment { padding: 10px 0; border-top: 1px solid #F0E8D8; }
+.comment:first-of-type { border-top: 0; padding-top: 0; }
+.who { font-size: 13px; font-weight: 700; }
+.who span { font-weight: 500; color: var(--mut); }
+.comment p { margin: 4px 0 0; font-size: 14px; }
+.club-head { display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; }
+.private {
+  border-radius: 999px;
+  background: var(--soft);
+  color: var(--acc);
+  font-size: 12px;
+  font-weight: 700;
+  padding: 4px 8px;
+}
+.focus, .card {
+  margin-top: 14px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: #fff;
+  padding: 14px 16px;
+}
+.focus strong, .card h2 { display: block; margin: 0 0 4px; font-size: 15px; }
+.focus p, .card p { margin: 0; color: var(--ink2); font-size: 14px; }
+.list { list-style: none; margin: 10px 0 0; padding: 0; }
+.list li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 0;
+  border-top: 1px solid #F0E8D8;
+  font-size: 14px;
+}
+.vote {
+  border: 1px solid var(--line);
+  background: var(--soft);
+  border-radius: 999px;
+  min-width: 42px;
+  padding: 4px 8px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.vote[aria-pressed="true"] { background: var(--acc); border-color: var(--acc); color: #fff; }
+.post { margin-top: 12px; }
+.reactions { display: flex; gap: 8px; margin-top: 10px; }
+.reactions button {
+  border: 1px solid var(--line);
+  background: var(--soft);
+  border-radius: 999px;
+  padding: 4px 10px;
+  font-size: 13px;
+}
+.reactions button[aria-pressed="true"] { background: #fff; border-color: var(--acc); }
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; }
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="bar">
+    <div class="brand">Reading room <span id="view-label">On the page</span></div>
+    <nav class="seg" aria-label="Reading surfaces">
+      <a href="#page" data-view="page">Page</a>
+      <a href="#comments" data-view="comments">Comments</a>
+      <a href="#club" data-view="club">Club</a>
+    </nav>
+  </header>
+  <div class="stage">
+    <section class="view" id="view-page" data-label="On the page">
+      <article class="sheet">
+        <p class="kicker">Chapter 4 · sample passage</p>
+        <h1>The landing</h1>
+        <div class="prose">
+          <p>The hallway light was still on. She stopped with one hand on the rail and listened. Someone downstairs had closed a door while trying not to be heard.</p>
+          <p class="mark" id="gasp-line">She put a hand over her mouth.</p>
+          <div class="react-row" aria-label="Reactions on this line">
+            <button type="button" class="react" id="gasp" aria-pressed="true">😮 <b id="gasp-count">3</b></button>
+            <button type="button" class="react" id="laugh" aria-pressed="false">😂 <b>1</b></button>
+          </div>
+          <div class="spoiler" id="spoiler">
+            <div class="spoiler-bar">
+              <span class="pill">Spoiler</span>
+              <button type="button" class="ghost" id="reveal">Reveal</button>
+            </div>
+            <p>It was her brother. He had the letters, and he had been reading them since Tuesday.</p>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <section class="view" id="view-comments" data-label="Pinned comments">
+      <div class="layout">
+        <article class="sheet">
+          <p class="kicker">Chapter 4</p>
+          <h1>The landing</h1>
+          <div class="prose">
+            <p>The hallway light was still on. She stopped with one hand on the rail and listened.</p>
+            <p class="mark">She put a hand over her mouth.</p>
+            <p>The rest of the landing stayed quiet.</p>
+          </div>
+        </article>
+        <aside class="thread">
+          <div class="chips" role="group" aria-label="Chapters">
+            <button type="button" data-chapter="4" aria-pressed="true">Chapter 4</button>
+            <button type="button" data-chapter="5" aria-pressed="false">Chapter 5</button>
+            <button type="button" data-chapter="6" aria-pressed="false">Chapter 6</button>
+          </div>
+          <p class="note" id="chapter-note">Pinned to “She put a hand over her mouth.”</p>
+          <div id="chapter-thread">
+            <div class="comment">
+              <div class="who">You <span>· just now</span></div>
+              <p>I actually gasped here.</p>
+            </div>
+            <div class="comment">
+              <div class="who">A teammate <span>· 1h</span></div>
+              <p>Same. Cover it for anyone still in chapter 3.</p>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <section class="view" id="view-club" data-label="The club">
+      <article class="sheet">
+        <div class="club-head">
+          <div>
+            <p class="kicker">Club</p>
+            <h1>Team novel</h1>
+          </div>
+          <span class="private">Private</span>
+        </div>
+        <div class="focus">
+          <strong>Current focus</strong>
+          <p>The novel · Chapter 4, the landing</p>
+        </div>
+        <div class="card">
+          <h2>Wish list</h2>
+          <ul class="list">
+            <li><span>The novel <span style="color:#6B5C45">· focus</span></span><button type="button" class="vote" aria-pressed="true" data-base="6">6</button></li>
+            <li><span>A short essay on the same town</span><button type="button" class="vote" aria-pressed="false" data-base="3">3</button></li>
+            <li><span>Outside link · a recorded talk</span><button type="button" class="vote" aria-pressed="false" data-base="2">2</button></li>
+          </ul>
+        </div>
+        <div class="card post">
+          <h2>Feed</h2>
+          <p style="margin-top:8px">Did anyone else stop at the landing?</p>
+          <div class="reactions">
+            <button type="button" data-feel="like" aria-pressed="false">Like</button>
+            <button type="button" data-feel="love" aria-pressed="true">Love</button>
+            <button type="button" data-feel="insight" aria-pressed="false">Insightful</button>
+          </div>
+        </div>
+      </article>
+    </section>
+  </div>
+</div>
+<script>
+(function () {
+  var labels = { page: 'On the page', comments: 'Pinned comments', club: 'The club' };
+  var chapters = {
+    4: {
+      note: 'Pinned to “She put a hand over her mouth.”',
+      html: '<div class="comment"><div class="who">You <span>· just now</span></div><p>I actually gasped here.</p></div><div class="comment"><div class="who">A teammate <span>· 1h</span></div><p>Same. Cover it for anyone still in chapter 3.</p></div>'
+    },
+    5: {
+      note: 'Chapter 5 is still ahead for part of the club.',
+      html: '<div class="comment"><div class="who">A teammate <span>· yesterday</span></div><p>I have not started this chapter. Leaving the cover on.</p></div>'
+    },
+    6: {
+      note: 'No comments on chapter 6 yet.',
+      html: '<div class="comment"><div class="who">You</div><p>Nothing pinned here.</p></div>'
+    }
+  };
+
+  function viewId() {
+    var hash = (location.hash || '#page').replace('#', '');
+    return labels[hash] ? hash : 'page';
+  }
+
+  function show() {
+    var id = viewId();
+    document.querySelectorAll('.view').forEach(function (node) {
+      node.classList.toggle('on', node.id === 'view-' + id);
+    });
+    document.querySelectorAll('.seg a').forEach(function (link) {
+      link.setAttribute('aria-current', link.getAttribute('data-view') === id ? 'true' : 'false');
+    });
+    document.getElementById('view-label').textContent = labels[id];
+  }
+
+  document.getElementById('gasp').addEventListener('click', function () {
+    var on = this.getAttribute('aria-pressed') !== 'true';
+    this.setAttribute('aria-pressed', on ? 'true' : 'false');
+    document.getElementById('gasp-count').textContent = String(on ? 4 : 3);
+  });
+  document.getElementById('laugh').addEventListener('click', function () {
+    var on = this.getAttribute('aria-pressed') === 'true';
+    this.setAttribute('aria-pressed', on ? 'false' : 'true');
+  });
+  document.getElementById('reveal').addEventListener('click', function () {
+    var box = document.getElementById('spoiler');
+    var open = box.classList.toggle('open');
+    this.textContent = open ? 'Cover' : 'Reveal';
+  });
+  document.querySelectorAll('[data-chapter]').forEach(function (button) {
+    button.addEventListener('click', function () {
+      var id = button.getAttribute('data-chapter');
+      document.querySelectorAll('[data-chapter]').forEach(function (other) {
+        other.setAttribute('aria-pressed', other === button ? 'true' : 'false');
+      });
+      document.getElementById('chapter-note').textContent = chapters[id].note;
+      document.getElementById('chapter-thread').innerHTML = chapters[id].html;
+    });
+  });
+  document.querySelectorAll('.vote').forEach(function (button) {
+    button.addEventListener('click', function () {
+      var on = button.getAttribute('aria-pressed') === 'true';
+      var base = Number(button.getAttribute('data-base'));
+      button.setAttribute('aria-pressed', on ? 'false' : 'true');
+      button.textContent = String(on ? base : base + 1);
+    });
+  });
+  document.querySelectorAll('[data-feel]').forEach(function (button) {
+    button.addEventListener('click', function () {
+      document.querySelectorAll('[data-feel]').forEach(function (other) {
+        other.setAttribute('aria-pressed', other === button ? 'true' : 'false');
+      });
+    });
+  });
+
+  window.addEventListener('hashchange', show);
+  show();
+})();
+</script>
+</body>
+</html>
