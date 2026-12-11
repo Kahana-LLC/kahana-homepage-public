@@ -1,11 +1,13 @@
 const creatorAnalytics = require('./creator-analytics');
 const readingTogether = require('./reading-together');
+const designSystem = require('./end-to-end-design-system');
 const sellingAccess = require('./selling-access');
 const recommendationEngine = require('./recommendation-engine');
 
 const WORK_CASE_STUDIES = [
   readingTogether,
   creatorAnalytics,
+  designSystem,
   sellingAccess,
   recommendationEngine,
 ];

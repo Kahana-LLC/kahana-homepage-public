@@ -209,6 +209,16 @@ a.portfolio-text-link:visited {
 a.portfolio-text-link:hover {
   color: #1a1814 !important;
 }
+a.portfolio-text-link.portfolio-name-link,
+a.portfolio-text-link.portfolio-name-link:hover,
+a.portfolio-text-link.portfolio-name-link:focus,
+a.portfolio-text-link.portfolio-name-link:visited {
+  color: #3b2f1a !important;
+  font-weight: 600 !important;
+}
+a.portfolio-text-link.portfolio-name-link:hover {
+  color: #1a1814 !important;
+}
 a:hover:not(.shared-cta-pill),
 a:focus:not(.shared-cta-pill) {
   color: var(--link-hover) !important;

@@ -35,8 +35,8 @@ module.exports = {
     'Adam Kershner’s portfolio: creator analytics, clubs, monetization, and recommendations case studies from Kahana.',
   headlineLead: "I'm ",
   headlineName: 'Adam Kershner',
-  headlineTail: ', a lead product designer focused on creator analytics and tools',
-  subhead: 'Building dashboards and workflows that help creators and artists grow their careers',
+  headlineTail: ', a product designer focused on creators',
+  subhead: 'Building intelligent tools that help people turn their callings into careers',
   affiliations: [],
   storyImage: '/assets/headshots/adam_kershner_heart.png',
   storyImageAlt: 'Adam Kershner making a heart shape with his hands',
@@ -63,7 +63,24 @@ module.exports = {
       readMinutes: 14,
     },
     {
+      anchor: 'study-design-system',
+      title: 'End-to-end design system',
+      tagline: 'From a customer ticket to production in 72 hours',
+      href: '/work/end-to-end-design-system',
+      category: 'Process',
+      uiPreview: 'monetization',
+      image: '/images/success-stories/tay-cover.jpg',
+      blurb:
+        'A Sunday support email became seats in production by Wednesday, through a design system and a loop the team can run again.',
+      years: '2025–2026',
+      yearsLabel: 'When',
+      role: 'Lead Product Designer',
+      scope: 'Strategy, design, process, execution',
+      readMinutes: 12,
+    },
+    {
       anchor: 'study-clubs',
+      hidden: true,
       title: 'Book clubs built to last forever',
       tagline: 'Reading together on the page',
       href: '/work/reading-together',
@@ -80,6 +97,7 @@ module.exports = {
     },
     {
       anchor: 'study-monetization',
+      hidden: true,
       title: 'Selling access securely',
       tagline: 'Paywalls without leaking the file',
       href: '/work/selling-access',
@@ -133,6 +151,17 @@ module.exports = {
     { src: '/assets/portfolio/play/18-purple-graffiti.jpg', alt: 'Purple street art' },
     { src: '/assets/portfolio/play/19-purple-balloon.jpg', alt: 'Purple balloon night' },
   ],
+  picks: {
+    title: 'Music',
+    blurb: 'Listen with me while I create!',
+    iframeTitle: 'Ty’s Soul on SoundCloud',
+    playerSrc:
+      'https://w.soundcloud.com/player/?url=https%3A//api.soundcloud.com/playlists/soundcloud%253Aplaylists%253A2343503673&color=%23ff5500&auto_play=false&hide_related=false&show_comments=true&show_user=true&show_reposts=false&show_teaser=true&visual=false',
+    credits: [
+      { label: 'Adam Kershner', href: 'https://soundcloud.com/adam-kershner' },
+      { label: 'Ty’s Soul', href: 'https://soundcloud.com/adam-kershner/sets/tys-soul-1' },
+    ],
+  },
   /** @type {PortfolioWritings} */
   writings: {
     title: 'Volunteer engineering in Rwanda',
@@ -324,6 +353,14 @@ module.exports = {
       avatar: '/images/success-stories/kelsey-avatar.png',
       quote:
         'Kahana has the most user-friendly interface I’ve come across in a platform of its kind. It’s allowed me to monetize my knowledge and add a passive revenue stream.',
+    },
+    {
+      name: 'Niharika Mylabathula',
+      role: 'Creator · Data scientist',
+      avatar: '/images/success-stories/niharika-avatar.jpg',
+      href: 'https://kahana.io/hub/causally-curious?resource=a6wS5tBnV9dIVwkiAEev',
+      quote:
+        'I just wanted to thank you for improving the UI. My blogs look really good when a new user opens Kahana via my posts on LinkedIn.',
     },
   ],
   /** @type {PortfolioLink[]} */

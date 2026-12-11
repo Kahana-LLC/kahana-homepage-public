@@ -1,14 +1,9 @@
 import fs from 'fs';
 import path from 'path';
+import bases from '../../data/engagement-bases';
 
 const FILE = path.join(process.cwd(), 'data', 'engagement-counts.json');
-
-const BASE = {
-  'creator-analytics': { likes: 86, views: 4218 },
-  'reading-together': { likes: 54, views: 2906 },
-  'selling-access': { likes: 47, views: 2341 },
-  'recommendation-engine': { likes: 39, views: 1874 },
-};
+const BASE = bases;
 
 function readCounts() {
   try {

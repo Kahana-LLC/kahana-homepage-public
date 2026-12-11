@@ -127,20 +127,20 @@ button:focus-visible{outline:2px solid #8a6622;outline-offset:2px}
     <sc-if value="{{listTab}}" hint-placeholder-val="{{ true }}">
     <sc-for list="{{affRows}}" as="a" hint-placeholder-count="4">
     <div style="border-top: 1px solid #efe7d6; padding: 12px 0">
-      <div style="display: grid; grid-template-columns: minmax(220px, 1fr) 64px 56px 80px 100px 96px 190px; column-gap: 16px; align-items: center; font-size: 14px; opacity: {{a.dim}}; overflow-x: auto">
-        <div style="display: flex; align-items: center; gap: 10px; min-width: 0">
-          <span style="width: 32px; height: 32px; border-radius: 50%; background: {{a.color}}; color: #fff; display: grid; place-items: center; font-weight: 600; flex: none">{{a.initial}}</span>
-          <span><strong>{{a.name}}</strong><span style="display: flex; align-items: center; gap: 6px; font-size: 13px; color: #4f5140; margin-top: 2px"><span aria-hidden="true" style="width: 14px; height: 18px; border-radius: 2px; background: {{a.cover}}; flex: none"></span>{{a.hub}} · {{a.rate}}</span></span>
+      <div style="display: grid; grid-template-columns: minmax(140px, 1fr) 48px 44px 58px 64px 80px minmax(0, 148px); column-gap: 8px; align-items: center; font-size: 12px; opacity: {{a.dim}}; overflow-x: auto">
+        <div style="display: flex; align-items: center; gap: 8px; min-width: 0">
+          <span style="width: 28px; height: 28px; border-radius: 50%; background: {{a.color}}; color: #fff; display: grid; place-items: center; font-weight: 600; font-size: 11px; flex: none">{{a.initial}}</span>
+          <span style="min-width: 0"><strong>{{a.name}}</strong><span style="display: flex; align-items: center; gap: 6px; font-size: 11px; color: #4f5140; margin-top: 2px"><span aria-hidden="true" style="width: 12px; height: 16px; border-radius: 2px; background: {{a.cover}}; flex: none"></span>{{a.hub}} · {{a.rate}}</span></span>
         </div>
-        <div><span style="font-size: 12px; color: #4f5140; text-transform: uppercase; letter-spacing: 0.05em">Clicks</span><br>{{a.clicks}}</div>
-        <div><span style="font-size: 12px; color: #4f5140; text-transform: uppercase; letter-spacing: 0.05em">Sales</span><br>{{a.sales}}</div>
-        <div><span style="font-size: 12px; color: #4f5140; text-transform: uppercase; letter-spacing: 0.05em">In hold</span><br>{{a.hold}}</div>
-        <div><span style="font-size: 12px; color: #4f5140; text-transform: uppercase; letter-spacing: 0.05em">Ready</span><br>{{a.owed}}</div>
+        <div><span style="font-size: 10px; color: #4f5140; text-transform: uppercase; letter-spacing: 0.04em">Clicks</span><br>{{a.clicks}}</div>
+        <div><span style="font-size: 10px; color: #4f5140; text-transform: uppercase; letter-spacing: 0.04em">Sales</span><br>{{a.sales}}</div>
+        <div><span style="font-size: 10px; color: #4f5140; text-transform: uppercase; letter-spacing: 0.04em">In hold</span><br>{{a.hold}}</div>
+        <div><span style="font-size: 10px; color: #4f5140; text-transform: uppercase; letter-spacing: 0.04em">Ready</span><br>{{a.owed}}</div>
         <span style="justify-self: start; font-size: 12px; font-weight: 600; padding: 3px 10px; border-radius: 999px; background: {{a.chipBg}}; color: {{a.chipFg}}">{{a.status}}</span>
         <div style="display: flex; gap: 6px; justify-content: flex-end">
           <sc-if value="{{a.canAct}}" hint-placeholder-val="{{ true }}">
-            <button onClick="{{a.pause}}" style="height: 36px; padding: 0 12px; border-radius: 10px; border: 1px solid #e4d9c4; background: #fff; color: #3b2f1a; font-size: 13px; display: inline-flex; align-items: center; gap: 6px"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="{{a.pauseIcon}}"></path></svg>{{a.pauseLabel}}</button>
-            <button onClick="{{a.askRemove}}" style="height: 36px; padding: 0 12px; border-radius: 10px; border: 1px solid #e9c7bc; background: #fff; color: #8a2f1e; font-size: 13px; display: inline-flex; align-items: center; gap: 6px"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="{{ic.x}}"></path></svg>Remove</button>
+            <button onClick="{{a.pause}}" style="height: 30px; padding: 0 8px; border-radius: 8px; border: 1px solid #e4d9c4; background: #fff; color: #3b2f1a; font-size: 12px; display: inline-flex; align-items: center; gap: 4px"><svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="{{a.pauseIcon}}"></path></svg>{{a.pauseLabel}}</button>
+            <button onClick="{{a.askRemove}}" style="height: 30px; padding: 0 8px; border-radius: 8px; border: 1px solid #e9c7bc; background: #fff; color: #8a2f1e; font-size: 12px; display: inline-flex; align-items: center; gap: 4px"><svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="{{ic.x}}"></path></svg>Remove</button>
           </sc-if>
           <sc-if value="{{a.isRemoved}}" hint-placeholder-val="{{ false }}">
             <span style="font-size: 12px; color: #4f5140">{{a.removedNote}}</span>

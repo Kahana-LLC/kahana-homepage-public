@@ -111,8 +111,11 @@ export default function WorkCaseStudyPage({ slug, post }) {
 
   useLayoutEffect(() => {
     document.documentElement.classList.add('work-doc-snap');
+    const root = document.querySelector('main.work-snap-root');
+    if (root) root.scrollTop = 0;
+    window.scrollTo(0, 0);
     return () => document.documentElement.classList.remove('work-doc-snap');
-  }, []);
+  }, [slug]);
 
   if (!work || !post) return null;
 
@@ -402,6 +405,15 @@ export default function WorkCaseStudyPage({ slug, post }) {
                       <BookOpenIcon className="h-4 w-4 shrink-0" aria-hidden="true" />
                       Read the essay
                     </Link>
+                    {work.related?.href ? (
+                      <Link
+                        href={work.related.href}
+                        className="portfolio-text-link inline-flex items-center gap-2 rounded-full border border-[#E4DFD4] px-4 py-2.5 text-sm font-semibold !text-[#1A1814]"
+                      >
+                        <BookOpenIcon className="h-4 w-4 shrink-0" aria-hidden="true" />
+                        {work.related.label || 'Related study'}
+                      </Link>
+                    ) : null}
                     {work.liveHref ? (
                       <a
                         href={work.liveHref}

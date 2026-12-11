@@ -25,6 +25,11 @@ html.embed .sugg,html.embed .chat-f{flex:none !important}
 html.embed.chat .app:has(#chat.open){grid-template-columns:minmax(0,1fr) 300px !important}
 html.embed.chat #chat.open{width:300px !important;max-width:300px !important}
 html.embed .fab{z-index:60}
+@media(max-width:900px){
+  html.embed.chat .app:has(#chat.open){grid-template-columns:minmax(0,1fr) 0px !important}
+  html.embed.chat #chat.open{position:fixed !important;inset:0 !important;width:100% !important;max-width:none !important;height:100% !important;z-index:80 !important;background:#FBF8F1 !important}
+  html.embed.chat #chat.open .chat-in{max-width:none !important;width:100% !important}
+}
 </style>
 <style>
 /* VOICE: Kahana's own product voice, calm and plain, numbers that lead to a decision.
@@ -283,7 +288,7 @@ h3{font-size:15px;font-weight:700;margin:0}
 .cv{font-size:13px;white-space:nowrap}.cv.drop{color:var(--down)}
 .cbar{height:var(--ch);width:100%;max-width:60px;display:flex;flex-direction:column-reverse;border-bottom:1.5px solid #CDBE9E}
 .cbar span{display:block;width:100%;flex:none;transition:height .4s}.cbar span:last-child{border-radius:5px 5px 0 0}
-.cl{font-size:12px;color:var(--ink2);text-align:center;line-height:1.25;overflow-wrap:anywhere}.cs{font-size:11px;color:var(--mut);text-align:center;white-space:nowrap}
+.cl{display:block;width:100%;max-width:100%;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px;color:var(--ink2);text-align:center;line-height:1.25}.cs{font-size:11px;color:var(--mut);text-align:center;white-space:nowrap}
 .donutw{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-top:6px}
 .donut{width:116px;height:116px;border-radius:50%;display:grid;place-items:center;flex:none}
 .donut span{width:72px;height:72px;border-radius:50%;background:#fff;display:grid;place-items:center;text-align:center;font-weight:700;font-size:13px;line-height:1.2}
@@ -382,8 +387,9 @@ tr.sel td{background:#FBF5E6}
 .crumb{font-size:14px;color:var(--ink2)}
 .crumb button{border:0;background:none;padding:0;color:var(--ink2);text-decoration:none}
 .crumb button:hover{text-decoration:underline}
-.mine{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:center;margin:18px 0 14px;background:#FBF6EA;border-color:#E2CFA3}
-.mine .pos{font-size:14px;color:var(--ink)}
+.mine{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px 14px;align-items:center;margin:18px 0 14px;background:#FBF6EA;border-color:#E2CFA3}
+.mine .pos,.mine .try{grid-column:1 / -1}
+.mine .pos{margin:0;font-size:14px;color:var(--ink);line-height:1.45}
 .mine .pos b{white-space:nowrap}
 .try{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .money{display:flex;align-items:center;border:1px solid var(--line);border-radius:10px;background:#fff;padding:0 10px;min-height:38px}
@@ -477,7 +483,11 @@ tr.sel td{background:#FBF5E6}
 .typing span{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--acc2);margin-right:3px;animation:b 1s infinite}
 .typing span:nth-child(2){animation-delay:.15s}.typing span:nth-child(3){animation-delay:.3s}
 @keyframes b{0%,80%,100%{opacity:.3;transform:translateY(0)}40%{opacity:1;transform:translateY(-3px)}}
-.sugg{display:flex;flex-wrap:wrap;gap:6px;padding:0 16px 10px}
+.sugg,.ask-row{display:flex;flex-wrap:nowrap;gap:6px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none}
+.sugg::-webkit-scrollbar,.ask-row::-webkit-scrollbar{display:none}
+.sugg{padding:0 16px 10px}
+.ask-row{margin-top:8px;max-width:100%}
+.sugg .ask,.ask-row .ask{flex:none;white-space:nowrap}
 .chat-f{display:flex;gap:8px;padding:12px 16px;border-top:1px solid var(--line)}
 .chat-f input{flex:1;border:1px solid var(--line);border-radius:22px;padding:9px 14px;font-size:16px;background:#fff;outline:0}
 .chat-f input:focus{border-color:var(--acc2)}
@@ -773,7 +783,7 @@ function nextStep(st,hubNew){
   return `<div class="next"><span class="lbl">Your next step</span><h3>${D.h2.subs*5.7<30?'Watercolor Basics is one subscriber away from $30 a month.':'Watercolor Basics passed $30 a month.'}</h3><p>It has ${D.h2.subs} subscribers at $6 a month (${usd(D.h2.subs*5.7)} after Kahana’s fee). Many readers reach its paywall, but few subscribe, so its price or paywall text may be worth a look.</p>
     <div class="row"><button class="btn sm" data-pricehub="h2">Compare Watercolor’s price</button><button class="btn ghost sm" data-toast="Opens the Premium Network setup">Add a hub to Premium Network</button></div></div>`;
 }
-function cols(items,h=140){const mx=Math.max(1,...items.map(i=>i.v));return `<div class="cols" style="--ch:${h}px">${items.map(i=>`<div class="col" title="${esc(i.t||'')}"><b class="cv ${i.drop?'drop':''}">${i.lab}</b><div class="cbar">${(i.segs||[[i.v,i.c||'#8A6622']]).map(([v,c])=>`<span style="height:${v/mx*100}%;min-height:${v>0?3:0}px;background:${c}"></span>`).join('')}</div><span class="cl">${esc(i.l)}</span>${i.sub?`<span class="cs">${i.sub}</span>`:''}</div>`).join('')}</div>`}
+function cols(items,h=140){const mx=Math.max(1,...items.map(i=>i.v));return `<div class="cols" style="--ch:${h}px">${items.map(i=>`<div class="col" title="${esc(i.t||i.l||'')}"><b class="cv ${i.drop?'drop':''}">${i.lab}</b><div class="cbar">${(i.segs||[[i.v,i.c||'#8A6622']]).map(([v,c])=>`<span style="height:${v/mx*100}%;min-height:${v>0?3:0}px;background:${c}"></span>`).join('')}</div><span class="cl">${esc(i.l)}</span>${i.sub?`<span class="cs">${i.sub}</span>`:''}</div>`).join('')}</div>`}
 function donut(parts,center){let a=0;const st=parts.map(([,p,c])=>{const x=`${c} ${a}% ${a+p}%`;a+=p;return x}).join(',');return `<div class="donutw"><div class="donut" style="background:conic-gradient(${st})" role="img" aria-label="${esc(parts.map(([l,p])=>l+' '+p+'%').join(', '))}"><span>${center}</span></div><div class="dleg">${parts.map(([l,p,c])=>`<span><i style="background:${c}"></i>${esc(l)} <b>${p}%</b></span>`).join('')}</div></div>`}
 const ARR='<svg width="12" height="10" viewBox="0 0 12 10" aria-hidden="true"><path d="M1 5h9M7 1l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>';
 function stackTrend(ka,kb,na,nb){const A=series(ka),B=series(kb),n=A.length,bs=n<=7?1:7,out=[];
@@ -849,9 +859,9 @@ function renderPricing(){
   const catOK=MKT[S.cat]&&summary(MKT[S.cat][S.bill]);const used=catOK?S.cat:'All public hubs';const pts=MKT[used][S.bill];
   const sm=summary(pts),band=bandFor(pts,S.bill);const bil=S.bill==='one'?'one-time':'monthly';
   if(S.zoom==null)S.zoom=S.bill==='one'?((my||0)>100?500:100):50;
-  let h=`<div class="card mine"><i class="cover" style="width:40px;height:52px;background:${COVERS[S.pHub]}"></i><div>
+  let h=`<div class="card mine"><i class="cover" style="width:40px;height:52px;background:${COVERS[S.pHub]}"></i>
     <div class="row"><select class="sel" id="pHubSel" aria-label="Your hub">${pHubs().map(id=>`<option value="${id}" ${id===S.pHub?'selected':''}>${esc(D[id].name)}</option>`).join('')}</select><span class="small">${esc(hub.cat)}, ${hub.bill==='one'?'one-time':'monthly'}</span></div>
-    <p class="pos" style="margin:8px 0 0">${!same&&my==null?`This hub is ${hub.bill==='one'?'one-time':'monthly'}. Type a ${bil} price to see where it would sit.`:posText(my,sm,used,bil)}</p></div>
+    <p class="pos">${!same&&my==null?`This hub is ${hub.bill==='one'?'one-time':'monthly'}. Type a ${bil} price to see where it would sit.`:posText(my,sm,used,bil)}</p>
     <div class="try"><label class="small" for="tryIn">Try a price</label><div class="money"><span>$</span><input id="tryIn" inputmode="decimal" value="${my!=null?my:''}" placeholder="0.00"><span>${S.bill==='month'?'/mo':''}</span></div><button class="btn sm" id="useTry" ${S.tryPrice==null||(same&&S.tryPrice===hub.price)?'disabled':''}>Use this price</button></div></div>`;
   const snap=`<div class="snap">${[['Free hubs','272','407 public hubs'],['Priced hubs','135','112 one-time, 23 monthly'],['One-time median','$25.00','112 list prices'],['Purchases','211','Across the Library'],['Creator earnings','$30,783.28','Buyers paid $32,403.33']].map(([l,v,s])=>`<div class="card"><div class="lbl">${l}</div><div class="v">${v}</div><div class="small">${s}</div></div>`).join('')}</div>`;
   h+=`<div class="card sec" id="secPrice"><div class="sechead"><div><h3>Purchases by price</h3></div><div class="row"><div class="seg" id="billSeg"><button data-bill="one" aria-pressed="${S.bill==='one'}">One-time</button><button data-bill="month" aria-pressed="${S.bill==='month'}">Monthly</button></div>
@@ -963,10 +973,10 @@ const SRC={who:['secWho','Who your readers are'],trend:['secTrend','Views over t
 function openChat(q){S.chat=true;$('#chat').classList.add('open');$('#fab').classList.add('away');
   $('#ctx').innerHTML=ctxText().map(c=>`<span>${esc(c)}</span>`).join('');
   if(!$('#log').children.length)bot({html:`<p>Hi Priya. Ask about any chart here and I’ll answer with the numbers behind it.</p>`});
-  renderSugg();if(q)send(q);else setTimeout(()=>$('#chatIn').focus(),300)}
+  renderSugg();if(q)send(q);else if(!document.documentElement.classList.contains('embed')) setTimeout(()=>$('#chatIn').focus({preventScroll:true}),300)}
 function renderSugg(){const s=S.stage==='zero'?['How do I get my first visitors?','What should I charge?']:S.stage==='views'?['What should I do next?','What should I charge?','Who is seeing my hub?']:['Who is engaging the most with my content?','What should I charge?','Who is seeing my hub?','Is my hub earning more than last month?'];
   $('#sugg').innerHTML=s.map(q=>`<button class="ask" data-q="${esc(q)}">${esc(q)}</button>`).join('')}
-function bot(a){const d=document.createElement('div');d.className='msg a';d.innerHTML=a.html+(a.src?`<button class="src" data-src="${a.src}">From: ${SRC[a.src][1]}, ${esc(ctxText().join(', '))}</button>`:'')+(a.acts&&a.acts.length?`<div class="row" style="margin-top:8px">${a.acts.map(x=>`<button class="ask" data-q="${esc(x)}">${esc(x)}</button>`).join('')}</div>`:'');$('#log').append(d);$('#log').scrollTop=1e6}
+function bot(a){const d=document.createElement('div');d.className='msg a';d.innerHTML=a.html+(a.src?`<button class="src" data-src="${a.src}">From: ${SRC[a.src][1]}, ${esc(ctxText().join(', '))}</button>`:'')+(a.acts&&a.acts.length?`<div class="ask-row">${a.acts.map(x=>`<button class="ask" data-q="${esc(x)}">${esc(x)}</button>`).join('')}</div>`:'');$('#log').append(d);$('#log').scrollTop=1e6}
 function send(q){q=q.trim();if(!q)return;const u=document.createElement('div');u.className='msg u';u.textContent=q;$('#log').append(u);
   if(q==='Copy my link'){bot({html:'<p>Copied. Paste it where your readers already are.</p>'});copy('kahana.io/h/weeknight-budget-kit');return}
   if(q==='Set a price first'){bot({html:'<p>Opening your hub’s paywall.</p>'});go('field');return}

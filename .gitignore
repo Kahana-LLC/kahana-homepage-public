@@ -34,6 +34,9 @@ yarn-error.log*
 # live like and view counts
 /data/engagement-counts.json
 
+# local portfolio bug notes
+/data/portfolio-feedback.json
+
 # typescript
 *.tsbuildinfo
 next-env.d.ts

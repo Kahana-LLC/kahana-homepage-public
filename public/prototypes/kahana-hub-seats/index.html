@@ -4,6 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Hub seats</title>
+<script>
+if (/[?&]embed=1(?:&|$)/.test(location.search)) document.documentElement.classList.add('embed');
+</script>
 <link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:wght@700&display=swap" rel="stylesheet">
 <style>
   :root { --paper:#f7f3ea; --ink:#1f1a12; --muted:#5c4520; --line:#e4d9c4; --ochre:#8a6622; --green:#2f7d3b; }
@@ -44,10 +47,40 @@
   .switch { display: flex; align-items: center; gap: 8px; margin: 16px 0; }
   .toast { position: fixed; left: 16px; right: 16px; bottom: 16px; background: #e1ece6; color: #24493f; border-radius: 10px; padding: 10px 14px; }
   [hidden] { display: none !important; }
+  html.embed body { background: #f7f3ea; }
+  html.embed .app { max-width: none; min-height: 100%; }
+  .locked { margin-top: 14px; padding: 14px; border-radius: 10px; background: #f3ecdd; color: var(--ink); }
+  .locked strong { display: block; margin-bottom: 4px; }
 </style>
 </head>
 <body>
 <div class="app">
+  <div id="paywall" hidden>
+    <p class="crumb">Accounting 101 · sample</p>
+    <h1>The book stays shut</h1>
+    <p class="sub">A reader can see what the book is. They do not get the file.</p>
+    <section class="card" style="padding-bottom:16px">
+      <strong>Accounting 101</strong>
+      <p class="note">Annual edition. Sample hub. The pages inside are locked.</p>
+      <div class="locked">
+        <strong>The file stays shut</strong>
+        A preview is not the book. The file opens only when someone has a seat.
+      </div>
+    </section>
+  </div>
+
+  <div id="gate" hidden>
+    <p class="crumb">Accounting 101 · sample</p>
+    <h1>No seat</h1>
+    <p class="sub">This account does not have a seat for this book.</p>
+    <section class="card" style="padding-bottom:16px">
+      <div class="locked">
+        <strong>The file did not open</strong>
+        A person without a seat cannot read it. The file stays closed.
+      </div>
+    </section>
+  </div>
+
   <div id="billing">
     <p class="crumb">Billing</p>
     <h1>Hub seats</h1>
@@ -238,7 +271,18 @@ function showToast(text) {
   clearTimeout(showToast._t);
   showToast._t = setTimeout(() => { $("toast").hidden = true; }, 2400);
 }
+function sceneName() {
+  const hash = (location.hash || "").replace("#", "");
+  if (hash === "paywall" || hash === "gate" || hash === "seats") return hash;
+  return "app";
+}
+let appliedScene = "";
 function render() {
+  const scene = sceneName();
+  if (scene === "seats" && appliedScene !== "seats") state.screen = "hub";
+  appliedScene = scene;
+  $("paywall").hidden = scene !== "paywall";
+  $("gate").hidden = scene !== "gate";
   const cadence = state.interval === "year" ? "year" : "month";
   $("summary").textContent = state.paid
     ? money(bill()) + "/" + cadence + " across 1 hub."
@@ -252,8 +296,9 @@ function render() {
     btn.classList.toggle("on", btn.dataset.interval === state.interval);
   });
   $("manage-now").textContent = state.paid + " paid " + (state.paid === 1 ? "seat" : "seats") + " · " + money(bill()) + "/" + cadence + ".";
-  $("billing").hidden = state.screen !== "billing";
-  $("hub").hidden = state.screen !== "hub";
+  const showApp = scene === "app" || scene === "seats";
+  $("billing").hidden = !showApp || state.screen !== "billing";
+  $("hub").hidden = !showApp || state.screen !== "hub";
   $("using").textContent = people.length ? people.length + " using a seat" : "None yet";
   const visible = showAllPeople ? people : people.slice(0, 3);
   $("people").innerHTML = people.length
@@ -416,6 +461,7 @@ $("request-list").onclick = (event) => {
   showToast(grant ? "Seat granted." : "Request declined.");
   render();
 };
+window.addEventListener("hashchange", render);
 render();
 </script>
 </body>

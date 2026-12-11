@@ -1,41 +1,54 @@
 import { useEffect, useState } from 'react';
 import { EyeIcon, HeartIcon } from '@heroicons/react/24/outline';
 import { HeartIcon as HeartSolid } from '@heroicons/react/24/solid';
+import bases from '../../data/engagement-bases';
 
 function formatCount(value) {
   return Number(value || 0).toLocaleString('en-US');
 }
 
+function seedFor(slug) {
+  return bases[slug] || { likes: 0, views: 0 };
+}
+
+const viewRequests = new Map();
+
+function postView(slug) {
+  const now = Date.now();
+  const current = viewRequests.get(slug);
+  if (current && now - current.at < 1500) return current.promise;
+  const promise = fetch('/api/engagement', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ slug, action: 'view' }),
+  })
+    .then((response) => (response.ok ? response.json() : null))
+    .catch(() => null);
+  viewRequests.set(slug, { at: now, promise });
+  return promise;
+}
+
 export default function EngagementPills({ slug, recordView = false }) {
-  const [counts, setCounts] = useState({ likes: 0, views: 0 });
+  const [counts, setCounts] = useState(() => seedFor(slug));
   const [liked, setLiked] = useState(false);
 
   useEffect(() => {
     if (!slug) return undefined;
     let cancel = false;
     const likedKey = `kahana-liked:${slug}`;
-    const viewedKey = `kahana-viewed:${slug}`;
     setLiked(window.localStorage.getItem(likedKey) === '1');
+    setCounts(seedFor(slug));
 
     (async () => {
       try {
-        const shouldCount = recordView && window.sessionStorage.getItem(viewedKey) !== '1';
-        if (shouldCount) window.sessionStorage.setItem(viewedKey, '1');
-        const response = await fetch(
-          shouldCount ? '/api/engagement' : `/api/engagement?slug=${encodeURIComponent(slug)}`,
-          shouldCount
-            ? {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ slug, action: 'view' }),
-              }
-            : undefined,
-        );
-        if (!response.ok) return;
-        const data = await response.json();
+        const data = recordView
+          ? await postView(slug)
+          : await fetch(`/api/engagement?slug=${encodeURIComponent(slug)}`).then((response) =>
+              response.ok ? response.json() : null,
+            );
         if (!cancel && data && typeof data.likes === 'number') setCounts(data);
       } catch {
-        /* counts stay at the last known numbers */
+        /* counts stay at the seeded numbers */
       }
     })();
 

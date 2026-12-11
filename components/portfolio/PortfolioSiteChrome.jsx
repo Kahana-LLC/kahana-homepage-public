@@ -1,12 +1,15 @@
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import KahanaIcon from '../KahanaIcon';
+import { PortfolioBugPanel, PortfolioInfoPanel } from './PortfolioNotes';
+import { ADAM_CALENDLY } from './portfolioHuman';
 
 export const PORTFOLIO_NAV = [
   { id: 'home', label: 'Home', icon: 'zen' },
   { id: 'work', label: 'Work', icon: 'layers' },
+  { id: 'music', label: 'Music', icon: 'music' },
   { id: 'writings', label: 'Writings', icon: 'pen' },
-  { id: 'play', label: 'Play', icon: 'bolt' },
+  { id: 'photos', label: 'Photos', icon: 'bolt' },
   { id: 'about', label: 'About', icon: 'feather' },
 ];
 
@@ -33,6 +36,26 @@ function ExternalIcon({ className = 'h-4 w-4' }) {
         strokeLinecap="round"
         strokeLinejoin="round"
       />
+    </svg>
+  );
+}
+
+function BugIcon({ className = 'h-4 w-4' }) {
+  return (
+    <svg className={className} viewBox="0 0 24 24" fill="none" aria-hidden>
+      <path d="M8 9a4 4 0 0 1 8 0" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+      <rect x="7" y="9" width="10" height="8" rx="3" stroke="currentColor" strokeWidth="1.6" />
+      <path d="M12 9v8M4.5 11.5 7 12.5M19.5 11.5 17 12.5M5 16.5 7.5 15.5M19 16.5 16.5 15.5M9 6.5 8 4.5M15 6.5 16 4.5" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+function InfoIcon({ className = 'h-4 w-4' }) {
+  return (
+    <svg className={className} viewBox="0 0 24 24" fill="none" aria-hidden>
+      <circle cx="12" cy="12" r="8" stroke="currentColor" strokeWidth="1.6" />
+      <path d="M12 11v5" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+      <circle cx="12" cy="8" r="0.8" fill="currentColor" />
     </svg>
   );
 }
@@ -115,6 +138,22 @@ function PortfolioContactMenu({ portfolio, open, onClose, onCopyEmail, copied, r
           ),
         }
       : null,
+    {
+      id: 'time',
+      label: 'Set up time',
+      value: 'Tea with Adam 🍵',
+      action: (
+        <a
+          href={ADAM_CALENDLY}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="rounded-md p-1.5 text-[#6B5C45] transition hover:bg-[#F7F3EA] hover:text-[#3B2F1A]"
+          aria-label="Set up time"
+        >
+          <ExternalIcon />
+        </a>
+      ),
+    },
     portfolio.resume
       ? {
           id: 'resume',
@@ -198,7 +237,15 @@ export function PortfolioTopBar({
   onCopyEmail,
 }) {
   const [contactOpen, setContactOpen] = useState(false);
+  const [bugOpen, setBugOpen] = useState(false);
+  const [infoOpen, setInfoOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+
+  const closePanels = () => {
+    setContactOpen(false);
+    setBugOpen(false);
+    setInfoOpen(false);
+  };
   const contactRootRef = useRef(null);
   const menuRootRef = useRef(null);
 
@@ -296,6 +343,36 @@ export function PortfolioTopBar({
                   </Link>
                 );
               })}
+              <button
+                type="button"
+                role="menuitem"
+                className="portfolio-menu-item flex w-full items-center gap-2 rounded-xl px-2 py-2 text-sm text-[#6B5C45]"
+                onClick={() => {
+                  setMenuOpen(false);
+                  closePanels();
+                  setBugOpen(true);
+                }}
+              >
+                <span className="flex h-6 w-6 items-center justify-center rounded-[5px] border border-[#3B2F1A] bg-white text-[#3B2F1A]">
+                  <BugIcon className="h-3.5 w-3.5" />
+                </span>
+                <span className="font-medium">Report a bug</span>
+              </button>
+              <button
+                type="button"
+                role="menuitem"
+                className="portfolio-menu-item flex w-full items-center gap-2 rounded-xl px-2 py-2 text-sm text-[#6B5C45]"
+                onClick={() => {
+                  setMenuOpen(false);
+                  closePanels();
+                  setInfoOpen(true);
+                }}
+              >
+                <span className="flex h-6 w-6 items-center justify-center rounded-[5px] border border-[#3B2F1A] bg-white text-[#3B2F1A]">
+                  <InfoIcon className="h-3.5 w-3.5" />
+                </span>
+                <span className="font-medium">Info</span>
+              </button>
             </div>
           ) : null}
         </div>
@@ -331,27 +408,60 @@ export function PortfolioTopBar({
           })}
         </div>
 
-        <div className="relative hidden sm:block" ref={contactRootRef}>
+        <div className="hidden items-center gap-3 sm:flex">
+          <div className="relative flex h-9 items-center" ref={contactRootRef}>
+            <button
+              type="button"
+              onClick={() => {
+                const next = !contactOpen;
+                closePanels();
+                setContactOpen(next);
+              }}
+              aria-expanded={contactOpen}
+              aria-haspopup="dialog"
+              className="portfolio-chrome-btn inline-flex h-9 items-center gap-2 !rounded-none !border-0 !bg-transparent !px-0 !py-0 text-sm !font-medium !leading-none !text-[#3B2F1A] transition hover:opacity-70"
+            >
+              <MailIcon className="h-4 w-4" />
+              <span>Contact</span>
+            </button>
+            <PortfolioContactMenu
+              portfolio={portfolio}
+              open={contactOpen}
+              onClose={() => setContactOpen(false)}
+              onCopyEmail={onCopyEmail}
+              copied={copied}
+              rootRef={contactRootRef}
+            />
+          </div>
           <button
             type="button"
-            onClick={() => setContactOpen((open) => !open)}
-            aria-expanded={contactOpen}
-            aria-haspopup="dialog"
-            className="portfolio-chrome-btn inline-flex items-center gap-2 !rounded-none !border-0 !bg-transparent !px-0 !py-0 text-sm !font-medium !text-[#3B2F1A] transition hover:opacity-70"
+            aria-label="Report a bug"
+            onClick={() => {
+              const next = !bugOpen;
+              closePanels();
+              setBugOpen(next);
+            }}
+            className="portfolio-ghost-btn inline-flex h-9 w-9 items-center justify-center"
           >
-            <MailIcon className="h-4 w-4" />
-            <span>Contact</span>
+            <BugIcon className="h-4 w-4" />
           </button>
-          <PortfolioContactMenu
-            portfolio={portfolio}
-            open={contactOpen}
-            onClose={() => setContactOpen(false)}
-            onCopyEmail={onCopyEmail}
-            copied={copied}
-            rootRef={contactRootRef}
-          />
+          <button
+            type="button"
+            aria-label="Info"
+            onClick={() => {
+              const next = !infoOpen;
+              closePanels();
+              setInfoOpen(next);
+            }}
+            aria-expanded={infoOpen}
+            className="portfolio-ghost-btn inline-flex h-9 w-9 items-center justify-center"
+          >
+            <InfoIcon className="h-4 w-4" />
+          </button>
         </div>
       </div>
+      <PortfolioInfoPanel open={infoOpen} onClose={() => setInfoOpen(false)} />
+      <PortfolioBugPanel open={bugOpen} onClose={() => setBugOpen(false)} />
     </nav>
   );
 }

@@ -4,6 +4,9 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>For You algorithm</title>
+<script>
+if (/[?&]embed=1(?:&|$)/.test(location.search)) document.documentElement.classList.add('embed');
+</script>
 <style>
   :root {
     --ink: #3d2b12;
@@ -17,6 +20,8 @@
   }
   * { box-sizing: border-box; }
   html, body { margin: 0; height: 100%; }
+  html.embed body { background: var(--paper); }
+  html.embed .studio { border: none; }
   body {
     font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
     color: var(--ink);
@@ -336,7 +341,10 @@ function renderPane() {
     return;
   }
   if (state.section === "taste_down") {
-    pane.innerHTML = `<h2>Less like this</h2><p class="desc">${COPY.taste_down}</p>${signalEditor("taste_down")}
+    var lessNote = (location.hash || "").replace("#", "") === "less"
+      ? `<p class="hint">In testing, turning a signal off could empty the feed. This sample does not.</p>`
+      : "";
+    pane.innerHTML = `<h2>Less like this</h2><p class="desc">${COPY.taste_down}</p>${lessNote}${signalEditor("taste_down")}
       ${state.less.map((name) => `<div class="row"><span>${name}</span><button class="btn ghost" type="button" data-remove="less" data-name="${name}">Clear</button></div>`).join("")}`;
     return;
   }
@@ -353,10 +361,32 @@ function signalEditor(id) {
   </div>`;
 }
 
+function sceneSection() {
+  var hash = (location.hash || "").replace("#", "");
+  if (hash === "topics") return "library_topics";
+  if (hash === "less") return "taste_down";
+  if (hash === "overview") return "overview";
+  return "";
+}
+
+var appliedScene = null;
+function applyScene() {
+  var hash = (location.hash || "").replace("#", "");
+  if (appliedScene === hash) return;
+  appliedScene = hash;
+  var section = sceneSection();
+  if (!section) return;
+  state.section = section;
+  state.editing = null;
+}
+
 function render() {
+  applyScene();
   renderNav();
   renderPane();
 }
+
+window.addEventListener("hashchange", render);
 
 document.body.addEventListener("click", (event) => {
   const section = event.target.closest("[data-section]");
@@ -443,6 +473,9 @@ const tourChips = ["Romance", "Biography", "Science", "Music", "History"];
 document.getElementById("tour-chips").innerHTML = [...tourChips, ...tourChips]
   .map((name) => `<span class="chip">${name}</span>`).join("");
 document.getElementById("tour-chart").innerHTML = `<div class="bars">${barsHtml(null)}</div>`;
+if (document.documentElement.classList.contains("embed")) {
+  document.getElementById("tour").hidden = true;
+}
 render();
 </script>
 </body>

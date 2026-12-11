@@ -50,7 +50,11 @@ const MODES = {
 /** One readable phone surface at a time. Order is the product story. */
 const PHONE_SURFACES = ['analytics-a', 'clubs-a', 'monetization-a', 'discovery-a'];
 
-const LIQUID = { type: 'spring', stiffness: 180, damping: 16, mass: 0.85 };
+/** Short ease. A spring here overshoots and the wall flips between two slots. */
+const SLOT = { type: 'tween', duration: 0.22, ease: [0.22, 1, 0.36, 1] };
+
+/** Inner portion of a cell that may start or change a preview. Edges keep the current target. */
+const CELL_EDGE = 0.22;
 
 /** FM 7 has no MotionValue.jump - stop any animation and set immediately. */
 function jumpTo(motionVal, value) {
@@ -115,20 +119,6 @@ function cellOrigin(place, metrics) {
   };
 }
 
-/** Keep a translated tile box inside the wall. */
-function clampDelta(from, deltaX, deltaY, metrics, span) {
-  const width = span * metrics.cellW + Math.max(0, span - 1) * metrics.gap;
-  const height = metrics.cellH;
-  const left = from.x + deltaX;
-  const top = from.y + deltaY;
-  const clampedLeft = Math.max(0, Math.min(metrics.rect.width - width, left));
-  const clampedTop = Math.max(0, Math.min(metrics.rect.height - height, top));
-  return {
-    x: clampedLeft - from.x,
-    y: clampedTop - from.y,
-  };
-}
-
 function findTileAt(order, places, col, row) {
   for (const id of order) {
     const place = places.get(id);
@@ -175,22 +165,19 @@ function HeroTile({
     <motion.div
       className="[will-change:transform]"
       data-span={placement.span || 1}
-      layout={reduceMotion ? false : 'position'}
-      layoutDependency={placement.layoutKey}
       style={{
         gridColumn: placement.gridColumn,
         gridRow: placement.gridRow,
         x: previewX,
         y: previewY,
         zIndex: isDragging ? 30 : isHovered ? 20 : 1,
+        boxShadow: isDragging ? '0 18px 40px rgba(59,47,26,0.18)' : '0 0 0 rgba(59,47,26,0)',
       }}
-      initial={reduceMotion ? false : { opacity: 0, scale: 0.9, y: 12 }}
-      animate={{ opacity: 1, scale: 1, y: 0 }}
+      initial={reduceMotion ? false : { opacity: 0, scale: 0.96 }}
+      animate={{ opacity: 1, scale: isDragging ? 1.03 : 1 }}
       transition={{
-        layout: LIQUID,
         opacity: { duration: 0.28, ease: [0.22, 1, 0.36, 1] },
-        scale: LIQUID,
-        y: LIQUID,
+        scale: { duration: 0.28, ease: [0.22, 1, 0.36, 1] },
       }}
     >
       {/* Glow shell - no overflow so phoenix drop-shadow can bloom */}
@@ -214,9 +201,9 @@ function HeroTile({
           dragElastic={0}
           dragMomentum={false}
           dragConstraints={dragConstraintsRef}
-          dragTransition={{ bounceStiffness: 220, bounceDamping: 14 }}
-          whileHover={reduceMotion || isDragging ? undefined : { scale: 1.04 }}
-          whileTap={dragEnabled ? { scale: 1.02 } : undefined}
+          dragTransition={{ bounceStiffness: 400, bounceDamping: 40 }}
+          whileHover={undefined}
+          whileTap={undefined}
           whileDrag={{ cursor: 'grabbing', zIndex: 30 }}
           onHoverStart={onHoverStart}
           onHoverEnd={onHoverEnd}
@@ -307,7 +294,7 @@ function PhoneShowcase() {
 /**
  * Home UI wall. Desktop is a wide two-row bento under the headline.
  * Tablet keeps a fixed 3×2 on the right. Phones show one full product surface.
- * Drag reorders the tiles that are on screen.
+ * Tiles stay in place. Drag is off for this build.
  */
 export default function HeroUiPlayground() {
   const reduce = useReducedMotion();
@@ -317,17 +304,17 @@ export default function HeroUiPlayground() {
   const visibleOrderRef = useRef(INITIAL_ORDER);
   const visibleSetRef = useRef(new Set(TILE_PRIORITY));
   const pendingSwapRef = useRef(null);
-  const hoverTargetRef = useRef(-1);
+  const dropKeyRef = useRef('');
+  const flipRef = useRef(null);
   const draggingIdRef = useRef(null);
   const dragIndexRef = useRef(-1);
-  const settleRef = useRef(null);
 
   const [order, setOrder] = useState(INITIAL_ORDER);
   const [mode, setMode] = useState('wide');
   const [square, setSquare] = useState(null);
-  const [canDrag, setCanDrag] = useState(false);
   const [hoveredId, setHoveredId] = useState(null);
   const [draggingId, setDraggingId] = useState(null);
+  const [dropMark, setDropMark] = useState(null);
   const [tooltip, setTooltip] = useState(null);
 
   // Stable motion values - preview (neighbors) + drag (each tile), owned by parent
@@ -398,7 +385,7 @@ export default function HeroUiPlayground() {
   const gap = wide ? 16 : (square?.gap || 12);
   const cell = square?.cell || 160;
   const dense = !wide && cell < 150;
-  const dragEnabled = Boolean(canDrag && !reduce);
+  const dragEnabled = false;
 
   const visibleSet = useMemo(
     () => new Set(TILE_PRIORITY.slice(0, count)),
@@ -415,6 +402,21 @@ export default function HeroUiPlayground() {
     () => packOrder(visibleOrder, cols, rows, wide),
     [visibleOrder, cols, rows, wide],
   );
+
+  useLayoutEffect(() => {
+    for (const tile of HERO_TILES) {
+      const mv = motionBag[tile.id];
+      if (!mv) continue;
+      jumpTo(mv.previewX, 0);
+      jumpTo(mv.previewY, 0);
+      jumpTo(mv.dragX, 0);
+      jumpTo(mv.dragY, 0);
+    }
+    pendingSwapRef.current = null;
+    dropKeyRef.current = '';
+    flipRef.current = null;
+    setDropMark(null);
+  }, [mode, motionBag]);
 
   useLayoutEffect(() => {
     if (typeof window === 'undefined') return undefined;
@@ -459,34 +461,19 @@ export default function HeroUiPlayground() {
     return () => ro.disconnect();
   }, [wide, cols, rows]);
 
-  useEffect(() => {
-    if (typeof window === 'undefined') return undefined;
-    const fine = window.matchMedia('(hover: hover) and (pointer: fine)');
-    const sync = () => setCanDrag(fine.matches);
-    sync();
-    fine.addEventListener?.('change', sync);
-    return () => fine.removeEventListener?.('change', sync);
-  }, []);
-
   const registerEl = useCallback((id, node) => {
     if (node) elRefs.current[id] = node;
     else delete elRefs.current[id];
   }, []);
 
-  const clearPreviews = useCallback(
-    (exceptId) => {
-      for (const tile of HERO_TILES) {
-        if (tile.id === exceptId) continue;
-        animate(motionBag[tile.id].previewX, 0, LIQUID);
-        animate(motionBag[tile.id].previewY, 0, LIQUID);
-      }
-      pendingSwapRef.current = null;
-      hoverTargetRef.current = -1;
-    },
-    [motionBag],
-  );
+  const clearDrop = useCallback(() => {
+    pendingSwapRef.current = null;
+    if (!dropKeyRef.current) return;
+    dropKeyRef.current = '';
+    setDropMark(null);
+  }, []);
 
-  const previewSwap = useCallback(
+  const trackDrop = useCallback(
     (dragIndex, clientX, clientY) => {
       const wall = wallRef.current;
       if (!wall) return;
@@ -499,136 +486,111 @@ export default function HeroUiPlayground() {
         localX > metrics.rect.width ||
         localY > metrics.rect.height
       ) {
-        if (hoverTargetRef.current !== -1) clearPreviews();
+        clearDrop();
         return;
       }
 
-      const col = Math.max(
-        0,
-        Math.min(cols - 1, Math.floor(localX / (metrics.cellW + metrics.gap))),
-      );
-      const row = Math.max(
-        0,
-        Math.min(
-          rows - 1,
-          Math.floor((localY + metrics.gap / 2) / (metrics.cellH + metrics.gap)),
-        ),
-      );
+      const pitchX = metrics.cellW + metrics.gap;
+      const pitchY = metrics.cellH + metrics.gap;
+      const col = Math.max(0, Math.min(cols - 1, Math.floor(localX / pitchX)));
+      const row = Math.max(0, Math.min(rows - 1, Math.floor(localY / pitchY)));
+      const intoX = pitchX > 0 ? (localX - col * pitchX) / metrics.cellW : 0;
+      const intoY = pitchY > 0 ? (localY - row * pitchY) / metrics.cellH : 0;
+      const inInner =
+        intoX >= CELL_EDGE &&
+        intoX <= 1 - CELL_EDGE &&
+        intoY >= CELL_EDGE &&
+        intoY <= 1 - CELL_EDGE;
+      if (!inInner) return;
 
       const currentOrder = visibleOrderRef.current;
       const currentPlaces = packOrder(currentOrder, cols, rows, wide);
       const dragId = currentOrder[dragIndex];
       const overId = findTileAt(currentOrder, currentPlaces, col, row);
       if (!overId || overId === dragId) {
-        if (hoverTargetRef.current !== -1) clearPreviews(dragId);
+        clearDrop();
         return;
       }
 
       const overIndex = currentOrder.indexOf(overId);
-      if (overIndex === hoverTargetRef.current) return;
-
       const next = [...currentOrder];
       const [moved] = next.splice(dragIndex, 1);
       next.splice(overIndex, 0, moved);
       const nextPlaces = packOrder(next, cols, rows, wide);
-      // Reject anything that doesn't fully place every tile in the wall.
       if (nextPlaces.size !== next.length) {
-        clearPreviews(dragId);
+        clearDrop();
         return;
       }
 
-      hoverTargetRef.current = overIndex;
-      pendingSwapRef.current = { target: overIndex, next, dragId };
-
-      for (const id of currentOrder) {
-        if (id === dragId) continue;
-        const fromPlace = currentPlaces.get(id);
-        const toPlace = nextPlaces.get(id);
-        if (!fromPlace || !toPlace) continue;
-        const from = cellOrigin(fromPlace, metrics);
-        const to = cellOrigin(toPlace, metrics);
-        const delta = clampDelta(from, to.x - from.x, to.y - from.y, metrics, toPlace.span || 1);
-        animate(motionBag[id].previewX, delta.x, LIQUID);
-        animate(motionBag[id].previewY, delta.y, LIQUID);
-      }
+      pendingSwapRef.current = { next, dragId };
+      const place = currentPlaces.get(overId);
+      const origin = cellOrigin(place, metrics);
+      const span = place.span || 1;
+      const key = `${overId}:${Math.round(origin.x)}:${Math.round(origin.y)}`;
+      if (dropKeyRef.current === key) return;
+      dropKeyRef.current = key;
+      setDropMark({
+        x: origin.x,
+        y: origin.y,
+        w: span * metrics.cellW + Math.max(0, span - 1) * metrics.gap,
+        h: metrics.cellH,
+      });
     },
-    [clearPreviews, cols, motionBag, rows, wide],
+    [clearDrop, cols, rows, wide],
   );
 
   const commitSwap = useCallback(() => {
     const pending = pendingSwapRef.current;
     pendingSwapRef.current = null;
-    hoverTargetRef.current = -1;
+    dropKeyRef.current = '';
+    setDropMark(null);
 
     if (!pending) {
-      // No rearrange - spring every tile back inside its cell.
       for (const tile of HERO_TILES) {
-        animate(motionBag[tile.id].previewX, 0, LIQUID);
-        animate(motionBag[tile.id].previewY, 0, LIQUID);
-        animate(motionBag[tile.id].dragX, 0, LIQUID);
-        animate(motionBag[tile.id].dragY, 0, LIQUID);
+        animate(motionBag[tile.id].dragX, 0, SLOT);
+        animate(motionBag[tile.id].dragY, 0, SLOT);
       }
       return;
     }
 
-    const wall = wallRef.current;
-    const currentOrder = visibleOrderRef.current;
-    const dragId = pending.dragId;
-    if (!wall || !dragId) {
-      setOrder((full) => mergeVisibleOrder(full, visibleSetRef.current, pending.next));
-      return;
+    const before = {};
+    for (const id of pending.next) {
+      const node = elRefs.current[id];
+      if (!node) continue;
+      const rect = node.getBoundingClientRect();
+      before[id] = { left: rect.left, top: rect.top };
     }
-
-    const metrics = measureWall(wall, cols, rows);
-    const fromPlaces = packOrder(currentOrder, cols, rows, wide);
-    const toPlaces = packOrder(pending.next, cols, rows, wide);
-    const from = fromPlaces.get(dragId);
-    const to = toPlaces.get(dragId);
-
-    // After CSS grid jumps the tile to its new cell, offset drag so it
-    // stays under the pointer, then spring home.
-    if (from && to) {
-      const rawX = (from.c - to.c) * (metrics.cellW + metrics.gap);
-      const rawY = (from.r - to.r) * (metrics.cellH + metrics.gap);
-      const span = from.span || 1;
-      const width = span * metrics.cellW + Math.max(0, span - 1) * metrics.gap;
-      const next = cellOrigin(to, metrics);
-      const dragNowX = motionBag[dragId].dragX.get() + rawX;
-      const dragNowY = motionBag[dragId].dragY.get() + rawY;
-      const left = next.x + dragNowX;
-      const top = next.y + dragNowY;
-      const clampedLeft = Math.max(0, Math.min(metrics.rect.width - width, left));
-      const clampedTop = Math.max(0, Math.min(metrics.rect.height - metrics.cellH, top));
-      settleRef.current = {
-        id: dragId,
-        dx: rawX + (clampedLeft - left),
-        dy: rawY + (clampedTop - top),
-      };
-    } else {
-      settleRef.current = { id: dragId, dx: 0, dy: 0 };
-    }
-
+    flipRef.current = before;
     setOrder((full) => mergeVisibleOrder(full, visibleSetRef.current, pending.next));
-  }, [cols, motionBag, rows, wide]);
+  }, [motionBag]);
 
-  // After order commits: zero neighbor previews, compensate dragged tile, settle.
+  // One ease after the order changes. Tiles stay still for the whole drag.
   useLayoutEffect(() => {
-    const settle = settleRef.current;
-    settleRef.current = null;
+    const before = flipRef.current;
+    flipRef.current = null;
+    if (!before) return;
 
     for (const tile of HERO_TILES) {
-      jumpTo(motionBag[tile.id].previewX, 0);
-      jumpTo(motionBag[tile.id].previewY, 0);
+      const mv = motionBag[tile.id];
+      jumpTo(mv.dragX, 0);
+      jumpTo(mv.dragY, 0);
+      jumpTo(mv.previewX, 0);
+      jumpTo(mv.previewY, 0);
     }
 
-    if (!settle) return;
-
-    const mv = motionBag[settle.id];
-    if (!mv) return;
-    jumpTo(mv.dragX, mv.dragX.get() + settle.dx);
-    jumpTo(mv.dragY, mv.dragY.get() + settle.dy);
-    animate(mv.dragX, 0, LIQUID);
-    animate(mv.dragY, 0, LIQUID);
+    for (const id of Object.keys(before)) {
+      const node = elRefs.current[id];
+      const mv = motionBag[id];
+      if (!node || !mv) continue;
+      const next = node.getBoundingClientRect();
+      const dx = before[id].left - next.left;
+      const dy = before[id].top - next.top;
+      if (Math.abs(dx) < 0.5 && Math.abs(dy) < 0.5) continue;
+      jumpTo(mv.previewX, dx);
+      jumpTo(mv.previewY, dy);
+      animate(mv.previewX, 0, SLOT);
+      animate(mv.previewY, 0, SLOT);
+    }
   }, [order, motionBag]);
 
   const onTooltipMove = useCallback((event) => {
@@ -667,7 +629,7 @@ export default function HeroUiPlayground() {
       className={`relative flex h-full min-h-0 w-full overflow-visible p-2 select-none ${slotAlign}`}
       aria-label="Interactive product UI tiles"
       onPointerMove={(event) => {
-        if (hoveredId && !draggingId && canDrag) onTooltipMove(event);
+        if (hoveredId && !draggingId && dragEnabled) onTooltipMove(event);
       }}
       onPointerLeave={() => {
         setHoveredId(null);
@@ -687,6 +649,17 @@ export default function HeroUiPlayground() {
           gridTemplateRows: `repeat(${rows}, minmax(0, 1fr))`,
         }}
       >
+        {dropMark ? (
+          <div
+            className="pointer-events-none absolute z-0 rounded-2xl border-2 border-[#8A6622]/40"
+            style={{
+              left: dropMark.x,
+              top: dropMark.y,
+              width: dropMark.w,
+              height: dropMark.h,
+            }}
+          />
+        ) : null}
         {HERO_TILES.map((tile) => {
           const id = tile.id;
           const place = places.get(id);
@@ -743,7 +716,7 @@ export default function HeroUiPlayground() {
                   : info.point.y;
                 const dragIndex = dragIndexRef.current;
                 if (dragIndex < 0) return;
-                previewSwap(dragIndex, clientX, clientY);
+                trackDrop(dragIndex, clientX, clientY);
               }}
               onDragEnd={() => {
                 commitSwap();
@@ -757,7 +730,7 @@ export default function HeroUiPlayground() {
         })}
       </div>
 
-      {tooltip && hoveredId && !draggingId && canDrag && !reduce ? (
+      {tooltip && hoveredId && !draggingId && dragEnabled && !reduce ? (
         <div
           className="pointer-events-none absolute z-40 rounded-full border border-[#3B2F1A]/15 bg-white/95 px-2.5 py-1 text-[11px] font-medium tracking-wide text-[#3B2F1A] shadow-sm"
           style={{ left: tooltip.x, top: tooltip.y }}

@@ -27,15 +27,9 @@ module.exports = {
     alt: 'Adam Kershner writing in a notebook on a red couch',
   },
   overviewLead:
-    'Most people who upload to a creator platform never get from zero to a first dollar or a real audience. Kahana already has 6,687 users and paid subscribers, and creators have already kept $30,783 from hub sales after our 5% fee. That money came in before these analytics and affiliate tools existed.\n\nThe new suite is being built so the people who are already earning can see what is working and grow it, and so the much larger group who have not earned yet can follow the same path. We designed it around four plain questions a creator can ask.',
-  overviewQuestions: [
-    'Is anyone engaging with this?',
-    'Is it earning?',
-    'What should I charge?',
-    'What do I do next?',
-  ],
+    'A creator can put the work in the world and still have no idea if anyone is with them. This studio is how they see who is engaging, whether it is earning, what to charge, and what to do next, in ordinary language. It is for the people already earning, and for the much larger group who have not earned yet.',
   challenge:
-    'Marketplace creators stall when analytics assume they already know what to chart. Creating and uploading content is not the same as earning from it.',
+    'Marketplace creators stall when analytics assume they already know what to chart. Creating and uploading content is not the same as earning from it. The studio asks four questions in plain language: is anyone engaging, is it earning, what should I charge, and what do I do next.',
   challengeChart: 'threshold',
   toc: [
     { id: 'overview', label: 'Overview' },
@@ -76,7 +70,7 @@ module.exports = {
   usersIntro:
     'Two creator modes show up again and again: people still finding signal, and people who already have signal and need cleaner next moves.',
   chartNote:
-    'We started by listening. Surveys, NPS, in-person interviews, social listening, and the messages that come in through support kept returning to the same stuck moment: the work is in the world, and the creator still cannot tell if anyone is engaging with it, if it is earning, what to charge, or what to do next.\n\nWe clustered what we heard into the columns on the board, in the words that kept showing up. Views and earnings became their own charts, a public price range covers creators who have never sold, affiliates let other people carry the work, and an AI Agent sits on the same screen for the follow-up in ordinary language. Those surfaces are in Key experiences. The period charts are Highcharts on React.',
+    'The two kinds of creators above kept describing the same stuck moment, so we clustered what we heard into the columns on this board: views, earnings, a public price range for people who have never sold, affiliates who can carry the work, and an AI Agent for the follow-up in ordinary language. Each column is a question they asked, and the next section is where those questions become something you can try.',
   impactStats: [
     { value: '6,687', label: 'Users and paid subscribers already on Kahana', icon: 'confirm', growing: true },
     { value: '$30.8k', label: 'Earned by creators before leveraging the new tools below', icon: 'confirm', growing: true },

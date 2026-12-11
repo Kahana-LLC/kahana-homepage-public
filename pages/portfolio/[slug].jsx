@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { AnimatePresence, LayoutGroup, motion, useReducedMotion } from 'framer-motion';
@@ -120,13 +120,13 @@ function PlayGalleryCarousel({ photos, intro }) {
       };
 
   return (
-    <div className="flex h-full min-h-0 w-full flex-col gap-3 sm:flex-row sm:items-stretch sm:gap-8">
+    <div className="flex h-full min-h-0 w-full flex-col gap-3 sm:flex-row sm:items-stretch sm:gap-8 lg:items-center">
       <div className="flex w-full shrink-0 flex-col justify-center sm:w-[clamp(8.5rem,28%,20rem)]">
         <h2
-          id="play-heading"
+          id="photos-heading"
           className="font-bricolage text-2xl font-semibold tracking-tight text-[#3B2F1A] sm:text-3xl"
         >
-          Play
+          Photos
         </h2>
         {intro ? (
           <p className="mt-2 text-sm leading-snug text-[#6B5C45] sm:mt-3 sm:text-base sm:leading-relaxed">
@@ -161,10 +161,10 @@ function PlayGalleryCarousel({ photos, intro }) {
         <motion.div
           ref={stripRef}
           layout
-          className="flex h-full min-h-0 min-w-0 flex-1 items-stretch self-stretch overflow-hidden"
+          className="flex h-full min-h-0 min-w-0 flex-1 items-stretch self-stretch overflow-hidden lg:h-1/2 lg:max-h-[50%] lg:self-center"
           style={{ gap: PLAY_GAP_PX }}
           role="list"
-          aria-label="Play photos"
+          aria-label="Photos"
         >
           <AnimatePresence initial={false} mode="popLayout">
             {windowIndices.map((photoIndex) => {
@@ -211,7 +211,9 @@ function PlayGalleryCarousel({ photos, intro }) {
                     fill
                     className="object-cover object-center transition duration-500 group-hover:scale-[1.03]"
                     sizes={
-                      isActive ? '(max-width: 640px) 55vw, 40vw' : '(max-width: 640px) 20vw, 12vw'
+                      isActive
+                        ? '(max-width: 640px) 55vw, (min-width: 1024px) 50vw, 40vw'
+                        : '(max-width: 640px) 20vw, 12vw'
                     }
                     priority={isActive}
                     onLoadingComplete={(img) => rememberAspect(photoIndex, img)}
@@ -511,6 +513,10 @@ function scrollToId(id) {
 
 export default function PortfolioPage({ slug }) {
   const portfolio = getPortfolio(slug);
+  const caseStudies = useMemo(
+    () => (portfolio?.caseStudies || []).filter((study) => !study.hidden),
+    [portfolio],
+  );
   const [activeSection, setActiveSection] = useState('home');
   const [clock, setClock] = useState('');
   const [copied, setCopied] = useState(false);
@@ -580,7 +586,7 @@ export default function PortfolioPage({ slug }) {
   }, []);
 
   useEffect(() => {
-    const sectionIds = ['home', 'work', 'writings', 'play', 'about', 'contact'];
+    const sectionIds = ['home', 'work', 'music', 'writings', 'photos', 'about', 'contact'];
     const nodes = sectionIds
       .map((id) => document.getElementById(id))
       .filter(Boolean);
@@ -623,7 +629,7 @@ export default function PortfolioPage({ slug }) {
   }, [slug, snapEpoch]);
 
   useEffect(() => {
-    const studies = portfolio?.caseStudies || [];
+    const studies = caseStudies;
     if (!studies.length) return undefined;
 
     const panels = studies
@@ -651,13 +657,13 @@ export default function PortfolioPage({ slug }) {
 
     panels.forEach((panel) => observer.observe(panel));
     return () => observer.disconnect();
-  }, [slug, portfolio, snapEpoch]);
+  }, [slug, caseStudies, snapEpoch]);
 
   useEffect(() => {
     if (typeof window === 'undefined') return undefined;
     const hash = window.location.hash.replace('#', '');
-    if (!hash || !portfolio?.caseStudies?.length) return undefined;
-    const index = portfolio.caseStudies.findIndex((study) => study.anchor === hash);
+    if (!hash || !caseStudies.length) return undefined;
+    const index = caseStudies.findIndex((study) => study.anchor === hash);
     if (index < 0) return undefined;
     const timer = window.setTimeout(() => {
       const panel = document.getElementById(hash);
@@ -666,7 +672,7 @@ export default function PortfolioPage({ slug }) {
       setActiveSection('work');
     }, 80);
     return () => window.clearTimeout(timer);
-  }, [slug, portfolio]);
+  }, [slug, caseStudies]);
 
   if (!portfolio) return null;
 
@@ -711,9 +717,7 @@ export default function PortfolioPage({ slug }) {
           <section className="mx-auto flex min-h-0 w-full max-w-[1440px] flex-1 flex-col gap-3 overflow-hidden px-4 py-3 sm:flex-row sm:items-center sm:gap-6 sm:overflow-visible sm:px-6 lg:flex-col lg:items-stretch lg:gap-6 lg:px-[84px] lg:py-6">
             <div className="flex min-h-0 w-full flex-col justify-center sm:w-[clamp(9rem,34%,22rem)] sm:shrink-0 lg:w-full lg:max-w-[46rem]">
               <h1 className="shrink-0 font-bricolage text-xl font-medium leading-tight tracking-tight text-[#3B2F1A] sm:text-[clamp(1.35rem,2.2vw,2.5rem)] sm:leading-[1.2] md:text-[2.15rem] lg:text-[2.5rem]">
-                {portfolio.headlineLead}
-                <span className="font-bold">{portfolio.headlineName}</span>
-                {portfolio.headlineTail}
+                {portfolio.headlineLead}<span className="font-bold">{portfolio.headlineName}</span>{portfolio.headlineTail}
               </h1>
               {portfolio.subhead ? (
                 <p className="mt-2 line-clamp-2 shrink-0 text-sm leading-snug text-[#7A6B55] sm:mt-4 sm:line-clamp-4 sm:text-[clamp(0.95rem,1.6vw,1.35rem)] md:mt-5 md:text-[1.25rem] lg:line-clamp-none lg:text-[1.65rem]">
@@ -758,7 +762,7 @@ export default function PortfolioPage({ slug }) {
             Work
           </h2>
 
-          {portfolio.caseStudies.map((study) => (
+          {caseStudies.map((study) => (
             <article
               key={study.href}
               id={study.anchor}
@@ -859,11 +863,11 @@ export default function PortfolioPage({ slug }) {
           ))}
 
           <WorkScrollIndicator
-            count={portfolio.caseStudies.length}
+            count={caseStudies.length}
             activeIndex={activeStudyIndex}
             visible={workSnapVisible}
             onSelect={(index) => {
-              const study = portfolio.caseStudies[index];
+              const study = caseStudies[index];
               if (!study?.anchor) return;
               document.getElementById(study.anchor)?.scrollIntoView({
                 behavior: 'smooth',
@@ -874,9 +878,9 @@ export default function PortfolioPage({ slug }) {
             onNext={() => {
               const next = Math.min(
                 activeStudyIndex + 1,
-                portfolio.caseStudies.length - 1,
+                caseStudies.length - 1,
               );
-              const study = portfolio.caseStudies[next];
+              const study = caseStudies[next];
               if (!study?.anchor) return;
               document.getElementById(study.anchor)?.scrollIntoView({
                 behavior: 'smooth',
@@ -886,6 +890,55 @@ export default function PortfolioPage({ slug }) {
             }}
           />
         </section>
+
+        {portfolio.picks ? (
+          <section
+            id="music"
+            className="portfolio-snap-panel-fit scroll-mt-24 min-h-0 px-4 pb-6 pt-[calc(var(--portfolio-nav-h,4.75rem)+0.75rem)] sm:px-6 lg:px-[84px] lg:pb-8"
+            aria-labelledby="music-heading"
+          >
+            <div className="mx-auto flex w-full max-w-[720px] flex-col">
+              <h2
+                id="music-heading"
+                className="font-bricolage text-2xl font-semibold tracking-tight text-[#3B2F1A] sm:text-3xl"
+              >
+                {portfolio.picks.title}
+              </h2>
+              <p className="mt-2 text-sm leading-relaxed text-[#6B5C45] sm:text-base">
+                {portfolio.picks.blurb}
+              </p>
+              <div className="mt-5 overflow-hidden rounded-[1.75rem] border border-[#E8DFC6] bg-white shadow-[0_18px_50px_rgba(59,47,26,0.08)]">
+                <iframe
+                  title={portfolio.picks.iframeTitle}
+                  width="100%"
+                  height="450"
+                  scrolling="no"
+                  frameBorder="0"
+                  allow="autoplay; encrypted-media"
+                  src={portfolio.picks.playerSrc}
+                  className="block w-full"
+                />
+              </div>
+              {portfolio.picks.credits?.length ? (
+                <p className="mt-3 text-xs text-[#8A7560]">
+                  {portfolio.picks.credits.map((credit, index) => (
+                    <span key={credit.href}>
+                      {index > 0 ? ' · ' : null}
+                      <a
+                        href={credit.href}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="portfolio-text-link"
+                      >
+                        {credit.label}
+                      </a>
+                    </span>
+                  ))}
+                </p>
+              ) : null}
+            </div>
+          </section>
+        ) : null}
 
         {portfolio.writings ? (
           <section
@@ -936,9 +989,9 @@ export default function PortfolioPage({ slug }) {
         ) : null}
 
         <section
-          id="play"
+          id="photos"
           className="portfolio-snap-panel-fit scroll-mt-24 min-h-0 px-4 pb-4 pt-[calc(var(--portfolio-nav-h,4.75rem)+0.75rem)] sm:px-6 lg:px-[84px] lg:pb-6"
-          aria-labelledby="play-heading"
+          aria-labelledby="photos-heading"
         >
           <div className="mx-auto flex h-full min-h-0 w-full max-w-[1440px] flex-1">
             <PlayGalleryCarousel photos={portfolio.playGallery} intro={portfolio.playIntro} />
@@ -1058,7 +1111,18 @@ export default function PortfolioPage({ slug }) {
                           </div>
                         ) : null}
                         <div className="min-w-0 flex-1">
-                          <p className="text-sm font-semibold text-[#3B2F1A]">{item.name}</p>
+                          {item.href ? (
+                            <a
+                              href={item.href}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="portfolio-text-link portfolio-name-link text-sm font-semibold text-[#3B2F1A]"
+                            >
+                              {item.name}
+                            </a>
+                          ) : (
+                            <p className="text-sm font-semibold text-[#3B2F1A]">{item.name}</p>
+                          )}
                           <p className="text-xs text-[#6B5C45]">{item.role}</p>
                           <div className="relative mt-1.5 rounded-2xl rounded-tl-md bg-white px-3 py-2 text-xs leading-snug text-[#3B2F1A] shadow-[0_8px_24px_rgba(59,47,26,0.06)] sm:px-3.5 sm:py-2.5 sm:text-[0.8125rem]">
                             <span

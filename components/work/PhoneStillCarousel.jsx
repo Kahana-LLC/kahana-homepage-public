@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
 import { ChevronLeftIcon, ChevronRightIcon } from '@heroicons/react/24/outline';
-import { PrototypeDrawer, withoutChat } from './DemoStage';
+import { PrototypeDrawer, withChat, withoutChat } from './DemoStage';
 
 export function PeekStrip({ label, children }) {
   const scroller = useRef(null);
@@ -54,29 +54,29 @@ export default function PhoneStillCarousel({ slides = [] }) {
         {pages.map((slide) => (
           <article key={`${slide.src}-${slide.title}`} data-slide className="w-[88%] shrink-0 snap-start">
             <div className="rounded-2xl bg-[#EFE8D8] p-3">
-              <div className="mx-auto h-[26rem] w-full max-w-[16rem] overflow-hidden rounded-[1.25rem] border border-white bg-white">
+              <div className="relative mx-auto h-[26rem] w-full max-w-[16rem] overflow-hidden rounded-[1.25rem] border border-white bg-white">
                 <iframe
                   title={slide.title}
                   src={withoutChat(slide.src)}
                   tabIndex={-1}
                   className="pointer-events-none h-[1400px] w-full border-0 bg-[#F7F3EA]"
                 />
+                <div className="absolute inset-0 flex items-center justify-center bg-[#F7F3EA]/55">
+                  <button
+                    type="button"
+                    className="portfolio-cta portfolio-pill-cta text-xs"
+                    onClick={() => setOpen(slide)}
+                  >
+                    Try it
+                  </button>
+                </div>
               </div>
             </div>
-            <div className="mt-3 flex items-start justify-between gap-3 px-1">
-              <div className="min-w-0">
-                <p className="font-bricolage text-sm font-semibold text-[#1A1814]">{slide.title}</p>
-                {slide.blurb ? (
-                  <p className="mt-1 line-clamp-2 text-xs leading-snug text-[#6B5C45]">{slide.blurb}</p>
-                ) : null}
-              </div>
-              <button
-                type="button"
-                className="portfolio-ghost-btn portfolio-ghost-label portfolio-pill-cta shrink-0 text-xs"
-                onClick={() => setOpen(slide)}
-              >
-                Try it
-              </button>
+            <div className="mt-3 px-1">
+              <p className="font-bricolage text-sm font-semibold text-[#1A1814]">{slide.title}</p>
+              {slide.blurb ? (
+                <p className="mt-1 line-clamp-2 text-xs leading-snug text-[#6B5C45]">{slide.blurb}</p>
+              ) : null}
             </div>
           </article>
         ))}
@@ -84,7 +84,7 @@ export default function PhoneStillCarousel({ slides = [] }) {
       <PrototypeDrawer
         open={Boolean(open)}
         title={open?.title}
-        src={open ? withoutChat(open.src) : ''}
+        src={open ? withChat(open.src) : ''}
         onClose={() => setOpen(null)}
       />
     </div>

@@ -110,6 +110,7 @@ function generateSiteMap() {
     ['/portfolio/adam-kershner', 'weekly', '0.7'],
     ['/work/reading-together', 'weekly', '0.7'],
     ['/work/creator-analytics', 'weekly', '0.7'],
+    ['/work/end-to-end-design-system', 'weekly', '0.7'],
     ['/work/selling-access', 'weekly', '0.7'],
     ['/work/recommendation-engine', 'weekly', '0.7'],
     ['/for/learners', 'weekly', '0.7'],
