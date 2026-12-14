@@ -42,7 +42,7 @@ export default function PrivacyPolicy() {
                 Privacy Policy
               </h1>
               <p className="text-xl sm:text-2xl text-gray-700 max-w-3xl mx-auto leading-relaxed">
-                Kahana Group Inc. ("we," "us," or "our") is committed to protecting your privacy and ensuring transparency about how we collect, use, and protect your information. This privacy policy ("Privacy Policy") explains our data practices in connection with the Kahana digital library, including our websites, the Kahana web app, and the Kahana apps for iOS and Android (the "Service"). Oasis Browser was an earlier Kahana product and is not part of this Service. By accessing or using the Service, you agree to the collection, use, disclosure, and procedures this Privacy Policy describes. Beyond the Privacy Policy, your use of our Services is also subject to our Terms of Service.
+                Kahana Group Inc. ("we," "us," or "our") is committed to protecting your privacy and ensuring transparency about how we collect, use, and protect your information. This privacy policy ("Privacy Policy") explains our data practices in connection with the Kahana digital library, including our websites, the Kahana web app, and the Kahana apps for iOS and Android (the "Service"). By accessing or using the Service, you agree to the collection, use, disclosure, and procedures this Privacy Policy describes. Beyond the Privacy Policy, your use of our Services is also subject to our Terms of Service.
               </p>
             </div>
           </div>
@@ -472,7 +472,7 @@ export default function PrivacyPolicy() {
               <div className="bg-[#EDE6D2] border-l-4 border-oasis-green-600 p-4 mb-6">
                 <p className="text-sm font-semibold text-[#3B2F1A] mb-2">December 13, 2026</p>
                 <ul className="list-disc list-inside text-gray-700 space-y-2 text-sm ml-4">
-                  <li><strong>Kahana library and mobile apps:</strong> The policy now covers the Kahana digital library, including the websites, the web app, and the iOS and Android apps. Oasis Browser is named as an earlier product that is not part of this Service. Added the account, reading, comment, and browser-purchase data the mobile apps handle. Advertising identifiers are not used in the apps. In-app account deletion is required before a mobile app is offered outside our developer team.</li>
+                  <li><strong>Kahana library and mobile apps:</strong> The policy now covers the Kahana digital library, including the websites, the web app, and the iOS and Android apps. Added the account, reading, comment, and browser-purchase data the mobile apps handle. Advertising identifiers are not used in the apps. In-app account deletion is required before a mobile app is offered outside our developer team.</li>
                 </ul>
               </div>
               <div className="bg-[#EDE6D2] border-l-4 border-oasis-green-600 p-4 mb-6">
