@@ -23,7 +23,7 @@ export default function PrivacyPolicy() {
     <>
       <SEO 
         title="Privacy Policy"
-        description="Kahana's privacy policy outlines how we protect and handle your data while using our enterprise browsing platform."
+        description="Kahana's privacy policy explains how we handle personal data in the Kahana library, on our websites, and in the iOS and Android apps."
         url="https://kahana.io/privacy-policy"
         type="website"
       />
@@ -42,7 +42,7 @@ export default function PrivacyPolicy() {
                 Privacy Policy
               </h1>
               <p className="text-xl sm:text-2xl text-gray-700 max-w-3xl mx-auto leading-relaxed">
-                Kahana Group Inc. ("we," "us," or "our") is committed to protecting your privacy and ensuring transparency about how we collect, use, and protect your information. This privacy policy ("Privacy Policy") explains our data practices in connection with your use of Oasis Browser and our Services (the "Service"). By accessing or using the Service, you agree to the collection, use, disclosure, and procedures this Privacy Policy describes. Beyond the Privacy Policy, your use of our Services is also subject to our Terms of Service.
+                Kahana Group Inc. ("we," "us," or "our") is committed to protecting your privacy and ensuring transparency about how we collect, use, and protect your information. This privacy policy ("Privacy Policy") explains our data practices in connection with the Kahana digital library, including our websites, the Kahana web app, and the Kahana apps for iOS and Android (the "Service"). Oasis Browser was an earlier Kahana product and is not part of this Service. By accessing or using the Service, you agree to the collection, use, disclosure, and procedures this Privacy Policy describes. Beyond the Privacy Policy, your use of our Services is also subject to our Terms of Service.
               </p>
             </div>
           </div>
@@ -79,6 +79,17 @@ export default function PrivacyPolicy() {
                 <li>Usage information. Information about your interactions with our Services is automatically received by us. This encompasses usage data, visit timestamps, feature interactions, and the pages or other content you view. Additionally, it may include larger chats and files that you upload, as well as the frequency and type of AI tasks performed.</li>
                 <li>Cookies and other tracking technologies. Information about your activities on our Services may be collected by us and our analytics providers through cookies or similar technologies. For detailed information about our use of cookies and tracking technologies, including how to manage your preferences, please see Section 1.4 below.</li>
               </ul>
+
+              <h3 className="text-2xl font-bold text-[#3B2F1A] mb-4 mt-8">Kahana apps for iOS and Android</h3>
+              <p className="text-gray-700 leading-relaxed mb-4">
+                When you use a Kahana mobile app, we collect the account information you submit when you sign up, such as your name and email address. We also collect the clubs you join, the books and files you open, your reading position, and the comments and reactions you post.
+              </p>
+              <p className="text-gray-700 leading-relaxed mb-4">
+                Purchases are completed in your browser with Stripe, not inside the app. We receive the result of that purchase so the app can open the book or hub you bought. We also receive device type, operating system, and IP address as needed to run the app and keep it secure.
+              </p>
+              <p className="text-gray-700 leading-relaxed mb-6">
+                The mobile apps do not use advertising identifiers. The cookie banner described below applies to our websites. If a later version of the app asks permission to send notifications, we store a device token only after you allow that. Before a Kahana mobile app is offered to anyone outside our developer team, that app will let you delete your account from inside the app. Until then, use the web deletion page described in Section 6.
+              </p>
 
               <h3 className="text-2xl font-bold text-[#3B2F1A] mb-4 mt-8">Cookies and Similar Technologies</h3>
               <p className="text-gray-700 leading-relaxed mb-4">
@@ -163,7 +174,7 @@ export default function PrivacyPolicy() {
 
               <h3 id="email-communications" className="text-2xl font-bold text-[#3B2F1A] mb-4 mt-8 scroll-mt-8">Email communications</h3>
               <p className="text-gray-700 leading-relaxed mb-4">
-                We may email you after you create an account. Optional emails help you onboard and learn about Oasis features; you can opt out of those at any time using the unsubscribe link in the email or by contacting us.
+                We may email you after you create an account. Optional emails help you onboard and learn about Kahana features; you can opt out of those at any time using the unsubscribe link in the email or by contacting us.
               </p>
               <p className="text-gray-700 leading-relaxed mb-6">
                 We also send required account emails when something specific happens to your account, including plan changes, security matters, and notices if your account has been inactive for six (6) months. For more detail, see Section 9 (Communications) of our{' '}
@@ -370,7 +381,7 @@ export default function PrivacyPolicy() {
                 <div>
                   <h3 className="text-xl font-bold text-[#3B2F1A] mb-2">Managing Your Account</h3>
                   <p className="text-gray-700 leading-relaxed">
-                    You may update your account information at any time by accessing your account settings. To permanently delete your Oasis account, submit a request through our{' '}
+                    You may update your account information at any time by accessing your account settings. To permanently delete your Kahana account from the web, submit a request through our{' '}
                     <Link href="/support" className="text-[#8A6622] no-underline hover:no-underline font-semibold">Delete my account</Link>{' '}
                     page, or <Link href="https://kahana.io/contact" className="text-[#8A6622] no-underline hover:no-underline font-semibold">contact us through our contact form</Link>.
                   </p>
@@ -459,6 +470,12 @@ export default function PrivacyPolicy() {
 
               <h3 className="text-2xl font-bold text-[#3B2F1A] mb-4 mt-8">Recent Updates</h3>
               <div className="bg-[#EDE6D2] border-l-4 border-oasis-green-600 p-4 mb-6">
+                <p className="text-sm font-semibold text-[#3B2F1A] mb-2">December 13, 2026</p>
+                <ul className="list-disc list-inside text-gray-700 space-y-2 text-sm ml-4">
+                  <li><strong>Kahana library and mobile apps:</strong> The policy now covers the Kahana digital library, including the websites, the web app, and the iOS and Android apps. Oasis Browser is named as an earlier product that is not part of this Service. Added the account, reading, comment, and browser-purchase data the mobile apps handle. Advertising identifiers are not used in the apps. In-app account deletion is required before a mobile app is offered outside our developer team.</li>
+                </ul>
+              </div>
+              <div className="bg-[#EDE6D2] border-l-4 border-oasis-green-600 p-4 mb-6">
                 <p className="text-sm font-semibold text-[#3B2F1A] mb-2">July 16, 2026</p>
                 <ul className="list-disc list-inside text-gray-700 space-y-2 text-sm ml-4">
                   <li><strong>Cookies &amp; analytics:</strong> Removed advertising cookies, Google Ads, and retargeting pixels. Documented analytics tools as Google Analytics, Mixpanel, and Firebase. Cookie Settings and Accept All no longer enable an advertising category.</li>
@@ -496,7 +513,7 @@ export default function PrivacyPolicy() {
                   If you are not satisfied with our response to your complaint, or if you believe that our processing of your Personal Data does not comply with applicable data protection laws, you have the right to lodge a complaint with your local data protection supervisory authority. However, we would appreciate the opportunity to address your concerns directly before you contact a supervisory authority, and we encourage you to reach out to us first so that we may attempt to resolve the matter.
                 </p>
                 <p className="mt-4">
-                  This Privacy Policy is effective as of July 14, 2026. Last updated: July 16, 2026.
+                  This Privacy Policy is effective as of July 14, 2026. Last updated: December 13, 2026.
                 </p>
               </div>
             </section>
