@@ -7,6 +7,17 @@
  */
 export const blogIndex = [
   {
+    title: "How to Monetize Your Knowledge Online with Kahana",
+    date: "2026-12-18T18:00:00.000Z",
+    authors: ["Zainab Mansoor Ali Siddique"],
+    category: ["Guides", "Creators", "Product"],
+    excerpt: "Start with a question people already ask. Turn your answer into a template, guide, or short lesson, then sell access in a Kahana hub.",
+    defaultImageQuery: "writer desk with a template, notes, and a warm lamp",
+    featuredImage: "/assets/blog/how-to-monetize-your-knowledge-online.png",
+    slug: "how-to-monetize-your-knowledge-online",
+    readingTime: 6,
+  },
+  {
     title: "Design process cycle: from new ticket to production in 72 hours",
     date: "2026-12-08T02:00:00.000Z",
     authors: ["Adam Kershner"],
