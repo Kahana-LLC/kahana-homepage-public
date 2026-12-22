@@ -117,6 +117,10 @@ const COMPANY_LINKS = [
 /** Testimonials / Press kit / Press releases hidden for now. */
 const RESOURCE_LINKS = [
   { href: '/blog', labelKey: 'footer.blog', icon: NewspaperIcon },
+  { href: '/blog/kdp-alternatives', label: 'KDP alternatives', icon: BookOpenIcon },
+  { href: '/blog/how-to-publish-a-book-for-free', label: 'Publish a book for free', icon: BookOpenIcon },
+  { href: '/blog/websites-like-wattpad', label: 'Sites like Wattpad', icon: BookOpenIcon },
+  { href: '/blog/tapas-shutting-down-where-to-move-your-story', label: 'Where to move a Tapas story', icon: BookOpenIcon },
   { href: '/help', labelKey: 'footer.help', icon: QuestionMarkCircleIcon },
   { href: '/faq', labelKey: 'footer.faq', icon: ChatBubbleLeftRightIcon },
   { href: '/use-cases', labelKey: 'footer.jobs', icon: BookmarkIcon },
