@@ -145,8 +145,8 @@ To earn from access, connect Stripe, turn on monetization, and set a one-time or
 
 | Plan | Price | Highlights |
 |------|-------|------------|
-| **Free** | $0 | Up to 3 hubs, 10 uploads per hub, custom profile URL, ~5 MB max file size, 5% hub sales fee |
-| **Growth** | $29.99/mo or $299.99/yr | Unlimited hubs and uploads, custom hub and community URLs, Hide Kahana branding, premium themes, live chat, 100 GB storage, up to 5 GB files, same 5% fee |
+| **Free** | $0 | Up to 3 hubs, 10 uploads per hub, custom profile URL, custom hub URL, ~5 MB max file size, 5% hub sales fee |
+| **Growth** | $29.99/mo or $299.99/yr | Unlimited hubs and uploads, custom community URLs, Hide Kahana branding, premium themes, live chat, 100 GB storage, up to 5 GB files, same 5% fee |
 | **Enterprise** | Custom | White-glove support, flexible limits, optional white-label / integrations |
 
 Open **Billing** in the app for current plan options.
@@ -343,7 +343,7 @@ There is no anonymous “I’m 18” unlock for adult hubs.
 
 ### When should I upgrade to Growth?
 
-Upgrade when you need a 4th hub, more than 10 file uploads in a hub, files over 5 MB, a custom hub or community URL, Hide Kahana branding, premium themes, or live chat. A custom profile URL is included on Free. The hub sales fee stays 5% on both plans. Hub seats are separate from Growth.
+Upgrade when you need a 4th hub, more than 10 file uploads in a hub, files over 5 MB, a custom community URL, Hide Kahana branding, premium themes, or live chat. Custom hub and profile URLs are included on Free. The hub sales fee stays 5% on both plans. Hub seats are separate from Growth.
 
 Compare plans in **Billing** in the app.
 

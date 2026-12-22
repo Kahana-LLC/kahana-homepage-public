@@ -112,7 +112,7 @@ export const FAQ_SECTIONS = [
         id: 'creator-cost',
         question: 'How much does Kahana cost for creators?',
         answer:
-          'Free is $0. You get up to 3 hubs, 10 file uploads per hub, files up to 5 MB, and a custom profile URL. You can still charge for access.\n\nGrowth is $29.99 a month or $299.99 a year. You get unlimited hubs and uploads, files up to 5 GB, 100 GB of storage, custom hub and community URLs, Hide Kahana branding, premium themes, and live chat.\n\nBoth plans include 1 free collaborator per hub. The owner does not use a seat. More people are $1 per seat each month, or $10 per seat for the year. Seats stay on that hub. Kahana keeps 5% of hub sales on both plans.\n\nWhen to upgrade: /help/when-to-upgrade. Full comparison: /pricing.',
+          'Free is $0. You get up to 3 hubs, 10 file uploads per hub, files up to 5 MB, a custom profile URL, and a custom hub URL. You can still charge for access.\n\nGrowth is $29.99 a month or $299.99 a year. You get unlimited hubs and uploads, files up to 5 GB, 100 GB of storage, custom community URLs, Hide Kahana branding, premium themes, and live chat.\n\nBoth plans include 1 free collaborator per hub. The owner does not use a seat. More people are $1 per seat each month, or $10 per seat for the year. Seats stay on that hub. Kahana keeps 5% of hub sales on both plans.\n\nWhen to upgrade: /help/when-to-upgrade. Full comparison: /pricing.',
       },
       {
         id: 'platform-fee',
@@ -352,7 +352,7 @@ export const FAQ_SECTIONS = [
         id: 'upgrade-growth',
         question: 'When should I upgrade to Growth?',
         answer:
-          'Upgrade when you need a 4th hub, more than 10 file uploads in a hub, files over 5 MB, a custom hub or community URL, Hide Kahana branding, premium themes, or live chat. A custom profile URL is included on Free. You can change it twice every 30 days.\n\nYou do not need Growth to list on Library, sell with Stripe, or add hub seats. The hub sales fee stays 5% on Free and Growth.\n\nHow-to: /help/when-to-upgrade. Compare plans on /pricing or Billing in the app.',
+          'Upgrade when you need a 4th hub, more than 10 file uploads in a hub, files over 5 MB, a custom community URL, Hide Kahana branding, premium themes, or live chat. Custom hub and profile URLs are included on Free. You can change a profile URL twice every 30 days.\n\nYou do not need Growth to list on Library, sell with Stripe, or add hub seats. The hub sales fee stays 5% on Free and Growth.\n\nHow-to: /help/when-to-upgrade. Compare plans on /pricing or Billing in the app.',
       },
       {
         id: 'cancel-growth',

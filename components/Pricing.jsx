@@ -15,8 +15,9 @@ const FREE_FEATURES = [
   { text: '10 file uploads per hub', included: true },
   { text: '1 free collaborator per hub, add more seats for $1 per seat', included: true },
   { text: 'Custom profile URL', included: true },
+  { text: 'Custom hub URL', included: true },
   { text: 'Files up to 5 MB', included: 'muted' },
-  { text: 'Custom hub and community URLs', included: false },
+  { text: 'Custom community URL', included: false },
   { text: 'Affiliate links for your hubs', included: false },
   { text: 'Hide Kahana branding', included: false },
   { text: 'Premium themes, colors, and fonts', included: false },
@@ -28,8 +29,9 @@ const GROWTH_FEATURES = [
   { text: 'Unlimited file uploads', included: true },
   { text: '1 free collaborator per hub, add more seats for $1 per seat', included: true },
   { text: 'Custom profile URL', included: true },
+  { text: 'Custom hub URL', included: true },
   { text: 'Files up to 5 GB', included: true },
-  { text: 'Custom hub and community URLs', included: true },
+  { text: 'Custom community URL', included: true },
   { text: 'Affiliate links for your hubs', included: true },
   { text: 'Hide Kahana branding', included: true },
   { text: 'Premium themes, colors, and fonts', included: true },
@@ -41,7 +43,7 @@ const comparisonGroups = [
     differs: true,
     rows: [
       { feature: 'Hubs you can create', free: '3 hubs', growth: 'Unlimited' },
-      { feature: 'Custom hub link', free: 'Not included', growth: 'Included' },
+      { feature: 'Custom hub link', free: 'Included', growth: 'Included' },
       { feature: 'Custom community link', free: 'Not included', growth: 'Included' },
       {
         feature: 'Custom profile link',
@@ -408,7 +410,7 @@ export default function Pricing() {
                 When to upgrade
               </h2>
               <p className="mt-3 text-base leading-relaxed text-[#666666]">
-                Stay on Free until you need a 4th hub, more than 10 file uploads in a hub, files over 5 MB, a custom hub or community URL, Hide Kahana branding, premium themes, or live chat. You can list on Library and sell with Stripe on Free. The hub sales fee stays 5% on both plans. Hub seats are separate: 1 free collaborator per hub, then $1 per seat.
+                Stay on Free until you need a 4th hub, more than 10 file uploads in a hub, files over 5 MB, a custom community URL, Hide Kahana branding, premium themes, or live chat. Custom hub and profile URLs are included on Free. You can list on Library and sell with Stripe on Free. The hub sales fee stays 5% on both plans. Hub seats are separate: 1 free collaborator per hub, then $1 per seat.
               </p>
               <p className="mt-4 text-base">
                 <Link
