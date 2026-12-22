@@ -6,6 +6,7 @@ const {
   absoluteCorporateUrl,
 } = require('../../config/site');
 import { COMPARE_PLATFORMS } from '../../data/platform-compare';
+import { blogIndex } from '../../data/blog-index';
 
 export default function handler(req, res) {
   res.setHeader('Content-Type', 'text/xml');
@@ -13,12 +14,20 @@ export default function handler(req, res) {
   res.end();
 }
 
-function urlEntry(loc, changefreq, priority) {
+function urlEntry(loc, changefreq, priority, lastmod) {
+  const lastmodTag = lastmod ? `\n       <lastmod>${lastmod}</lastmod>` : '';
   return `     <url>
-       <loc>${loc}</loc>
+       <loc>${loc}</loc>${lastmodTag}
        <changefreq>${changefreq}</changefreq>
        <priority>${priority}</priority>
      </url>`;
+}
+
+function sitemapDate(value) {
+  if (!value) return '';
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return '';
+  return date.toISOString().slice(0, 10);
 }
 
 function generateSiteMap() {
@@ -166,6 +175,17 @@ function generateSiteMap() {
     urlEntry(absoluteCorporateUrl(path), freq, pri)
   );
 
+  const blogPostPages = blogIndex
+    .filter((post) => post.slug && !String(post.slug).startsWith('kahana-vs-'))
+    .map((post) =>
+      urlEntry(
+        absoluteCorporateUrl(`/blog/${post.slug}`),
+        'weekly',
+        '0.8',
+        sitemapDate(post.date)
+      )
+    );
+
   const careersPages = [['/careers', 'weekly', '0.8']].map(([path, freq, pri]) =>
     urlEntry(absoluteCorporateUrl(path), freq, pri)
   );
@@ -186,6 +206,7 @@ ${comparePages.join('\n')}
 
      <!-- newsroom.kahana.io -->
 ${newsroomPages.join('\n')}
+${blogPostPages.join('\n')}
 
      <!-- careers.kahana.io -->
 ${careersPages.join('\n')}
