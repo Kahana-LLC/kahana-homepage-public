@@ -1,0 +1,106 @@
+{
+  "slug": "how-to-publish-a-book-for-free",
+  "title": "How to publish a book online for free",
+  "date": "2026-12-21T16:00:00.000Z",
+  "authors": [
+    {
+      "name": "Adam Kershner",
+      "role": "Founder",
+      "bio": "",
+      "linkedinProfile": "https://www.linkedin.com/in/adam-kershner/",
+      "avatar": "/assets/headshots/adam_kershner.jpg"
+    }
+  ],
+  "category": ["Guides", "Creators"],
+  "excerpt": "You can put a book online without paying for a storefront. That does not include an ISBN, a printer, or a shelf in a bookstore.",
+  "defaultImageQuery": "manuscript pages stacked next to a laptop",
+  "featuredImage": "/assets/blog/spiral-light-cover.jpg",
+  "readingTime": 6,
+  "seoTitle": "How to publish a book online for free",
+  "metaDescription": "How to publish a book online for free: upload it, share a link, and charge later if you want. This is not print or retail distribution.",
+  "focusKeyword": "how to publish a book for free",
+  "content": [
+    {
+      "type": "paragraph",
+      "text": "Publishing a book for free, online, means you are not paying a company just to put the file up. It does not mean a printer will run copies, and it does not mean the book shows up in a store. Those steps cost money. They are a different job."
+    },
+    {
+      "type": "heading",
+      "text": "How to publish a book for free, online"
+    },
+    {
+      "type": "paragraph",
+      "text": "Use a manuscript or PDF you wrote, or a book you otherwise have the right to publish. Make a hub, upload the file, and write a short public description. The description is the public part. The file stays in the hub until you let someone in. You can send the link for free. If you later want to charge, connect Stripe where Stripe is available and set a price. Kahana does not place the book on Amazon."
+    },
+    {
+      "type": "component",
+      "name": "AuthorFlowDiagram",
+      "props": { "variant": "free" }
+    },
+    {
+      "type": "component",
+      "name": "ComparisonTable",
+      "props": {
+        "title": "Free to host is not free print",
+        "headers": ["", "On Kahana", "Usually not free"],
+        "rows": [
+          ["Put the file online", "Yes, upload it to a hub", "Not the same as a storefront"],
+          ["ISBN", "Not issued", "A separate purchase, if a retailer needs one"],
+          ["Print", "Not offered", "A printer"],
+          ["Store listing", "Not offered", "Amazon or a bookstore"]
+        ]
+      }
+    },
+    {
+      "type": "component",
+      "name": "AuthorFlowScreen",
+      "props": { "variant": "upload" }
+    },
+    {
+      "type": "component",
+      "name": "AuthorFlowCallout",
+      "props": { "text": "A free upload does not include an ISBN, a printed book, or a listing in a bookstore." }
+    },
+    {
+      "type": "paragraph",
+      "text": "Skip the ISBN unless a retailer or library system you care about requires one. Kahana does not issue ISBNs. Skip print until someone asks for a printed copy. And do not expect the upload itself to find readers. You still tell people the link."
+    },
+    {
+      "type": "paragraph",
+      "text": "IngramSpark and similar services are for print and wide distribution. If that is the job, use them. This page is the path for hosting the book yourself."
+    },
+    {
+      "type": "component",
+      "name": "AuthorFlowButton",
+      "props": {
+        "href": "https://kahana.io/?utm_source=newsroom&utm_medium=article&utm_campaign=publish-a-book-for-free",
+        "label": "Create a hub on Kahana"
+      }
+    },
+    {
+      "type": "heading",
+      "text": "Questions people ask"
+    },
+    {
+      "type": "heading",
+      "text": "Related guides"
+    },
+    {
+      "type": "paragraph",
+      "text": "<a href=\"/blog/kdp-alternatives\">KDP alternatives, if you sell to readers yourself</a>"
+    },
+    {
+      "type": "paragraph",
+      "text": "<a href=\"/blog/how-to-sell-a-pdf-online\">How to sell a PDF online</a>"
+    },
+    {
+      "type": "paragraph",
+      "text": "<a href=\"/blog/set-up-kahana-in-an-afternoon\">How to set up Kahana in an afternoon</a>"
+    }
+  ],
+  "faqs": [
+    { "question": "Is the upload free?", "answer": "Yes. You do not pay Kahana a storefront fee to put the file in a hub." },
+    { "question": "Do I get an ISBN?", "answer": "No." },
+    { "question": "Can readers pay me later?", "answer": "Yes. Stripe, a price you set, and access to that hub. Stripe has to be available in your country." }
+  ]
+}

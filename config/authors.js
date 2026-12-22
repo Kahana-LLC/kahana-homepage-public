@@ -15,6 +15,7 @@ const authors = {
     role: "Founder",
     bio: "Founder of Kahana. Building hubs, clubs, and honest creator tools — and writing the case studies as we ship.",
     linkedinProfile: "https://www.linkedin.com/in/adam-kershner/",
+    xProfile: "https://x.com/adam_kershner",
     avatar: "/assets/headshots/adam_kershner.jpg",
     portfolioSlug: "adam-kershner",
   },

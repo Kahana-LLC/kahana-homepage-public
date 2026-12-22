@@ -1,0 +1,102 @@
+{
+  "slug": "kdp-alternatives",
+  "title": "KDP alternatives, if you sell to readers yourself",
+  "date": "2026-12-21T15:00:00.000Z",
+  "authors": [
+    {
+      "name": "Adam Kershner",
+      "role": "Founder",
+      "bio": "",
+      "linkedinProfile": "https://www.linkedin.com/in/adam-kershner/",
+      "avatar": "/assets/headshots/adam_kershner.jpg"
+    }
+  ],
+  "category": ["Guides", "Creators"],
+  "excerpt": "Most KDP-alternative lists are about print and bookstore distribution. Kahana belongs on a different row: you host the file and sell access yourself.",
+  "defaultImageQuery": "small bookshop counter with a card reader",
+  "featuredImage": "/assets/blog/librarian-cover.jpg",
+  "readingTime": 6,
+  "seoTitle": "KDP alternatives for direct-to-reader sales",
+  "metaDescription": "KDP alternatives if you sell access yourself. Kahana is not Kindle, does not issue ISBNs, and does not distribute to retailers.",
+  "focusKeyword": "kdp alternatives",
+  "content": [
+    {
+      "type": "paragraph",
+      "text": "Kindle Direct Publishing puts a book in Amazon's store. If you are reading a list of KDP alternatives, that list is usually about other ways to print a book and get it into shops. Kahana does not do that. It should not be written up as a Kindle replacement."
+    },
+    {
+      "type": "heading",
+      "text": "KDP alternatives, when you sell access yourself"
+    },
+    {
+      "type": "paragraph",
+      "text": "If the row you need is \"I host the file and charge the reader myself,\" Kahana fits. Upload a book you have the right to sell. Connect Stripe where Stripe is available, and set the price. Readers pay for access. You can keep the hub private, share a link, or list it on the Library after you have written a public description. You still do not get Amazon's audience."
+    },
+    {
+      "type": "component",
+      "name": "AuthorFlowDiagram",
+      "props": { "variant": "kdp" }
+    },
+    {
+      "type": "component",
+      "name": "ComparisonTable",
+      "props": {
+        "title": "Which row Kahana belongs on",
+        "headers": ["If the list is about", "Kahana"],
+        "rows": [
+          ["Kindle store, print, or wide distribution", "Leave Kahana off"],
+          ["ISBNs, Apple, Kobo, or bookstores", "Leave Kahana off"],
+          ["Kindle Unlimited", "Leave Kahana off"],
+          ["Hosting the file and charging the reader", "Kahana fits"]
+        ]
+      }
+    },
+    {
+      "type": "paragraph",
+      "text": "Leave Kahana off any row about ISBNs, print, Apple, Kobo, bookstores, or Kindle Unlimited. Kahana does none of those."
+    },
+    {
+      "type": "component",
+      "name": "AuthorFlowCallout",
+      "props": { "text": "Kahana does not replace KDP. It does not put the book in the Kindle store, issue an ISBN, or print a copy." }
+    },
+    {
+      "type": "component",
+      "name": "AuthorFlowScreen",
+      "props": { "variant": "library" }
+    },
+    {
+      "type": "component",
+      "name": "AuthorFlowButton",
+      "props": {
+        "href": "https://kahana.io/?utm_source=newsroom&utm_medium=article&utm_campaign=kdp-alternatives",
+        "label": "Open Kahana"
+      }
+    },
+    {
+      "type": "heading",
+      "text": "Questions people ask"
+    },
+    {
+      "type": "heading",
+      "text": "Related guides"
+    },
+    {
+      "type": "paragraph",
+      "text": "<a href=\"/blog/how-to-publish-a-book-for-free\">How to publish a book online for free</a>"
+    },
+    {
+      "type": "paragraph",
+      "text": "<a href=\"/blog/websites-like-wattpad\">Sites like Wattpad, if you want to charge for the story</a>"
+    },
+    {
+      "type": "paragraph",
+      "text": "<a href=\"/blog/how-to-sell-a-pdf-online\">How to sell a PDF online</a>"
+    }
+  ],
+  "faqs": [
+    { "question": "Does Kahana replace KDP?", "answer": "No. It does not put the book in the Kindle store." },
+    { "question": "Do I get an ISBN or a printed copy?", "answer": "No." },
+    { "question": "What do readers pay for?", "answer": "Access to your hub, at a price you set, through Stripe." }
+  ]
+}

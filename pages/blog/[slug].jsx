@@ -13,7 +13,13 @@ import BlogCard from '../../components/BlogCard';
 import KahanaCoverageChart from '../../components/KahanaCoverageChart';
 import ResearchInsights from '../../components/ResearchInsights';
 import ComparisonFunnelCta from '../../components/blog/ComparisonFunnelCta';
+import AuthorFlowDiagram from '../../components/blog/AuthorFlowDiagram';
+import AuthorFlowScreen from '../../components/blog/AuthorFlowScreen';
+import AuthorFlowButton from '../../components/blog/AuthorFlowButton';
+import AuthorFlowCallout from '../../components/blog/AuthorFlowCallout';
+import FaqAccordion from '../../components/faq/FaqAccordion';
 import { FaLinkedin, FaRegCalendarAlt, FaBookOpen, FaRegClock } from 'react-icons/fa';
+import { FaXTwitter } from 'react-icons/fa6';
 import SocialShare from '../../components/SocialShare';
 import { trackBlogPageViewDirect } from '../../utils/directMixpanel';
 import { getBlogPostSeo, getBlogKeywords } from '../../utils/blogSeo';
@@ -45,7 +51,7 @@ const ARTICLE_LEAD_IMAGES = {
   },
 };
 
-function BlogHtmlBody({ content, emptyFallback = false }) {
+function BlogHtmlBody({ content, emptyFallback = false, faqs = [] }) {
   const rootRef = useRef(null);
   useEffect(() => {
     const root = rootRef.current;
@@ -77,6 +83,14 @@ function BlogHtmlBody({ content, emptyFallback = false }) {
 
           switch (block.type) {
             case 'heading':
+              if (block.text === 'Questions people ask' && faqs.length) {
+                return (
+                  <div key={index} className="not-prose">
+                    <h2 className="text-2xl font-bold mt-8 mb-4 text-[#1f1a12]">Questions people ask</h2>
+                    <FaqAccordion items={faqs} />
+                  </div>
+                );
+              }
               return block.text ? (
                 <h2 key={index} className="text-2xl font-bold mt-8 mb-4">{block.text}</h2>
               ) : null;
@@ -109,6 +123,18 @@ function BlogHtmlBody({ content, emptyFallback = false }) {
                     {...block.props}
                   />
                 );
+              }
+              if (block.name === 'AuthorFlowDiagram') {
+                return <AuthorFlowDiagram key={index} {...(block.props || {})} />;
+              }
+              if (block.name === 'AuthorFlowScreen') {
+                return <AuthorFlowScreen key={index} {...(block.props || {})} />;
+              }
+              if (block.name === 'AuthorFlowButton') {
+                return <AuthorFlowButton key={index} {...(block.props || {})} />;
+              }
+              if (block.name === 'AuthorFlowCallout') {
+                return <AuthorFlowCallout key={index} {...(block.props || {})} />;
               }
               return null;
             default:
@@ -301,6 +327,22 @@ export default function BlogPost({ post }) {
             }),
           }}
         />
+        {Array.isArray(post.faqs) && post.faqs.length ? (
+          <script
+            type="application/ld+json"
+            dangerouslySetInnerHTML={{
+              __html: JSON.stringify({
+                '@context': 'https://schema.org',
+                '@type': 'FAQPage',
+                mainEntity: post.faqs.map((faq) => ({
+                  '@type': 'Question',
+                  name: faq.question,
+                  acceptedAnswer: { '@type': 'Answer', text: faq.answer },
+                })),
+              }),
+            }}
+          />
+        ) : null}
       </Head>
 
       {/* Scroll Progress Bar */}
@@ -360,7 +402,33 @@ export default function BlogPost({ post }) {
                         />
                       ) : null}
                       <div className="text-sm leading-tight">
-                        {name}
+                        <div className="flex items-center gap-2">
+                          {name}
+                          {author.linkedinProfile ? (
+                            <a
+                              href={author.linkedinProfile}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="text-oasis-green-700 hover:text-oasis-green-900"
+                              title={`${author.name} on LinkedIn`}
+                              aria-label={`${author.name} on LinkedIn`}
+                            >
+                              <FaLinkedin className="h-4 w-4" />
+                            </a>
+                          ) : null}
+                          {author.xProfile ? (
+                            <a
+                              href={author.xProfile}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="text-oasis-green-700 hover:text-oasis-green-900"
+                              title={`${author.name} on X`}
+                              aria-label={`${author.name} on X`}
+                            >
+                              <FaXTwitter className="h-4 w-4" />
+                            </a>
+                          ) : null}
+                        </div>
                         {author.role && author.role !== 'Unknown' ? (
                           <div className="text-oasis-green-700">{author.role}</div>
                         ) : null}
@@ -449,7 +517,7 @@ export default function BlogPost({ post }) {
 
           </header>
 
-          <BlogHtmlBody content={post.content} emptyFallback />
+          <BlogHtmlBody content={post.content} emptyFallback faqs={post.faqs || []} />
 
           {post.coverage && (
             <KahanaCoverageChart

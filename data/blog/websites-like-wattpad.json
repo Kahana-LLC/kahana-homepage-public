@@ -1,0 +1,106 @@
+{
+  "slug": "websites-like-wattpad",
+  "title": "Sites like Wattpad, if you want to charge for the story",
+  "date": "2026-12-21T17:00:00.000Z",
+  "authors": [
+    {
+      "name": "Adam Kershner",
+      "role": "Founder",
+      "bio": "",
+      "linkedinProfile": "https://www.linkedin.com/in/adam-kershner/",
+      "avatar": "/assets/headshots/adam_kershner.jpg"
+    }
+  ],
+  "category": ["Guides", "Creators"],
+  "excerpt": "A site like Wattpad usually means a place to publish fiction. Kahana can hold the story and charge for it. It does not include Wattpad's readers.",
+  "defaultImageQuery": "open novel beside a notebook on a wooden desk",
+  "featuredImage": "/assets/blog/reading-together-window.jpg",
+  "readingTime": 6,
+  "seoTitle": "Websites like Wattpad for authors who charge",
+  "metaDescription": "Websites like Wattpad if you want to publish fiction and charge for access. Kahana does not include Wattpad's reader network.",
+  "focusKeyword": "websites like wattpad",
+  "content": [
+    {
+      "type": "paragraph",
+      "text": "If you are looking for websites like Wattpad, you probably want somewhere to put a story. Wattpad's real advantage is the readers already standing there. If that crowd is what you need, a library you control is the wrong substitute."
+    },
+    {
+      "type": "heading",
+      "text": "Websites like Wattpad, without Wattpad's readers"
+    },
+    {
+      "type": "paragraph",
+      "text": "Kahana can hold fiction you have the right to publish. You can leave it free, or set a price for access to the hub. Stripe handles the payment, in countries where Stripe is available. Listing the hub on the Library lets people browsing Kahana find it. It does not hand you Wattpad's comments or ranking."
+    },
+    {
+      "type": "component",
+      "name": "AuthorFlowCallout",
+      "props": { "text": "Kahana does not include Wattpad's readers, comments, or ranking. You bring the people who already read you." }
+    },
+    {
+      "type": "component",
+      "name": "AuthorFlowDiagram",
+      "props": { "variant": "wattpad" }
+    },
+    {
+      "type": "component",
+      "name": "ComparisonTable",
+      "props": {
+        "title": "Wattpad and a Kahana hub",
+        "headers": ["", "Wattpad", "A Kahana hub"],
+        "rows": [
+          ["Readers", "Already on Wattpad", "People you send yourself"],
+          ["Comments and ranking", "Wattpad's", "Not included"],
+          ["Price", "Their model", "Free, or a price you set"],
+          ["The link", "Inside Wattpad", "You share the hub link"]
+        ]
+      }
+    },
+    {
+      "type": "paragraph",
+      "text": "Upload the chapters or a PDF. Write a public description that says what the story is, and leave the chapters behind access. Then choose free, or a price."
+    },
+    {
+      "type": "component",
+      "name": "AuthorFlowScreen",
+      "props": { "variant": "price" }
+    },
+    {
+      "type": "paragraph",
+      "text": "Share the link with people who already read you. Kahana also does not print the book, issue an ISBN, or send it to retailers."
+    },
+    {
+      "type": "component",
+      "name": "AuthorFlowButton",
+      "props": {
+        "href": "https://kahana.io/?utm_source=newsroom&utm_medium=article&utm_campaign=websites-like-wattpad",
+        "label": "Open Kahana"
+      }
+    },
+    {
+      "type": "heading",
+      "text": "Questions people ask"
+    },
+    {
+      "type": "heading",
+      "text": "Related guides"
+    },
+    {
+      "type": "paragraph",
+      "text": "<a href=\"/blog/tapas-shutting-down-where-to-move-your-story\">Where to move a Tapas story</a>"
+    },
+    {
+      "type": "paragraph",
+      "text": "<a href=\"/blog/kdp-alternatives\">KDP alternatives, if you sell to readers yourself</a>"
+    },
+    {
+      "type": "paragraph",
+      "text": "<a href=\"/blog/kahana-vs-wattpad\">Kahana compared with Wattpad</a>"
+    }
+  ],
+  "faqs": [
+    { "question": "Is Kahana a Wattpad clone?", "answer": "No. It does not have Wattpad's reader network." },
+    { "question": "Can I publish a story for free?", "answer": "Yes. Leave the hub free and send people the link." },
+    { "question": "Can I charge?", "answer": "Yes, with Stripe, in countries where Stripe is available. You set the price." }
+  ]
+}

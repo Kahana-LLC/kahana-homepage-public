@@ -1,0 +1,106 @@
+{
+  "slug": "tapas-shutting-down-where-to-move-your-story",
+  "title": "Where to move a Tapas comic or novel before March 31, 2027",
+  "date": "2026-12-21T18:00:00.000Z",
+  "authors": [
+    {
+      "name": "Adam Kershner",
+      "role": "Founder",
+      "bio": "",
+      "linkedinProfile": "https://www.linkedin.com/in/adam-kershner/",
+      "avatar": "/assets/headshots/adam_kershner.jpg"
+    }
+  ],
+  "category": ["Guides", "Creators"],
+  "excerpt": "Tapas closes March 31, 2027. Kahana does not import a Tapas account. Download the files you still have, put them in a hub, and tell your readers the new link.",
+  "defaultImageQuery": "writer packing notebooks into a small box on a desk",
+  "featuredImage": "/assets/blog/librarian-cover.jpg",
+  "readingTime": 6,
+  "seoTitle": "Tapas is shutting down: where to move your story",
+  "metaDescription": "Tapas closes March 31, 2027. There is no Tapas import on Kahana. Download your files, upload them, and send readers the new link.",
+  "focusKeyword": "tapas shutting down",
+  "content": [
+    {
+      "type": "paragraph",
+      "text": "If your comic or novel lives only on Tapas, the date that matters is March 31, 2027. That is when Tapas has said it closes. Before then, save what you are still allowed to keep. No other site is going to reach into Tapas and pull the series across for you."
+    },
+    {
+      "type": "heading",
+      "text": "Tapas shutting down does not move your readers"
+    },
+    {
+      "type": "paragraph",
+      "text": "Kahana can hold files you have the right to publish. You can leave them free, or charge for access with Stripe. The people who found you inside Tapas will not be waiting on the other side. You have to send them the new link yourself."
+    },
+    {
+      "type": "component",
+      "name": "AuthorFlowCallout",
+      "props": { "text": "Kahana does not import a Tapas account. You download the files yourself and upload them." }
+    },
+    {
+      "type": "component",
+      "name": "AuthorFlowDiagram",
+      "props": { "variant": "tapas" }
+    },
+    {
+      "type": "component",
+      "name": "ComparisonTable",
+      "props": {
+        "title": "What you do, and what Kahana does not do",
+        "headers": ["What you do", "What Kahana does not do"],
+        "rows": [
+          ["Download and upload your files", "Import a Tapas account"],
+          ["Send readers the hub link", "Notify your Tapas followers"],
+          ["Connect Stripe if you want to charge", "Issue an ISBN or print the book"],
+          ["Keep the episode files behind access", "Show the full file in a search result"]
+        ]
+      }
+    },
+    {
+      "type": "paragraph",
+      "text": "Start with the originals you already have: episode images, a PDF, or the manuscript. On Tapas, also download whatever the platform still lets you download. Then make a hub and upload those files. Write a public description in your own words. That sentence is what a search result can show. The episode files stay behind access."
+    },
+    {
+      "type": "component",
+      "name": "AuthorFlowScreen",
+      "props": { "variant": "create" }
+    },
+    {
+      "type": "paragraph",
+      "text": "Connect Stripe only if you want to charge, and only if Stripe works in your country. Otherwise leave the hub free. Listing it on the Library is optional, and it still will not bring your Tapas following with it. If you need an ISBN, print, or a bookstore, use a service built for that. Kahana does not do those."
+    },
+    {
+      "type": "component",
+      "name": "AuthorFlowButton",
+      "props": {
+        "href": "https://kahana.io/?utm_source=newsroom&utm_medium=article&utm_campaign=tapas-shutting-down",
+        "label": "Create a hub on Kahana"
+      }
+    },
+    {
+      "type": "heading",
+      "text": "Questions people ask"
+    },
+    {
+      "type": "heading",
+      "text": "Related guides"
+    },
+    {
+      "type": "paragraph",
+      "text": "<a href=\"/blog/how-to-publish-a-book-for-free\">How to publish a book online for free</a>"
+    },
+    {
+      "type": "paragraph",
+      "text": "<a href=\"/blog/websites-like-wattpad\">Sites like Wattpad, if you want to charge for the story</a>"
+    },
+    {
+      "type": "paragraph",
+      "text": "<a href=\"/blog/set-up-kahana-in-an-afternoon\">How to set up Kahana in an afternoon</a>"
+    }
+  ],
+  "faqs": [
+    { "question": "Can Kahana import my Tapas series?", "answer": "No. There is no import. You upload the files yourself." },
+    { "question": "Will my Tapas readers be notified?", "answer": "No. Send them the hub link yourself." },
+    { "question": "Does this replace print or Kindle?", "answer": "No. It hosts the work and can charge for access. It does not issue an ISBN or send the book to retailers." }
+  ]
+}
