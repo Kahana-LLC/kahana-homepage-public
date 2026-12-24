@@ -14,7 +14,7 @@ import {
   PHILOSOPHY_PILLARS,
   PHILOSOPHY_TONE_STYLES,
 } from '../data/philosophyCopy';
-import { productHref } from '../lib/productLinks';
+import { productHref, storyHubHref } from '../lib/productLinks';
 import { PARTNERSHIP_CONTACT_URL } from '../components/nav/navConfig';
 import { trackButtonClick } from '../utils/analytics';
 import {
@@ -218,7 +218,7 @@ export default function PhilosophyPage() {
                 </Link>
                 , or the source note in the{' '}
                 <a
-                  href="https://kahana.io/hub/Rzl4UEbzVeym5xqtQ4ZS?resource=46uK8ckhVBPwnyZXVCj1"
+                  href={storyHubHref('https://kahana.io/hub/Rzl4UEbzVeym5xqtQ4ZS?resource=46uK8ckhVBPwnyZXVCj1', 'philosophy')}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="text-[#8A6622] underline underline-offset-2"

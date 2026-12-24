@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
 import { USE_CASE_STORIES } from '../../data/use-case-stories';
+import { storyHubHref } from '../../lib/productLinks';
 
 const STORY_BY_ID = Object.fromEntries(USE_CASE_STORIES.map((s) => [s.id, s]));
 
@@ -43,7 +44,7 @@ const DEMO_EXCHANGES = [
   return {
     ...ex,
     hubTitle: story?.hubTitle,
-    hubUrl: story?.hubUrl,
+    hubUrl: storyHubHref(story?.hubUrl, 'suggestion_engine'),
     creatorName: story?.name,
     coverSrc: story?.coverSrc,
     avatarSrc: story?.image,

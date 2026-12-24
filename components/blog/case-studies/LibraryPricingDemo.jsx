@@ -12,7 +12,7 @@ export default function LibraryPricingDemo({ hideCaption = false }) {
         className="h-[760px] w-full rounded-xl border border-[#E4D9C4] bg-[#F7F3EA]"
       />
       <p className="mt-3 mb-0 text-sm">
-        <a href="https://kahana.io/analytics/pricing" className="font-semibold text-[#8A6622]">
+        <a href="https://kahana.io/analytics/pricing?utm_source=newsroom&utm_medium=article&utm_campaign=library_pricing" className="font-semibold text-[#8A6622]">
           Open Library pricing on Kahana
         </a>
       </p>

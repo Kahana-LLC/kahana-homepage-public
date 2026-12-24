@@ -3,6 +3,7 @@ import Head from 'next/head';
 import Link from 'next/link';
 import { getAllDocsMetadata } from '../utils/docsUtils';
 import { COMPARE_PLATFORMS } from '../data/platform-compare';
+import { CONTACT_URL, INTEGRATION_CONTACT_URL, PARTNERSHIP_CONTACT_URL } from '../components/nav/navConfig';
 
 const staticSitemapSections = [
   {
@@ -11,7 +12,7 @@ const staticSitemapSections = [
       { text: 'Home', href: '/' },
       { text: 'About', href: '/about' },
       { text: 'Help', href: '/help' },
-      { text: 'Contact', href: 'https://kahana.io/contact' },
+      { text: 'Contact', href: CONTACT_URL },
       { text: 'Blog', href: '/blog' },
       { text: 'FAQ', href: '/faq' },
       { text: 'Pricing', href: '/pricing' },
@@ -45,8 +46,8 @@ const staticSitemapSections = [
       { text: 'AI indexing and content safety', href: '/ai-content-safety' },
       { text: 'Suggestion engine', href: '/suggestion-engine' },
       { text: 'What to post', href: '/do-well' },
-      { text: 'Partnerships', href: 'https://kahana.io/contact?source=partnerships' },
-      { text: 'Integrations', href: 'https://kahana.io/contact?source=integrations' },
+      { text: 'Partnerships', href: PARTNERSHIP_CONTACT_URL },
+      { text: 'Integrations', href: INTEGRATION_CONTACT_URL },
       { text: 'Be a podcast guest', href: '/podcast-guest' },
       { text: 'Become an affiliate', href: '/affiliates' },
       { text: 'Discussions and forums', href: '/features/discussions' },
@@ -75,7 +76,7 @@ const staticSitemapSections = [
     title: 'Support',
     links: [
       { text: 'Support Center', href: '/support' },
-      { text: 'Contact', href: 'https://kahana.io/contact' },
+      { text: 'Contact', href: CONTACT_URL },
     ],
   },
   {
@@ -86,7 +87,7 @@ const staticSitemapSections = [
       { text: 'Manifesto', href: '/manifesto' },
       { text: 'Climate commitment', href: '/climate-commitment' },
       { text: 'Ad-free commitment', href: '/ad-free-commitment' },
-      { text: 'Contact', href: 'https://kahana.io/contact' },
+      { text: 'Contact', href: CONTACT_URL },
     ],
   },
   {

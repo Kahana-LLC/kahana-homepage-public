@@ -8,6 +8,7 @@ import {
   MagnifyingGlassIcon,
 } from '@heroicons/react/24/outline';
 import { trackButtonClick } from '../../utils/analytics';
+import { storyHubHref } from '../../lib/productLinks';
 
 function avatarSrc(image) {
   if (!image) return null;
@@ -126,7 +127,7 @@ export default function StoryGalleryBrowser({ entries }) {
               <li key={story.id}>
                 <article className="flex h-full flex-col overflow-hidden rounded-[20px] bg-white">
                   <a
-                    href={story.hubUrl}
+                    href={storyHubHref(story.hubUrl, 'success_stories')}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="relative block aspect-[16/10] bg-[#EDE6D2] no-underline"
@@ -223,7 +224,7 @@ export default function StoryGalleryBrowser({ entries }) {
 
                     <div className="mt-auto pt-5">
                       <a
-                        href={story.hubUrl}
+                        href={storyHubHref(story.hubUrl, 'success_stories')}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="inline-flex items-center gap-2 text-sm font-semibold text-[#8A6622] no-underline hover:underline"

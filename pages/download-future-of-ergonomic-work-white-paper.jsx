@@ -3,6 +3,7 @@ import Head from 'next/head';
 import Link from 'next/link';
 import Script from 'next/script';
 import { trackError } from '../utils/analytics';
+import { CONTACT_URL } from '../lib/productLinks';
 
 const resourceLinks = [
   {
@@ -137,7 +138,7 @@ export default function DownloadWhitePaperPage() {
         <div className="text-center">
           <p className="text-sm text-oasis-green-800 mb-3">
             <strong>Contact us</strong> - for an immediate response, contact us directly at{' '}
-            <Link href="https://kahana.io/contact" className="text-brand-link hover:text-brand-link-hover no-underline hover:no-underline">
+            <Link href={CONTACT_URL} className="text-brand-link hover:text-brand-link-hover no-underline hover:no-underline">
               contact us
             </Link>
           </p>

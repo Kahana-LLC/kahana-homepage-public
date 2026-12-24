@@ -38,7 +38,7 @@ import {
 import { ConsentContext } from '../contexts/ConsentContext';
 import { useMarketingI18n } from '../contexts/MarketingI18n';
 import { CONTACT_URL, INTEGRATION_CONTACT_URL, PARTNERSHIP_CONTACT_URL } from './nav/navConfig';
-import { productHref, withProductUtm } from '../lib/productLinks';
+import { CONTENT_RIGHTS_URL, productHref, withProductUtm } from '../lib/productLinks';
 import KahanaWordmark from './brand/KahanaWordmark';
 import LanguageMenu from './brand/LanguageMenu';
 import {
@@ -294,7 +294,7 @@ function LegalLinkList({ consentContext, openCookieModal, t }) {
       </li>
       <li>
         <a
-          href="https://kahana.io/legal/content-rights"
+          href={CONTENT_RIGHTS_URL}
           className={LEGAL_LINK_CLASS}
           target="_blank"
           rel="noopener noreferrer"

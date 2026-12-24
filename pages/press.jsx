@@ -4,6 +4,7 @@ import SEO from '../components/SEO';
 import PressInquiriesTally from '../components/PressInquiriesTally';
 import ExternalReviewerAttribution from '../components/reviews/ExternalReviewerAttribution';
 import { YTC_OASIS_REVIEW } from '../data/oasis-external-reviews';
+import { CONTACT_URL } from '../lib/productLinks';
 
 const hubLinks = [
   {
@@ -21,7 +22,7 @@ const hubLinks = [
   {
     title: 'Contact',
     description: 'General company inquiries and demo requests.',
-    href: 'https://kahana.io/contact',
+    href: CONTACT_URL,
     cta: 'Contact us',
   },
 ];

@@ -16,7 +16,7 @@ export default function ForYouDemo({ compact = false, hideCaption = false }) {
         }`}
       />
       <p className={`mb-0 text-sm ${compact ? 'px-4 py-3 sm:px-5' : 'mt-3'}`}>
-        <a href="https://kahana.io/library?tab=for-you" className="font-semibold text-[#8A6622]">
+        <a href="https://kahana.io/library?tab=for-you&utm_source=newsroom&utm_medium=article&utm_campaign=for_you" className="font-semibold text-[#8A6622]">
           Open For You on Kahana
         </a>
       </p>

@@ -2,6 +2,7 @@ import React from 'react';
 import Head from 'next/head';
 import Link from 'next/link';
 import SEO from '../components/SEO';
+import { CONTACT_URL } from '../lib/productLinks';
 
 export default function EarlyBirdDiscountRefundPolicy() {
   return (
@@ -118,7 +119,7 @@ export default function EarlyBirdDiscountRefundPolicy() {
             <h2 className="text-2xl font-bold mb-6" style={{ color: '#5C4520' }}>Requesting a Refund</h2>
             <div className="space-y-4" style={{ color: '#5C4520' }}>
               <p>
-                To request a refund, you must fill out a brief form and select from a list of options for why you are requesting a refund. <Link href="https://kahana.io/contact" className="underline font-semibold" style={{ color: '#8A6622' }}>Contact us through our contact form</Link> to receive the refund request form.
+                To request a refund, you must fill out a brief form and select from a list of options for why you are requesting a refund. <Link href={CONTACT_URL} className="underline font-semibold" style={{ color: '#8A6622' }}>Contact us through our contact form</Link> to receive the refund request form.
               </p>
               <p>
                 The refund request form will require the following information:

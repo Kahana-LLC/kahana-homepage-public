@@ -6,6 +6,7 @@ import FadeInSection from '../components/FadeInSection';
 import SharedCTA from '../components/SharedCTA';
 import OasisPlatformLogos from '../components/OasisPlatformLogos';
 import { getCloudinaryImageUrl } from '../utils/cloudinary-mapper';
+import { CONTACT_URL } from '../lib/productLinks';
 
 const BILLING_PORTAL_URL = 'https://billing.stripe.com/p/login/bIYg16d6l3FqelieUU';
 const RETURN_POLICY_URL = 'https://kahana.io/terms-and-conditions#no-refunds';
@@ -95,7 +96,7 @@ const pricingTiers = [
     ],
     creditNote: '',
     cta: 'Schedule a demo',
-    ctaLink: 'https://kahana.io/contact',
+    ctaLink: CONTACT_URL,
     buttonStyle: 'primary'
   }
 ];
@@ -122,7 +123,7 @@ const faqs = [
       <>
         Oasis is currently available for Mac (Apple Silicon and Intel). Windows, Linux, and Chromium versions are in
         development.{' '}
-        <Link href="https://kahana.io/contact" className="text-[#8A6622] no-underline hover:no-underline font-semibold">
+        <Link href={CONTACT_URL} className="text-[#8A6622] no-underline hover:no-underline font-semibold">
           Get early access
         </Link>{' '}
         for early access.
@@ -353,7 +354,7 @@ export default function OasisPricing() {
                     labelClassName="text-xs font-medium text-gray-700"
                   />
                   <Link
-                    href="https://kahana.io/contact"
+                    href={CONTACT_URL}
                     className="btn-primary w-full sm:w-auto shrink-0 inline-flex items-center justify-center px-6 py-2.5 sm:py-3 text-sm sm:text-base font-normal rounded-full no-underline hover:no-underline focus:no-underline transition-all"
                   >
                     Get early access
@@ -428,7 +429,7 @@ export default function OasisPricing() {
                   Have questions? We'd love to hear from you.
                 </p>
                 <Link 
-                  href="https://kahana.io/contact" 
+                  href={CONTACT_URL} 
                   className="btn-primary inline-block px-5 sm:px-6 py-2.5 sm:py-3 rounded-full text-sm sm:text-base font-semibold no-underline hover:no-underline focus:no-underline"
                 >
                   Get in touch
@@ -478,9 +479,9 @@ export default function OasisPricing() {
         <SharedCTA
           title="Need More Than These Plans?"
           description="For enterprises with larger teams, custom requirements, or advanced security needs, we offer tailored solutions designed to scale with your organization."
-          primaryHref="https://kahana.io/contact"
+          primaryHref={CONTACT_URL}
           primaryLabel="Schedule a Demo"
-          secondaryHref="https://kahana.io/contact"
+          secondaryHref={CONTACT_URL}
           secondaryLabel="Get in Touch"
         />
       </FadeInSection>

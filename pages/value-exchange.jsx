@@ -27,7 +27,7 @@ import {
   VALUE_EXCHANGE_INTRO,
   VALUE_EXCHANGE_SECTIONS,
 } from '../data/valueExchangeCopy';
-import { productHref } from '../lib/productLinks';
+import { productHref, storyHubHref } from '../lib/productLinks';
 import { trackButtonClick } from '../utils/analytics';
 
 const SECTION_ICONS = {
@@ -290,7 +290,7 @@ export default function ValueExchangePage() {
               <p className="mx-auto mt-8 max-w-xl text-sm leading-relaxed text-[#666666]">
                 A short public form of the idea. The full note lives in the{' '}
                 <a
-                  href={VALUE_EXCHANGE_HUB_URL}
+                  href={storyHubHref(VALUE_EXCHANGE_HUB_URL, 'value_exchange')}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="text-[#8A6622] underline underline-offset-2"

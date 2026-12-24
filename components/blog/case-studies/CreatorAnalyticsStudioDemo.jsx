@@ -16,7 +16,7 @@ export default function CreatorAnalyticsStudioDemo({ compact = false, hideCaptio
         }`}
       />
       <p className={`mb-0 text-sm ${compact ? 'px-4 py-3 sm:px-5' : 'mt-3'}`}>
-        <a href="https://kahana.io/analytics?tab=author" className="font-semibold text-[#8A6622]">
+        <a href="https://kahana.io/analytics?tab=author&utm_source=newsroom&utm_medium=article&utm_campaign=creator_analytics" className="font-semibold text-[#8A6622]">
           Open creator analytics on Kahana
         </a>
       </p>

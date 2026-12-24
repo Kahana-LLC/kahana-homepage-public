@@ -1,5 +1,6 @@
 import React from 'react';
 import Link from 'next/link';
+import { CONTACT_URL } from '../lib/productLinks';
 
 export default function HeroSection() {
   return (
@@ -27,7 +28,7 @@ export default function HeroSection() {
                   </p>
                   <div className="mt-8 flex justify-center sm:justify-start">
                                        <Link
-                      href="https://kahana.io/contact"  
+                      href={CONTACT_URL}  
                       className="btn-primary no-underline hover:no-underline focus:no-underline"
                     >
                       <span>

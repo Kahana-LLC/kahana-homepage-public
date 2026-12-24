@@ -32,7 +32,7 @@ import AffiliateEarningsMock from '../components/marketing/AffiliateEarningsMock
 import FaqAccordion from '../components/faq/FaqAccordion';
 import { ABOUT_ORIGIN } from '../config/site';
 import { PARTNERSHIP_CONTACT_URL } from '../components/nav/navConfig';
-import { productHref } from '../lib/productLinks';
+import { productHref, storyHubHref } from '../lib/productLinks';
 import { CREATOR_BENEFITS_FAQS } from '../data/creatorPageFaqs';
 import { USE_CASE_STORIES } from '../data/use-case-stories';
 import { trackButtonClick } from '../utils/analytics';
@@ -353,7 +353,7 @@ function HubPanel({ story, eyebrow, blurb, links, children }) {
   return (
     <div className="min-w-0 overflow-hidden rounded-[20px] bg-white">
       <a
-        href={story.hubUrl}
+        href={storyHubHref(story.hubUrl, 'creator_benefits')}
         target="_blank"
         rel="noopener noreferrer"
         className="relative block aspect-[16/10] bg-[#EDE6D2] no-underline"
@@ -601,7 +601,7 @@ export default function CreatorBenefitsPage() {
               'Internship and research process, networking, interviews, LinkedIn, and templates.',
             links: [
               {
-                href: AMY?.hubUrl,
+                href: storyHubHref(AMY?.hubUrl, 'creator_benefits'),
                 label: 'Open the hub',
                 track: 'creator_benefits_amy_hub',
               },
@@ -659,7 +659,7 @@ export default function CreatorBenefitsPage() {
               'Pinterest workshop pack: session video, slides, keyword research, pin uploads, and checklists in one unlockable hub.',
             links: [
               {
-                href: KELSEY?.hubUrl,
+                href: storyHubHref(KELSEY?.hubUrl, 'creator_benefits'),
                 label: 'Open the hub',
                 track: 'creator_benefits_kelsey_hub',
               },

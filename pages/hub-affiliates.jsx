@@ -10,7 +10,7 @@ import FadeInSection from '../components/FadeInSection';
 import FaqAccordion from '../components/faq/FaqAccordion';
 import ExplainerRelatedLinks from '../components/home/platform/ExplainerRelatedLinks';
 import AffiliateEarningsMock from '../components/marketing/AffiliateEarningsMock';
-import { APP_URL, EXPLORE_URL } from '../components/nav/navConfig';
+import { APP_HOME_HREF, EXPLORE_URL } from '../components/nav/navConfig';
 import { ABOUT_ORIGIN } from '../config/site';
 import { productHref } from '../lib/productLinks';
 import { trackButtonClick } from '../utils/analytics';
@@ -219,7 +219,7 @@ export default function HubAffiliatesPage() {
                   Open My affiliates
                 </a>
                 <a
-                  href={APP_URL}
+                  href={APP_HOME_HREF}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="btn-secondary inline-flex items-center justify-center gap-2 !border-[#F7F3EA]/40 !bg-transparent no-underline !text-[#F7F3EA] hover:!border-[#F7F3EA] hover:!bg-white/10 hover:!text-[#F7F3EA]"

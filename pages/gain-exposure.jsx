@@ -16,7 +16,7 @@ import FadeInSection from '../components/FadeInSection';
 import ExplainerRelatedLinks from '../components/home/platform/ExplainerRelatedLinks';
 import ProfileSocialLinksMock from '../components/marketing/ProfileSocialLinksMock';
 import SuggestionEngineChatMock from '../components/marketing/SuggestionEngineChatMock';
-import { APP_URL, EXPLORE_URL } from '../components/nav/navConfig';
+import { APP_HOME_HREF, EXPLORE_URL } from '../components/nav/navConfig';
 import { ABOUT_ORIGIN } from '../config/site';
 import { productHref } from '../lib/productLinks';
 import { trackButtonClick } from '../utils/analytics';
@@ -392,7 +392,7 @@ export default function GainExposurePage() {
               </p>
               <div className="mt-10 flex flex-wrap justify-center gap-3">
                 <a
-                  href={APP_URL}
+                  href={APP_HOME_HREF}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="btn-primary inline-flex items-center justify-center gap-2 no-underline"

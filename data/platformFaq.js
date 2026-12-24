@@ -53,7 +53,7 @@ export const FAQ_SECTIONS = [
         id: 'oasis-browser',
         question: 'What was Oasis Browser?',
         answer:
-          'Oasis Browser was an earlier Kahana product for Mac. We launched it on Product Hunt and ran a beta. After user feedback, we ceased development because we could not make it sustainable at this time. It is not the Aura Library.\n\nThe current product is the digital library at kahana.io. Product Hunt launch: https://www.producthunt.com/products/kahana/launches/oasis-browser-for-mac\n\nIf you want to use Oasis Browser, reach out through the contact form: https://kahana.io/contact',
+          'Oasis Browser was an earlier Kahana product for Mac. We launched it on Product Hunt and ran a beta. After user feedback, we ceased development because we could not make it sustainable at this time. It is not the Aura Library.\n\nThe current product is the digital library at kahana.io. Product Hunt launch: https://www.producthunt.com/products/kahana/launches/oasis-browser-for-mac\n\nIf you want to use Oasis Browser, reach out through the contact form: https://kahana.io/contact?utm_source=marketing&utm_medium=website&utm_campaign=faq_contact',
       },
       {
         id: 'who-operates',

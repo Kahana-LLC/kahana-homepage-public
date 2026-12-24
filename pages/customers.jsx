@@ -2,6 +2,7 @@ import React from 'react';
 import Head from 'next/head';
 import Script from 'next/script';
 import Link from 'next/link';
+import { CONTACT_URL } from '../lib/productLinks';
 
 export default function Customers() {
   return (
@@ -29,7 +30,7 @@ export default function Customers() {
                   Customer success stories coming soon. Contact us to learn how Kahana can help your organization.
                 </p>
                 <div className="mt-6">
-                  <Link href="https://kahana.io/contact">
+                  <Link href={CONTACT_URL}>
                     <button className="bg-oasis-green-500 text-white font-bold px-6 py-3 rounded-md hover:bg-oasis-green-700 transition-colors">
                       Contact Us
                     </button>

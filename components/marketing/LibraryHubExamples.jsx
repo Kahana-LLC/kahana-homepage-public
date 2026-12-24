@@ -1,5 +1,6 @@
 import Image from 'next/image';
 import { USE_CASE_STORIES } from '../../data/use-case-stories';
+import { storyHubHref } from '../../lib/productLinks';
 import { trackButtonClick } from '../../utils/analytics';
 import {
   ExploreLibraryButton,
@@ -36,7 +37,7 @@ export default function LibraryHubExamples({
         {EXAMPLES.map((story) => (
           <li key={story.id}>
             <a
-              href={story.hubUrl}
+              href={storyHubHref(story.hubUrl, 'library_examples')}
               target="_blank"
               rel="noopener noreferrer"
               className="flex h-full flex-col overflow-hidden rounded-[20px] bg-white no-underline hover:bg-[#D9DACB]"

@@ -2,6 +2,7 @@ import React from 'react';
 import Head from 'next/head';
 import Link from 'next/link';
 import SharedCTA from '../components/SharedCTA';
+import { CONTACT_URL } from '../lib/productLinks';
 
 export default function RightToWork() {
   return (
@@ -52,7 +53,7 @@ export default function RightToWork() {
         title="Questions About Our Hiring Process?"
         description="If you have questions about our employment verification process or need assistance, please contact us."
         buttonText="Contact Us"
-        buttonLink="https://kahana.io/contact"
+        buttonLink={CONTACT_URL}
       />
     </>
   );

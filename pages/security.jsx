@@ -2,7 +2,8 @@ import React from 'react';
 import Link from 'next/link';
 import SEO from '../components/SEO';
 import TableOfContents from '../components/TableOfContents';
-import { APP_URL } from '../components/nav/navConfig';
+import { APP_HOME_HREF, APP_URL } from '../components/nav/navConfig';
+import { CONTACT_URL, withProductUtm } from '../lib/productLinks';
 
 const CANONICAL = 'https://about.kahana.io/security';
 
@@ -55,7 +56,7 @@ export default function Security() {
                 <Link href="/help/trust" className={linkClass}>
                   Trust
                 </Link>
-                <Link href="https://kahana.io/contact" className={linkClass}>
+                <Link href={CONTACT_URL} className={linkClass}>
                   Contact
                 </Link>
               </p>
@@ -114,7 +115,7 @@ export default function Security() {
                 <li>
                   Help:{' '}
                   <a
-                    href={`${APP_URL}/support`}
+                    href={withProductUtm(`${APP_URL}/support`, { campaign: 'security_support' })}
                     target="_blank"
                     rel="noopener noreferrer"
                     className={linkClass}
@@ -235,7 +236,7 @@ export default function Security() {
               <h2 className="mb-4 text-3xl font-bold text-[#3B2F1A]">Report an issue</h2>
               <p className="mb-3 leading-relaxed text-gray-700">
                 Found a security or privacy problem? Use the{' '}
-                <Link href="https://kahana.io/contact" className={linkClass}>
+                <Link href={CONTACT_URL} className={linkClass}>
                   contact form
                 </Link>{' '}
                 with steps to reproduce. Act in good faith, avoid harm, and give us time to fix
@@ -250,7 +251,7 @@ export default function Security() {
                   <strong className="text-[#3B2F1A]">Is Kahana a browser?</strong>
                   <p className="mt-1 text-gray-700">
                     No. Kahana is the Digital Library at{' '}
-                    <a href={APP_URL} target="_blank" rel="noopener noreferrer" className={linkClass}>
+                    <a href={APP_HOME_HREF} target="_blank" rel="noopener noreferrer" className={linkClass}>
                       app.kahana.io
                     </a>
                     , operated by Kahana Group Inc. Older Oasis browser materials are not the current
@@ -294,7 +295,7 @@ export default function Security() {
               Trust
             </Link>
             {' · '}
-            <Link href="https://kahana.io/contact" className={linkClass}>
+            <Link href={CONTACT_URL} className={linkClass}>
               Report an issue
             </Link>
           </footer>

@@ -1,19 +1,24 @@
-import { APP_URL, EXPLORE_URL, productHref, withProductUtm } from '../../lib/productLinks';
+import {
+  APP_HOME_HREF,
+  APP_URL,
+  CONTACT_BASE,
+  CONTACT_URL,
+  EXPLORE_URL,
+  productHref,
+  withProductUtm,
+} from '../../lib/productLinks';
 
-export { APP_URL, EXPLORE_URL };
-
-/** Canonical contact form (product app at kahana.io — not about.kahana.io). */
-export const CONTACT_URL = 'https://kahana.io/contact';
+export { APP_HOME_HREF, APP_URL, CONTACT_BASE, CONTACT_URL, EXPLORE_URL };
 
 /** Prefills product /contact for partnership outreach. */
 export const PARTNERSHIP_CONTACT_URL = withProductUtm(
-  `${CONTACT_URL}?source=partnerships`,
+  `${CONTACT_BASE}?source=partnerships`,
   { campaign: 'partnerships' },
 );
 
 /** Prefills product /contact for integration / API outreach. */
 export const INTEGRATION_CONTACT_URL = withProductUtm(
-  `${CONTACT_URL}?source=integrations`,
+  `${CONTACT_BASE}?source=integrations`,
   { campaign: 'integrations' },
 );
 

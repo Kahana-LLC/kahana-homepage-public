@@ -4,6 +4,7 @@ import Link from 'next/link';
 import TableOfContents from '../components/TableOfContents';
 import KeyPointsCard from '../components/KeyPointsCard';
 import ErrorBoundary from '../components/ErrorBoundary';
+import { CONTACT_URL } from '../lib/productLinks';
 
 // Brand tokens
 const COLORS = {
@@ -1498,7 +1499,7 @@ export default function SecurityRoadmapPage() {
               </div>
               
               <div className="mt-12">
-                <Link href="https://kahana.io/contact">
+                <Link href={CONTACT_URL}>
                   <button className="nav-button get-in-touch bg-[#21706c] text-white font-bold hover:bg-[#15514f] px-4 py-2 text-sm rounded-md">
                     Get in Touch
                   </button>

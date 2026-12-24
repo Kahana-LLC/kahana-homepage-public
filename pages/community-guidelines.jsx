@@ -1,6 +1,7 @@
 import React from 'react';
 import Head from 'next/head';
 import Link from 'next/link';
+import { CONTACT_URL } from '../lib/productLinks';
 
 const guidelines = [
   {
@@ -145,7 +146,7 @@ export default function CommunityGuidelines() {
             </p>
             <div className="flex flex-wrap gap-4">
               <Link
-                href="https://kahana.io/contact"
+                href={CONTACT_URL}
                 className="inline-flex items-center px-6 py-3 border border-transparent text-base font-medium rounded-md text-white bg-brand-link hover:bg-brand-link-hover transition-colors"
               >
                 Contact Community Team

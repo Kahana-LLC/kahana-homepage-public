@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import Head from 'next/head';
 import Link from 'next/link';
+import { CONTACT_URL } from '../lib/productLinks';
 
 const steps = [
   {
@@ -69,7 +70,7 @@ const supportLinks = [
   {
     name: 'Contact Us',
     description: 'Get in touch with our team for support.',
-    href: 'https://kahana.io/contact',
+    href: CONTACT_URL,
     icon: (
       <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
@@ -112,7 +113,7 @@ function ConnectCard() {
         </li>
         <li>
           <Link
-            href="https://kahana.io/contact"
+            href={CONTACT_URL}
             className="flex w-full items-center justify-center rounded-xl border-2 border-brand-link px-4 py-3 text-sm font-semibold text-[#0d3d3a] no-underline hover:bg-brand-link/10"
           >
             Contact us

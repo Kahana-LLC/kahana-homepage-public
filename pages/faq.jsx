@@ -3,13 +3,14 @@ import { FolderPlusIcon } from '@heroicons/react/24/outline';
 import SEO from '../components/SEO';
 import FadeInSection from '../components/FadeInSection';
 import FaqBrowse from '../components/faq/FaqBrowse';
-import { APP_URL } from '../components/nav/navConfig';
+import { APP_HOME_HREF, APP_URL } from '../components/nav/navConfig';
+import { withProductUtm } from '../lib/productLinks';
 import { getAllFaqItems } from '../data/platformFaq';
 import { trackButtonClick } from '../utils/analytics';
 import { generateFAQSchema } from '../utils/schemaUtils';
 
 const CANONICAL = 'https://about.kahana.io/faq';
-const SUPPORT_URL = `${APP_URL}/support`;
+const SUPPORT_URL = withProductUtm(`${APP_URL}/support`, { campaign: 'faq_support' });
 
 export default function FaqPage() {
   const schema = generateFAQSchema(
@@ -80,7 +81,7 @@ export default function FaqPage() {
               </p>
               <div className="mt-10 flex flex-wrap justify-center gap-3">
                 <a
-                  href={APP_URL}
+                  href={APP_HOME_HREF}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="btn-primary inline-flex items-center justify-center gap-2 no-underline"

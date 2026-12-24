@@ -3,8 +3,7 @@ import SEO from '../components/SEO';
 import FadeInSection from '../components/FadeInSection';
 import FaqAccordion from '../components/faq/FaqAccordion';
 import { ABOUT_ORIGIN } from '../config/site';
-import { CONTACT_URL } from '../components/nav/navConfig';
-import { withProductUtm } from '../lib/productLinks';
+import { CONTACT_BASE, withProductUtm } from '../lib/productLinks';
 import { trackButtonClick } from '../utils/analytics';
 
 const CANONICAL = `${ABOUT_ORIGIN}/podcast-guest`;
@@ -52,7 +51,7 @@ const FAQ_ITEMS = [
 ];
 
 export default function PodcastGuestPage() {
-  const applyHref = withProductUtm(`${CONTACT_URL}?source=podcast_guest`, {
+  const applyHref = withProductUtm(`${CONTACT_BASE}?source=podcast_guest`, {
     campaign: 'podcast_guest',
   });
 

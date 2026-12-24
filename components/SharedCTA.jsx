@@ -1,11 +1,12 @@
 import React from 'react';
 import Link from 'next/link';
+import { CONTACT_URL } from '../lib/productLinks';
 
 const SharedCTA = ({ 
   title, 
   description, 
   buttonText = "Get in Touch", 
-  buttonLink = "https://kahana.io/contact",
+  buttonLink = CONTACT_URL,
   buttonVariant = "primary", // primary or secondary
   className = "", // Additional classes for the section
   sectionId,
@@ -77,7 +78,7 @@ const SharedCTA = ({
                   Schedule a Demo
                 </Link>
                 <Link
-                  href="https://kahana.io/contact"
+                  href={CONTACT_URL}
                   onClick={secondaryOnClick}
                   className="shared-cta-pill shared-cta-pill--secondary w-full sm:w-auto no-underline hover:no-underline focus:no-underline"
                 >

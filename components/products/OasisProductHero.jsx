@@ -1,5 +1,6 @@
 import React from 'react';
 import Link from 'next/link';
+import { CONTACT_URL } from '../../lib/productLinks';
 
 export default function OasisProductHero({
   eyebrow,
@@ -7,7 +8,7 @@ export default function OasisProductHero({
   description,
   primaryHref = '/schedule-demo',
   primaryLabel = 'Schedule a demo',
-  secondaryHref = 'https://kahana.io/contact',
+  secondaryHref = CONTACT_URL,
   secondaryLabel = 'Get in touch',
 }) {
   return (

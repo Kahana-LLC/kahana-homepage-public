@@ -13,6 +13,7 @@ import { SiInstagram, SiYoutube } from 'react-icons/si';
 import RainbowHoverCard from '../home/platform/RainbowHoverCard';
 import AuraCountChip, { resolveStoryAuraCount } from '../marketing/AuraCountChip';
 import { USE_CASE_STORIES } from '../../data/use-case-stories';
+import { storyHubHref, withProductUtm } from '../../lib/productLinks';
 import { trackButtonClick } from '../../utils/analytics';
 
 const PAGE_SIZE = 3;
@@ -110,7 +111,7 @@ function HubCover({ story, compact }) {
 
   return (
     <a
-      href={story.hubUrl}
+      href={storyHubHref(story.hubUrl, 'home_stories')}
       target="_blank"
       rel="noopener noreferrer"
       className={className}
@@ -189,7 +190,7 @@ function StoryBody({ story, t, compact }) {
       ) : null}
       <div className="mt-auto flex flex-wrap gap-2 pt-6">
         <a
-          href={story.hubUrl}
+          href={storyHubHref(story.hubUrl, 'home_stories')}
           target="_blank"
           rel="noopener noreferrer"
           className="inline-flex min-h-[2.5rem] items-center gap-1.5 rounded-full bg-white px-3.5 py-2 text-sm font-semibold text-[#8A6622] no-underline ring-1 ring-[#E4D9C4] transition hover:bg-[#FFFDF8]"
@@ -328,7 +329,7 @@ export default function UseCaseStoryCards({
   t,
   compact = false,
   paginated = false,
-  exploreHref = 'https://kahana.io/library',
+  exploreHref = withProductUtm('https://kahana.io/library', { campaign: 'use_cases' }),
   showExploreNudge = true,
   exploreTrackId = 'home_stories_explore_library',
 }) {

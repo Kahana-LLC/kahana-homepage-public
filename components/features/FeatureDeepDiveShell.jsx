@@ -9,6 +9,7 @@ import FeatureRelatedDocsSection from './FeatureRelatedDocsSection';
 import SharedCTA from '../SharedCTA';
 import { getCloudinaryImageUrl } from '../../utils/cloudinary-mapper';
 import { trackButtonClick } from '../../utils/analytics';
+import { CONTACT_URL } from '../../lib/productLinks';
 
 const defaultImage = getCloudinaryImageUrl('/assets/oasis-browser-preview.png', { width: 1200, quality: 'auto:good' });
 
@@ -80,7 +81,7 @@ export default function FeatureDeepDiveShell({
           title="Get in touch"
           description="Have a question, feedback, or anything you would like to send our way? We read every message."
           buttonText="Contact us"
-          buttonLink="https://kahana.io/contact"
+          buttonLink={CONTACT_URL}
           buttonOnClick={() =>
             trackButtonClick(
               featureSlug ? `feature_${featureSlug}_contact_us` : 'feature_page_contact_us',

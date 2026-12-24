@@ -437,12 +437,12 @@ const nextConfig = {
     return [
       {
         source: "/collaborate",
-        destination: "https://kahana.io/contact?source=partnerships",
+        destination: "https://kahana.io/contact?source=partnerships&utm_source=marketing&utm_medium=website&utm_campaign=partnerships",
         permanent: true,
       },
       {
         source: "/collabs",
-        destination: "https://kahana.io/contact?source=partnerships",
+        destination: "https://kahana.io/contact?source=partnerships&utm_source=marketing&utm_medium=website&utm_campaign=partnerships",
         permanent: true,
       },
       {
@@ -526,17 +526,17 @@ const nextConfig = {
       // is already kahana-web (kahana-alpha) and never hits this app.
       {
         source: '/explore',
-        destination: 'https://kahana.io/library',
+        destination: 'https://kahana.io/library?utm_source=marketing&utm_medium=website&utm_campaign=library',
         permanent: true,
       },
       {
         source: '/explore-backup',
-        destination: 'https://kahana.io/library',
+        destination: 'https://kahana.io/library?utm_source=marketing&utm_medium=website&utm_campaign=library',
         permanent: true,
       },
       {
         source: '/api/search',
-        destination: 'https://kahana.io/library',
+        destination: 'https://kahana.io/library?utm_source=marketing&utm_medium=website&utm_campaign=library',
         permanent: true,
       },
     ];

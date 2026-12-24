@@ -5,7 +5,8 @@ import FadeInSection from '../FadeInSection';
 import FaqAccordion from '../faq/FaqAccordion';
 import FeatureCatalogCard from '../features/FeatureCatalogCard';
 import { USE_CASE_STORIES } from '../../data/use-case-stories';
-import { APP_URL } from '../nav/navConfig';
+import { APP_HOME_HREF } from '../nav/navConfig';
+import { storyHubHref } from '../../lib/productLinks';
 import { trackButtonClick } from '../../utils/analytics';
 import {
   getFeature,
@@ -123,7 +124,7 @@ export default function MarketingLanding({
               <p className="mt-5 text-lg leading-relaxed text-[#5C4520] sm:text-xl">{item.lead}</p>
               <div className="mt-8 flex flex-wrap gap-3">
                 <a
-                  href={item.appHref || APP_URL}
+                  href={item.appHref || APP_HOME_HREF}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="btn-primary inline-flex items-center justify-center gap-2 no-underline"
@@ -190,7 +191,7 @@ export default function MarketingLanding({
                 {stories.map((story) => (
                   <li key={story.id}>
                     <a
-                      href={story.hubUrl}
+                      href={storyHubHref(story.hubUrl, 'home_stories')}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="text-lg font-medium text-[#8A6622] no-underline underline-offset-4 hover:underline"

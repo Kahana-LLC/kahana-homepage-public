@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { FolderPlusIcon, MagnifyingGlassIcon } from '@heroicons/react/24/outline';
-import { PRODUCT_ORIGIN, productHref } from '../../lib/productLinks';
+import { PRODUCT_ORIGIN, productHref, storyHubHref } from '../../lib/productLinks';
 import { trackButtonClick } from '../../utils/analytics';
 import {
   aliasAuraDisplayName,
@@ -12,7 +12,7 @@ const SHEET_CAP = 3;
 const GRAPH_HUB_CAP = 8;
 
 function hubUrl(id) {
-  return `${PRODUCT_ORIGIN}/hub/${id}`;
+  return storyHubHref(`${PRODUCT_ORIGIN}/hub/${id}`, 'aura_givers');
 }
 
 function uniqueHubs(currentHub, givers) {

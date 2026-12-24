@@ -2,6 +2,7 @@ import React, { useMemo } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/router';
 import { buildTallyEmbedUrl, deleteAccountTallyUrl } from '../../utils/tally';
+import { CONTACT_URL } from '../../lib/productLinks';
 
 export default function DeleteAccountDoc() {
   const router = useRouter();
@@ -70,7 +71,7 @@ export default function DeleteAccountDoc() {
             </Link>
           </li>
           <li>
-            <Link href="https://kahana.io/contact" className="text-brand-link no-underline hover:no-underline">
+            <Link href={CONTACT_URL} className="text-brand-link no-underline hover:no-underline">
               Contact support
             </Link>{' '}
             if you cannot use this form

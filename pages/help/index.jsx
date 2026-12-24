@@ -8,8 +8,7 @@ import LibraryMission from '../../components/marketing/LibraryMission';
 import Breadcrumbs from '../../components/Breadcrumbs';
 import SEO from '../../components/SEO';
 import HelpFilterBar from '../../components/help/HelpFilterBar';
-import { CONTACT_URL } from '../../components/nav/navConfig';
-import { withProductUtm } from '../../lib/productLinks';
+import { CONTACT_BASE, withProductUtm } from '../../lib/productLinks';
 import { trackButtonClick } from '../../utils/analytics';
 import {
   FEATURES,
@@ -20,7 +19,7 @@ import {
 } from '../../data/marketingTaxonomy';
 import { MARKETING_HOME_URL } from '../../lib/marketingHome';
 
-const HELP_CONTACT_HREF = withProductUtm(`${CONTACT_URL}?source=help`, {
+const HELP_CONTACT_HREF = withProductUtm(`${CONTACT_BASE}?source=help`, {
   campaign: 'help_contact',
 });
 const HELP_SUPPORT_HREF = withProductUtm('https://kahana.io/support', {

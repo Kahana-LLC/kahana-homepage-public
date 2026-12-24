@@ -8,7 +8,7 @@ import {
 } from '@heroicons/react/24/outline';
 import SEO from '../components/SEO';
 import FadeInSection from '../components/FadeInSection';
-import { APP_URL, EXPLORE_URL } from '../components/nav/navConfig';
+import { APP_HOME_HREF, EXPLORE_URL } from '../components/nav/navConfig';
 import { ABOUT_ORIGIN } from '../config/site';
 import { trackButtonClick } from '../utils/analytics';
 
@@ -126,7 +126,7 @@ export default function TailoredForUnderstandingPage() {
                   Library
                 </a>
                 <a
-                  href={APP_URL}
+                  href={APP_HOME_HREF}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="btn-primary inline-flex items-center justify-center gap-2 no-underline"

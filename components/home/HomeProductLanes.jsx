@@ -5,6 +5,7 @@ import { trackButtonClick } from "../../utils/analytics";
 import SharedCTA from "../SharedCTA";
 import { homepageIncidentConfig } from "../../data/homepageIncidentConfig";
 import DeferredDynamicSlot from "./DeferredDynamicSlot";
+import { CONTACT_URL } from '../../lib/productLinks';
 
 const VOICE_SLOT = "w-full min-h-[480px]";
 const IMPORT_SLOT = "w-full min-h-[300px]";
@@ -338,7 +339,7 @@ export default function HomeProductLanes() {
         title="Get in touch"
         description="Have a question, feedback, or anything you would like to send our way? We read every message."
         buttonText="Contact us"
-        buttonLink="https://kahana.io/contact"
+        buttonLink={CONTACT_URL}
         buttonOnClick={() =>
           trackButtonClick("home_post_amplifier_contact_us", "home_post_amplifier_cta")
         }
