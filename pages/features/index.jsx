@@ -1,4 +1,3 @@
-import Link from 'next/link';
 import FeaturesCatalog from '../../components/features/FeaturesCatalog';
 import LibraryMission from '../../components/marketing/LibraryMission';
 import SEO from '../../components/SEO';
@@ -63,13 +62,6 @@ export default function FeaturesIndexPage() {
                     {item.label}
                   </a>
                 ))}
-                <Link
-                  href="/roadmap"
-                  className="compare-filter-chip compare-filter-chip--off no-underline"
-                  onClick={() => trackButtonClick('features_roadmap')}
-                >
-                  {t('featuresPage.roadmap')}
-                </Link>
               </div>
             </FadeInSection>
           </div>

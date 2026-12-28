@@ -436,6 +436,11 @@ const nextConfig = {
   async redirects() {
     return [
       {
+        source: "/roadmap",
+        destination: "/features",
+        permanent: true,
+      },
+      {
         source: "/collaborate",
         destination: "https://kahana.io/contact?source=partnerships&utm_source=marketing&utm_medium=website&utm_campaign=partnerships",
         permanent: true,

@@ -17,7 +17,6 @@ const staticSitemapSections = [
       { text: 'FAQ', href: '/faq' },
       { text: 'Pricing', href: '/pricing' },
       { text: 'Features', href: '/features' },
-      { text: 'Product roadmap', href: '/roadmap' },
       { text: 'Aura pathways', href: '/features/aura-pathways' },
       { text: 'Aura, trust, and information quality', href: '/features/aura-and-trust' },
       { text: 'Use cases', href: '/use-cases' },

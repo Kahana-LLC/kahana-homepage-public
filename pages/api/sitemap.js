@@ -92,7 +92,6 @@ function generateSiteMap() {
     ['/creators', 'weekly', '0.8'],
     ['/learners', 'weekly', '0.8'],
     ['/features', 'weekly', '0.9'],
-    ['/roadmap', 'weekly', '0.8'],
     ['/features/explore', 'weekly', '0.8'],
     ['/features/hubs', 'weekly', '0.8'],
     ['/features/preview-reels', 'weekly', '0.8'],

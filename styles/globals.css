@@ -1245,56 +1245,6 @@ a.compare-filter-chip--off:hover {
   border-color: #8a6622 !important;
 }
 
-button.roadmap-card {
-  display: block !important;
-  width: 100% !important;
-  background-color: #ffffff !important;
-  color: #3b2f1a !important;
-  font-weight: 400 !important;
-  text-transform: none !important;
-  letter-spacing: 0 !important;
-  text-align: left !important;
-  border: 1px solid #e4d9c4 !important;
-  border-radius: 0.75rem !important;
-  padding: 0.75rem !important;
-  box-shadow: 0 8px 20px -16px rgba(59, 47, 26, 0.45);
-}
-
-button.roadmap-card:hover {
-  background-color: #ffffff !important;
-  border-color: #8a6622 !important;
-}
-
-button.roadmap-card .roadmap-card__kind {
-  color: #8a6622 !important;
-}
-
-button.roadmap-card .roadmap-card__title {
-  color: #3b2f1a !important;
-  font-weight: 600 !important;
-}
-
-button.roadmap-card .roadmap-card__teaser {
-  color: #5c4520 !important;
-}
-
-button.roadmap-card .roadmap-card__logged {
-  color: #6b5344 !important;
-}
-
-button.roadmap-backdrop {
-  background-color: rgba(59, 47, 26, 0.5) !important;
-  color: transparent !important;
-  font-weight: 400 !important;
-  border: none !important;
-  border-radius: 0 !important;
-  padding: 0 !important;
-}
-
-button.roadmap-backdrop:hover {
-  background-color: rgba(59, 47, 26, 0.55) !important;
-}
-
 .compare-filter-chip__count {
   display: inline-flex;
   align-items: center;
