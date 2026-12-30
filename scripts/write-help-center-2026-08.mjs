@@ -320,7 +320,7 @@ written.push(writeDoc(article({
 <tr><th>Plan</th><th>Hubs</th><th>Uploads</th><th>File size</th></tr>
 </thead>
 <tbody>
-<tr><td>Free</td><td>3 hubs</td><td>10 counted uploads per hub</td><td>Files up to 5 MB</td></tr>
+<tr><td>Free</td><td>3 hubs</td><td>10 counted uploads per hub</td><td>Files up to 20 MB</td></tr>
 <tr><td>Growth</td><td>Unlimited hubs</td><td>Unlimited uploads</td><td>Files up to 5 GB (100 GB storage)</td></tr>
 </tbody>
 </table>
@@ -531,7 +531,7 @@ written.push(writeDoc(article({
 <h2>Step 3. Add content</h2>
 <ol>
 <li>Upload files, add folders or notes, embed YouTube or a webpage, or import an Archive.org PDF. Guide: <a href="/help/adding-files-and-embeds">Adding files and embeds</a>.</li>
-<li>Free limits: <strong>10 counted uploads per hub</strong>, files up to <strong>5 MB</strong>. Links and editor notes generally don’t count toward the upload quota.</li>
+<li>Free limits: <strong>10 counted uploads per hub</strong>, files up to <strong>20 MB</strong>. Links and editor notes generally don’t count toward the upload quota.</li>
 <li>Use clear filenames. They help later searchers (and you).</li>
 </ol>
 <p>Only upload what you have rights to share. Public domain and open-license works are allowed when redistribution is permitted. See <a href="/help/content-rights">Content rights</a> before you unlist, list on Library, or monetize.</p>
@@ -568,7 +568,7 @@ written.push(writeDoc(article({
 <h2>Quick facts</h2>
 <ul>
 <li><strong>Default privacy:</strong> hubs start private.</li>
-<li><strong>Free capacity:</strong> 3 hubs, 10 uploads/hub, 5 MB files.</li>
+<li><strong>Free capacity:</strong> 3 hubs, 10 uploads/hub, 20 MB files.</li>
 <li><strong>Collaborate:</strong> unlimited collaborators even on Free.</li>
 <li><strong>Sell on Free:</strong> yes, with Stripe Connect.</li>
 <li><strong>Take rate:</strong> 5% (Growth does not waive it).</li>
@@ -604,7 +604,7 @@ written.push(writeDoc(article({
 <ul>
 <li>Up to 3 hubs</li>
 <li>Up to 10 counted uploads per hub</li>
-<li>Files within 5 MB</li>
+<li>Files within 20 MB</li>
 <li>Monetizing with Stripe Connect</li>
 <li>Unlimited collaborators</li>
 <li>Listing on Library</li>
@@ -618,7 +618,7 @@ written.push(writeDoc(article({
 <tbody>
 <tr><td>Create a 4th hub</td><td>Yes</td><td>Unlimited hubs</td></tr>
 <tr><td>Add an 11th counted upload in a hub</td><td>Yes</td><td>Unlimited uploads</td></tr>
-<tr><td>Upload a large file (over 5 MB)</td><td>Yes</td><td>Files up to 5 GB, 100 GB storage</td></tr>
+<tr><td>Upload a large file (over 20 MB)</td><td>Yes</td><td>Files up to 5 GB, 100 GB storage</td></tr>
 <tr><td>Get live chat support</td><td>No</td><td>Included</td></tr>
 <tr><td>Sell hubs / keep 5% take rate</td><td>Already allowed</td><td>Same 5%</td></tr>
 </tbody>
@@ -871,7 +871,7 @@ written.push(writeDoc(article({
 
 <h2>Free vs Growth</h2>
 <ul>
-<li><strong>Free:</strong> 10 counted uploads per hub, files up to 5 MB.</li>
+<li><strong>Free:</strong> 10 counted uploads per hub, files up to 20 MB.</li>
 <li><strong>Growth:</strong> unlimited uploads, files up to 5 GB, 100 GB storage.</li>
 </ul>
 <p>Links, notes, and some embeds generally do not count toward the upload quota. When you hit a wall: <a href="/help/when-to-upgrade">Plans: when to upgrade</a>.</p>
@@ -928,7 +928,7 @@ written.push(writeDoc(article({
 <p>Full rules: <a href="/help/content-rights">Content rights</a>.</p>
 
 <h2>Plan limits</h2>
-<p>Imported PDFs count as uploads and must fit your plan’s file-size cap (Free: 5 MB; Growth: up to 5 GB). If the PDF is too large, pick a smaller edition or upgrade.</p>
+<p>Imported PDFs count as uploads and must fit your plan’s file-size cap (Free: 20 MB; Growth: up to 5 GB). If the PDF is too large, pick a smaller edition or upgrade.</p>
 
 <h2>After import</h2>
 <ul>
